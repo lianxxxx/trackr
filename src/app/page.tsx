@@ -27,7 +27,7 @@ export default function Home() {
     >
       {/* Nav */}
       <div className="sticky top-0 z-50 md:px-30 sm:px-10 px-5 pt-3 sm:pt-4">
-      <nav className="flex items-center justify-between pl-5 sm:pl-6 pr-2 sm:pr-2.5 py-2 sm:py-2.5 rounded-full border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl">
+      <nav className="flex items-center justify-between pl-5 sm:pl-6 pr-1.5 sm:pr-2.5 py-1.5 sm:py-2.5 rounded-full border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl">
         <Link href="/" className="flex items-center gap-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">
           <TrackrMark className="h-5 sm:h-6 w-auto text-blue-400" />
           <span
@@ -37,7 +37,7 @@ export default function Home() {
             Trackr
           </span>
         </Link>
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-0.5 sm:gap-2">
           <Link
             href="#about"
             className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-full px-3.5 py-1.5 transition-colors hidden md:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
@@ -58,7 +58,7 @@ export default function Home() {
           </Link>
           <Link
             href="/login"
-            className="md:hidden text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-full px-2.5 py-1.5 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+            className="hidden sm:block md:hidden text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-full px-2.5 py-1.5 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
           >
             Login
           </Link>
@@ -70,7 +70,7 @@ export default function Home() {
             className="group cursor-pointer md:mx-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
           >
             {/* Mobile: icon only, icons swap */}
-            <span className="md:hidden relative flex items-center justify-center w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur transition-transform duration-200 active:scale-90">
+            <span className="md:hidden relative flex items-center justify-center w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-transform duration-200 active:scale-90">
               <HiOutlineSun
                 size={16}
                 className={`absolute text-amber-500 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -119,9 +119,15 @@ export default function Home() {
 
           <Link
             href="/register"
-            className="text-xs sm:text-sm font-medium text-white bg-blue-500 rounded-full px-4 sm:px-5 py-2 hover:bg-blue-600 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+            className="hidden sm:inline-flex text-xs sm:text-sm font-medium text-white bg-blue-500 rounded-full px-4 sm:px-5 py-2 hover:bg-blue-600 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
           >
             Get started
+          </Link>
+          <Link
+            href="/login"
+            className="sm:hidden text-xs font-medium text-white bg-blue-500 rounded-full px-4 py-2 hover:bg-blue-600 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+          >
+            Login
           </Link>
         </div>
       </nav>
@@ -165,7 +171,7 @@ export default function Home() {
             Every peso, in its place
             <span
               aria-hidden
-              className="absolute right-6 -bottom-1 h-3 w-3 rotate-45 rounded-[2px] bg-blue-400"
+              className="absolute -z-10 right-6 -bottom-1 h-3 w-3 rotate-45 rounded-[2px] bg-blue-400"
             />
           </span>
           <Image
@@ -180,7 +186,7 @@ export default function Home() {
               Goals
               <span
                 aria-hidden
-                className="absolute left-3 -bottom-1 h-2.5 w-2.5 rotate-45 rounded-[2px] bg-blue-400"
+                className="absolute -z-10 left-3 -bottom-1 h-2.5 w-2.5 rotate-45 rounded-[2px] bg-blue-400"
               />
             </span>
             <Image
@@ -224,7 +230,7 @@ export default function Home() {
             Ask where it went
             <span
               aria-hidden
-              className="absolute left-6 -bottom-1 h-3 w-3 rotate-45 rounded-[2px] bg-blue-400"
+              className="absolute -z-10 left-6 -bottom-1 h-3 w-3 rotate-45 rounded-[2px] bg-blue-400"
             />
           </span>
           <Image
@@ -329,7 +335,7 @@ export default function Home() {
               No subscriptions, ever
               <span
                 aria-hidden
-                className="absolute left-6 -bottom-1 h-3 w-3 rotate-45 rounded-[2px] bg-blue-400"
+                className="absolute -z-10 left-6 -bottom-1 h-3 w-3 rotate-45 rounded-[2px] bg-blue-400"
               />
             </span>
             <p
