@@ -94,7 +94,7 @@ export default function GoalsPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {goals.length === 0 ? (
           <div className="col-span-full flex flex-col items-center justify-center py-10 gap-2">
             <VscEmptyWindow
