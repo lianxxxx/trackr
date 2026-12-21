@@ -36,10 +36,13 @@ export default function Faq() {
       <div>
         <h2
           style={{ fontFamily: "var(--font-dm-serif)" }}
-          className="text-3xl sm:text-4xl md:text-5xl leading-[1.1] tracking-tight text-[#0f0f0f] dark:text-slate-50 mb-10 text-balance"
+          className="text-3xl sm:text-4xl md:text-5xl leading-[1.1] tracking-tight text-[#0f0f0f] dark:text-slate-50 mb-4 text-balance text-center"
         >
           Before you <em className="text-blue-400">sign up.</em>
         </h2>
+        <p className="text-sm font-light text-slate-500 dark:text-slate-400 leading-relaxed max-w-md mx-auto mb-10 text-center">
+          Quick answers to what people usually ask first.
+        </p>
 
         <div className="space-y-3">
           {faqs.map(({ q, a }) => (

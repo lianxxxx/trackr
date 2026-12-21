@@ -1,6 +1,8 @@
+import { TbShieldCheck, TbToolsKitchen2 } from "react-icons/tb";
+
 const tips = [
-  "Set a weekly food cap of ₱1,400",
-  "Move ₱2,000 to your emergency fund on payday",
+  { icon: TbToolsKitchen2, text: "Set a weekly food cap of ₱1,400" },
+  { icon: TbShieldCheck, text: "Move ₱2,000 to your emergency fund on payday" },
 ];
 
 export default function InsightPreview() {
@@ -74,12 +76,15 @@ export default function InsightPreview() {
             </p>
 
             <ul className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
-              {tips.map((tip) => (
+              {tips.map(({ icon: Icon, text }) => (
                 <li
-                  key={tip}
-                  className="py-3 text-sm text-slate-600 dark:text-slate-300"
+                  key={text}
+                  className="flex items-center gap-3 py-3 text-sm text-slate-600 dark:text-slate-300"
                 >
-                  {tip}
+                  <span className="w-8 h-8 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-500">
+                    <Icon size={16} aria-hidden />
+                  </span>
+                  {text}
                 </li>
               ))}
             </ul>
