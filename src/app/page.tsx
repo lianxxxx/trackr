@@ -6,6 +6,7 @@ import ipadShot from "../../public/devices/ipad-air.webp";
 import iphoneShot from "../../public/devices/iphone.webp";
 import macbookShot from "../../public/devices/macbook.webp";
 import TrackrMark from "@/components/TrackrMark";
+import FeatureShowcase from "@/components/landing/FeatureShowcase";
 import InsightPreview from "@/components/landing/InsightPreview";
 import Faq from "@/components/landing/Faq";
 import FinalCta from "@/components/landing/FinalCta";
@@ -272,7 +273,7 @@ export default function Home() {
       {/* Features */}
       <section
         id="features"
-        className="md:px-30 sm:px-10 px-5 mt-24 md:mt-32 mb-24 md:mb-32 scroll-mt-24"
+        className="md:px-30 sm:px-10 px-5 mt-32 md:mt-44 mb-24 md:mb-32 scroll-mt-24"
       >
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
           {/* What's inside */}
@@ -367,6 +368,7 @@ export default function Home() {
         </div>
       </section>
 
+      <FeatureShowcase />
       <InsightPreview />
       <Faq />
       <FinalCta />
