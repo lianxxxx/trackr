@@ -6,6 +6,10 @@ import ipadShot from "../../public/devices/ipad-air.webp";
 import iphoneShot from "../../public/devices/iphone.webp";
 import macbookShot from "../../public/devices/macbook.webp";
 import TrackrMark from "@/components/TrackrMark";
+import HowItWorks from "@/components/landing/HowItWorks";
+import InsightPreview from "@/components/landing/InsightPreview";
+import Faq from "@/components/landing/Faq";
+import FinalCta from "@/components/landing/FinalCta";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { IoArrowForward, IoCheckmarkCircle } from "react-icons/io5";
@@ -49,6 +53,12 @@ export default function Home() {
             className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-full px-3.5 py-1.5 transition-colors hidden md:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
           >
             Features
+          </Link>
+          <Link
+            href="#faq"
+            className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-full px-3.5 py-1.5 transition-colors hidden md:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+          >
+            FAQ
           </Link>
           <Link
             href="/login"
@@ -259,10 +269,12 @@ export default function Home() {
         </div>
       </div>
 
+      <HowItWorks />
+
       {/* Features */}
       <section
         id="features"
-        className="md:px-30 sm:px-10 px-5 mt-32 md:mt-44 mb-24 md:mb-32 scroll-mt-24"
+        className="md:px-30 sm:px-10 px-5 mt-24 md:mt-32 mb-24 md:mb-32 scroll-mt-24"
       >
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
           {/* What's inside */}
@@ -357,27 +369,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Bottom */}
-      <div className="md:px-30 sm:px-10 px-5 py-12 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
-        <p
-          style={{ fontFamily: "var(--font-dm-serif)" }}
-          className="text-lg sm:text-2xl md:text-3xl tracking-tight dark:text-slate-50"
-        >
-          Your money, <em className="text-blue-400">clearly yours.</em>
-        </p>
-        <Link
-          href="/register"
-          className="text-xs sm:text-sm font-medium text-white bg-blue-500 rounded-full px-4 sm:px-6 py-2 sm:py-3 hover:bg-blue-600 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
-        >
-          <span className="flex items-center gap-1 text-sm">
-            Start tracking
-            <IoArrowForward className="w-4 h-4" />
-          </span>
-        </Link>
-      </div>
+      <InsightPreview />
+      <Faq />
+      <FinalCta />
 
       {/* Footer */}
-      <footer className="md:px-30 sm:px-10 px-5 py-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center sm:justify-between gap-y-2 gap-x-4 text-center sm:text-left">
+      <footer className="md:px-30 sm:px-10 px-5 py-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center sm:justify-end gap-y-2 gap-x-4 text-center sm:text-right">
         <p className="text-xs text-slate-400 dark:text-slate-500">
           © 2026 Trackr. All rights reserved.
         </p>
