@@ -6,7 +6,6 @@ import ipadShot from "../../public/devices/ipad-air.webp";
 import iphoneShot from "../../public/devices/iphone.webp";
 import macbookShot from "../../public/devices/macbook.webp";
 import TrackrMark from "@/components/TrackrMark";
-import HowItWorks from "@/components/landing/HowItWorks";
 import InsightPreview from "@/components/landing/InsightPreview";
 import Faq from "@/components/landing/Faq";
 import FinalCta from "@/components/landing/FinalCta";
@@ -269,7 +268,6 @@ export default function Home() {
         </div>
       </div>
 
-      <HowItWorks />
 
       {/* Features */}
       <section
