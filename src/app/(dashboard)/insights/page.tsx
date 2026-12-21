@@ -286,15 +286,26 @@ export default function InsightsPage() {
     setInsights(null);
 
     try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
       const response = await fetch("/api/insights", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.access_token ?? ""}`,
+        },
         body: JSON.stringify({
           prompt: buildPrompt(transactions, []),
         }),
       });
 
       const data = await response.json();
+      if (!response.ok) {
+        setError(data.error ?? "Generation failed. Please try again.");
+        return;
+      }
       const raw = data.result;
 
       const clean = raw.replace(/```json|```/g, "").trim();
