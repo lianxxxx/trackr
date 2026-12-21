@@ -7,7 +7,6 @@ import iphoneShot from "../../public/devices/iphone.webp";
 import macbookShot from "../../public/devices/macbook.webp";
 import TrackrMark from "@/components/TrackrMark";
 import FeatureShowcase from "@/components/landing/FeatureShowcase";
-import InsightPreview from "@/components/landing/InsightPreview";
 import Faq from "@/components/landing/Faq";
 import FinalCta from "@/components/landing/FinalCta";
 import { useTheme } from "next-themes";
@@ -369,7 +368,6 @@ export default function Home() {
       </section>
 
       <FeatureShowcase />
-      <InsightPreview />
       <Faq />
       <FinalCta />
 
