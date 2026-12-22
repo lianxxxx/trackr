@@ -1,13 +1,11 @@
 import Image, { type StaticImageData } from "next/image";
 import dashboardIpad from "../../../public/features/framed/dashboard-ipad.webp";
 import dashboardPhone from "../../../public/features/framed/dashboard-phone.webp";
-import dashboardChartsPhone from "../../../public/features/framed/dashboard-charts-phone.webp";
 import transactionsPhone from "../../../public/features/framed/transactions-phone.webp";
 import addTransactionPhone from "../../../public/features/framed/add-transaction-phone.webp";
 import transactionsDarkPhone from "../../../public/features/framed/transactions-dark-phone.webp";
 import goalsIpad from "../../../public/features/framed/goals-ipad.webp";
 import goalsPhone from "../../../public/features/framed/goals-phone.webp";
-import addGoalPhone from "../../../public/features/framed/add-goal-phone.webp";
 import accountsPhone from "../../../public/features/framed/accounts-phone.webp";
 import accountsEwalletPhone from "../../../public/features/framed/accounts-ewallet-phone.webp";
 import addAccountPhone from "../../../public/features/framed/add-account-phone.webp";
@@ -17,9 +15,9 @@ type Feature = {
   title: string;
   body: string;
   pill: string;
-  // ipad: iPad back-left, two phones overlapping its right side. phones: three overlapping phones.
+  // ipad: iPad back-left, one phone overlapping its right edge. phones: three overlapping phones.
   layout: "ipad" | "phones";
-  shots: [Shot, Shot, Shot];
+  shots: Shot[];
 };
 
 const features: Feature[] = [
@@ -31,7 +29,6 @@ const features: Feature[] = [
     shots: [
       { src: dashboardIpad, alt: "Trackr dashboard on iPad" },
       { src: dashboardPhone, alt: "Trackr dashboard on phone" },
-      { src: dashboardChartsPhone, alt: "Income and spending charts on phone" },
     ],
   },
   {
@@ -53,7 +50,6 @@ const features: Feature[] = [
     shots: [
       { src: goalsIpad, alt: "Savings goals on iPad" },
       { src: goalsPhone, alt: "Savings goals on phone" },
-      { src: addGoalPhone, alt: "Adding a savings goal" },
     ],
   },
   {
@@ -69,12 +65,11 @@ const features: Feature[] = [
   },
 ];
 
-// Where each of the 3 shots sits. Lower z is further back.
+// Where each shot sits. Lower z is further back.
 const positions = {
   ipad: [
-    "left-1/2 -translate-x-1/2 top-[8%] w-[74%] z-0",
-    "left-[5%] bottom-[4%] w-[23%] -rotate-[8deg] z-10",
-    "right-[5%] bottom-[4%] w-[23%] rotate-[8deg] z-10",
+    "left-[4%] bottom-[7%] w-[76%] z-0",
+    "right-[4%] bottom-[5%] w-[28%] rotate-[8deg] z-10",
   ],
   phones: [
     "left-[13%] top-[17%] w-[27%] -rotate-[9deg] z-10",
