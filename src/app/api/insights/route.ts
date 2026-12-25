@@ -1,112 +1,117 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { APP_TIME_ZONE, monthKey, shiftMonth, todayISO } from "@/lib/dates";
+import { fetchAll } from "@/lib/fetchAll";
+import { buildInsightPrompt } from "@/lib/insights";
+import { askForInsight } from "@/lib/openrouter";
+import { createUserClient } from "@/lib/supabase";
+import type { TransactionType } from "@/lib/types";
 
-const models = [
-  "openai/gpt-oss-120b:free",
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
-  "arcee-ai/trinity-large-preview:free",
-  "stepfun/step-3.5-flash:free",
-  "z-ai/glm-4.5-air:free",
-  "nvidia/nemotron-nano-9b-v2:free",
-];
+export const maxDuration = 60;
 
-const MAX_PROMPT_LENGTH = 6000;
+const fail = (status: number, error: string) =>
+  NextResponse.json({ error }, { status });
 
-// Per-user rate limit: 5 requests per 10 minutes.
-// Kept in memory, so it is per server instance (best effort on serverless).
-const RATE_LIMIT = 5;
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const requests = new Map<string, number[]>();
+// Two limits. The short one stops bursts, but lives in memory, so each server
+// instance has its own. The daily one counts saved answers. Both are low because everyone shares one
+// free OpenRouter quota.
+const BURST_LIMIT = 5;
+const BURST_WINDOW_MS = 10 * 60 * 1000;
+const DAILY_LIMIT = 5;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const recentRequests = new Map<string, number[]>();
 
-function isRateLimited(userId: string) {
+function isBursting(userId: string): boolean {
   const now = Date.now();
-  const recent = (requests.get(userId) ?? []).filter(
-    (t) => now - t < RATE_WINDOW_MS,
-  );
-  if (recent.length >= RATE_LIMIT) {
-    requests.set(userId, recent);
-    return true;
+  for (const [id, times] of recentRequests) {
+    const recent = times.filter((t) => now - t < BURST_WINDOW_MS);
+    if (recent.length > 0) recentRequests.set(id, recent);
+    else recentRequests.delete(id);
   }
-  recent.push(now);
-  requests.set(userId, recent);
+  const times = recentRequests.get(userId) ?? [];
+  if (times.length >= BURST_LIMIT) return true;
+  recentRequests.set(userId, [...times, now]);
   return false;
 }
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-);
-
+// Takes no input on purpose: the server reads the user's own totals and writes
+// the prompt itself, so this can't be used as a free general chatbot.
 export async function POST(request: NextRequest) {
   try {
-    // Only signed-in users can generate insights.
     const token = request.headers
       .get("authorization")
       ?.replace(/^Bearer\s+/i, "");
-    if (!token) {
-      return NextResponse.json({ error: "Please log in again." }, { status: 401 });
-    }
-    const {
-      data: { user },
-    } = await supabase.auth.getUser(token);
-    if (!user) {
-      return NextResponse.json({ error: "Please log in again." }, { status: 401 });
-    }
+    if (!token) return fail(401, "Please log in again.");
 
-    if (isRateLimited(user.id)) {
-      return NextResponse.json(
-        { error: "Too many requests. Try again in a few minutes." },
-        { status: 429 },
-      );
-    }
-
-    const body = await request.json().catch(() => null);
-    const prompt = body?.prompt;
-    if (
-      typeof prompt !== "string" ||
-      prompt.trim().length === 0 ||
-      prompt.length > MAX_PROMPT_LENGTH
-    ) {
-      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-    }
+    const supabase = createUserClient(token);
+    const { data: auth } = await supabase.auth.getUser(token);
+    const user = auth.user;
+    if (!user) return fail(401, "Please log in again.");
 
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
-      return NextResponse.json({ error: "Server error." }, { status: 500 });
+      console.error("Insights: OPENROUTER_API_KEY is not set");
+      return fail(503, "AI insights aren't available right now.");
     }
 
-    for (const modelId of models) {
-      try {
-        const response = await fetch(
-          "https://openrouter.ai/api/v1/chat/completions",
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${apiKey}`,
-              "Content-Type": "application/json",
-              "HTTP-Referer": "https://trackrph.vercel.app",
-              "X-Title": "Leyanne Mayo Finance Tracker",
-            },
-            body: JSON.stringify({
-              model: modelId,
-              messages: [{ role: "user", content: prompt }],
-            }),
-          },
-        );
-
-        const data = await response.json();
-
-        if (data.choices?.[0]?.message?.content) {
-          return NextResponse.json({ result: data.choices[0].message.content });
-        }
-      } catch (err) {
-        console.error(`Error with ${modelId}:`, err);
-      }
+    const { count, error: countError } = await supabase
+      .from("insights")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", new Date(Date.now() - DAY_MS).toISOString());
+    if (countError) throw countError;
+    if ((count ?? 0) >= DAILY_LIMIT) {
+      return fail(429, "You've hit today's limit. Try again tomorrow.");
     }
 
-    return NextResponse.json({ error: "All models failed." }, { status: 500 });
-  } catch {
-    return NextResponse.json({ error: "Server error." }, { status: 500 });
+    const today = todayISO(new Date(), APP_TIME_ZONE);
+    const rows = await fetchAll((from, to) =>
+      supabase
+        .from("transactions")
+        .select("amount, type, category, date")
+        .eq("user_id", user.id)
+        .gte("date", `${shiftMonth(monthKey(today), -1)}-01`)
+        .order("date")
+        .order("id")
+        .range(from, to),
+    );
+    if (rows.length === 0) {
+      return fail(400, "Add a transaction from this month or last month first.");
+    }
+
+    if (isBursting(user.id)) {
+      return fail(429, "Too many requests. Try again in a few minutes.");
+    }
+
+    const prompt = buildInsightPrompt(
+      rows.map((row) => ({
+        amount: Number(row.amount),
+        type: row.type as TransactionType,
+        category: String(row.category),
+        date: String(row.date),
+      })),
+      today,
+    );
+    const data = await askForInsight(prompt, apiKey);
+    if (!data) {
+      return fail(502, "The AI is busy right now. Try again in a minute.");
+    }
+
+    const { data: saved, error: saveError } = await supabase
+      .from("insights")
+      .insert({ user_id: user.id, data })
+      .select("id, created_at")
+      .single();
+    if (saveError) console.error("Insights: could not save", saveError.code);
+
+    return NextResponse.json({
+      insight: {
+        id: saved?.id ?? crypto.randomUUID(),
+        createdAt: saved?.created_at ?? new Date().toISOString(),
+        data,
+      },
+    });
+  } catch (error) {
+    console.error("Insights: request failed", error);
+    return fail(500, "Something went wrong. Please try again.");
   }
 }
