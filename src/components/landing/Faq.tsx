@@ -15,11 +15,11 @@ const faqs = [
   },
   {
     q: "Can I track more than one account?",
-    a: "Yes. Add every bank, e-wallet, cash stash or credit card you use. Each one keeps its own balance.",
+    a: "Yes. Add every bank, e-wallet, cash stash or credit card you use. Link a transaction to an account and its balance updates by itself.",
   },
   {
     q: "How do the AI insights work?",
-    a: "When you open Insights, Trackr sends your monthly totals per category to an AI model. You get back a short summary, how this month compares to last, and a few tips.",
+    a: "When you tap Generate, Trackr sends your totals per category for this month and last month to an AI model. No names, titles or notes. You get back a short summary, how this month compares to last, and a few tips.",
   },
   {
     q: "Is there an app to download?",

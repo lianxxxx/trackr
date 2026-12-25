@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { DM_Sans, DM_Serif_Display, Geist } from "next/font/google";
+import { DM_Sans, DM_Serif_Display } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { ToastProvider } from "@/context/ToastContext";
+import { SITE_URL } from "@/lib/site";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
 });
 
 const dmSerifDisplay = DM_Serif_Display({
@@ -17,13 +17,8 @@ const dmSerifDisplay = DM_Serif_Display({
   style: ["normal", "italic"],
 });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://trackrph.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Trackr: Personal Finance Tracker",
     template: "%s | Trackr",
@@ -46,7 +41,7 @@ export const metadata: Metadata = {
     siteName: "Trackr",
     title: "Trackr: Personal Finance Tracker",
     description: "Know where your money actually goes.",
-    url: "https://trackrph.vercel.app",
+    url: SITE_URL,
     locale: "en_PH",
   },
   twitter: {
@@ -76,7 +71,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name: "Trackr",
-  url: "https://trackrph.vercel.app",
+  url: SITE_URL,
   description:
     "A simple personal finance and expense tracker built for the Philippines. Log transactions, track accounts, set goals, and get AI-powered insights on where your money actually goes.",
   applicationCategory: "FinanceApplication",
@@ -107,7 +102,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${dmSans.variable} ${dmSerifDisplay.variable} ${geistSans.variable} antialiased`}
+        className={`${dmSans.variable} ${dmSerifDisplay.variable} antialiased`}
       >
         <script
           type="application/ld+json"
