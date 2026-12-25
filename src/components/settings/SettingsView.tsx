@@ -1,0 +1,212 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import {
+  TbChevronRight,
+  TbCurrencyPeso,
+  TbDownload,
+  TbLock,
+  TbLogout,
+  TbMoon,
+  TbShieldCheck,
+  TbTrash,
+  TbUser,
+} from "react-icons/tb";
+import {
+  DeleteAccountModal,
+  NameModal,
+  PasswordModal,
+} from "@/components/settings/SettingsModals";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import IconTile from "@/components/ui/IconTile";
+import PageHeader from "@/components/ui/PageHeader";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+import { useAuth } from "@/context/AuthContext";
+import { useAccounts } from "@/hooks/useAccounts";
+import { useTransactions } from "@/hooks/useTransactions";
+import { downloadCsv } from "@/lib/csv";
+import { todayISO } from "@/lib/dates";
+import { card, muted } from "@/lib/styles";
+
+function Group({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className={`${card} overflow-hidden`}>
+      <h2 className="font-serif text-lg px-5 pt-4 pb-1">{title}</h2>
+      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+const rowLayout = "flex items-center gap-3 w-full px-5 py-4 text-left";
+const rowAction = `${rowLayout} cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400 disabled:opacity-50 disabled:cursor-not-allowed`;
+const rowHover = "hover:bg-slate-50 dark:hover:bg-slate-800/50";
+const rowDanger =
+  "text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10";
+
+function RowText({ title, detail }: { title: string; detail?: string }) {
+  return (
+    <span className="min-w-0 flex-1">
+      <span className="block text-sm font-medium truncate">{title}</span>
+      {detail && (
+        <span className={`block text-xs truncate ${muted}`}>{detail}</span>
+      )}
+    </span>
+  );
+}
+
+const chevron = (
+  <TbChevronRight size={18} className={`shrink-0 ${muted}`} aria-hidden />
+);
+
+export default function SettingsView() {
+  const { user, displayName, logout } = useAuth();
+  const { transactions, loading } = useTransactions();
+  const { accounts, ...accountsQuery } = useAccounts();
+  const [open, setOpen] = useState<
+    "name" | "password" | "logout" | "delete" | null
+  >(null);
+  const close = () => setOpen(null);
+
+  const exportTransactions = () =>
+    downloadCsv(`trackr-transactions-${todayISO()}.csv`, [
+      ["Date", "Title", "Type", "Category", "Amount", "Account", "Note"],
+      ...transactions.map((t) => [
+        t.date,
+        t.title,
+        t.type,
+        t.category,
+        t.amount,
+        accounts.find((a) => a.id === t.accountId)?.name ?? "",
+        t.note,
+      ]),
+    ]);
+
+  return (
+    <div>
+      <PageHeader title="Settings" description="Your profile and your data." />
+      <div className="flex flex-col gap-4 max-w-lg">
+        <Group title="Profile">
+          <button
+            type="button"
+            onClick={() => setOpen("name")}
+            className={`${rowAction} ${rowHover}`}
+          >
+            <IconTile>
+              <TbUser size={18} />
+            </IconTile>
+            <RowText title={displayName} detail={user.email} />
+            {chevron}
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen("password")}
+            className={`${rowAction} ${rowHover}`}
+          >
+            <IconTile>
+              <TbLock size={18} />
+            </IconTile>
+            <RowText title="Change password" />
+            {chevron}
+          </button>
+        </Group>
+
+        <Group title="Preferences">
+          <div className={rowLayout}>
+            <IconTile>
+              <TbMoon size={18} />
+            </IconTile>
+            <RowText title="Dark mode" />
+            <ThemeToggle />
+          </div>
+          <div className={rowLayout}>
+            <IconTile>
+              <TbCurrencyPeso size={18} />
+            </IconTile>
+            <RowText title="Currency" detail="Philippine peso (₱)" />
+          </div>
+        </Group>
+
+        <Group title="Your data">
+          <button
+            type="button"
+            disabled={
+              loading ||
+              accountsQuery.loading ||
+              accountsQuery.failed ||
+              transactions.length === 0
+            }
+            onClick={exportTransactions}
+            className={`${rowAction} ${rowHover}`}
+          >
+            <IconTile>
+              <TbDownload size={18} />
+            </IconTile>
+            <RowText
+              title="Export transactions"
+              detail="A CSV file for Excel or Google Sheets"
+            />
+          </button>
+          <Link href="/privacy" className={`${rowAction} ${rowHover}`}>
+            <IconTile>
+              <TbShieldCheck size={18} />
+            </IconTile>
+            <RowText
+              title="Privacy"
+              detail="What Trackr keeps and what it doesn't"
+            />
+            {chevron}
+          </Link>
+        </Group>
+
+        <Group title="Account">
+          <button
+            type="button"
+            onClick={() => setOpen("logout")}
+            className={`${rowAction} ${rowDanger}`}
+          >
+            <IconTile tone="red">
+              <TbLogout size={18} />
+            </IconTile>
+            <RowText title="Log out" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen("delete")}
+            className={`${rowAction} ${rowDanger}`}
+          >
+            <IconTile tone="red">
+              <TbTrash size={18} />
+            </IconTile>
+            <RowText
+              title="Delete account"
+              detail="Removes your login and all your data"
+            />
+          </button>
+        </Group>
+      </div>
+
+      {open === "name" && <NameModal onClose={close} />}
+      {open === "password" && <PasswordModal onClose={close} />}
+      {open === "delete" && <DeleteAccountModal onClose={close} />}
+      {open === "logout" && (
+        <ConfirmDialog
+          title="Log out?"
+          description="You'll go back to the login page."
+          confirmLabel="Log out"
+          icon={<TbLogout size={18} />}
+          onClose={close}
+          onConfirm={logout}
+        />
+      )}
+    </div>
+  );
+}
