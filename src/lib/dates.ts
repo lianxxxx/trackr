@@ -1,0 +1,82 @@
+// Dates in the database are plain "YYYY-MM-DD" strings with no time zone.
+// Never pass them to `new Date(string)`: that reads them as UTC and can shift
+// the day. Use these helpers instead.
+
+export const APP_TIME_ZONE = "Asia/Manila";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Today as YYYY-MM-DD in Philippine time, wherever the device is. */
+export function todayISO(
+  now: Date = new Date(),
+  timeZone: string = APP_TIME_ZONE,
+): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+function toUTC(iso: string): number {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+export function isValidISODate(iso: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const time = toUTC(iso);
+  return (
+    !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === iso
+  );
+}
+
+/** "2026-12-25" becomes "Dec 25, 2026". */
+export function formatDate(iso: string): string {
+  if (!iso || !isValidISODate(iso.slice(0, 10))) return "No date";
+  return new Date(toUTC(iso)).toLocaleDateString("en-PH", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+/** Whole days from today to the date. 0 is today, negative is in the past. */
+export function daysUntil(iso: string, today: string = todayISO()): number {
+  return Math.round((toUTC(iso) - toUTC(today)) / DAY_MS);
+}
+
+/** "2026-12-25" becomes "2026-12". */
+export function monthKey(iso: string): string {
+  return iso.slice(0, 7);
+}
+
+/** Moves a "YYYY-MM" key by a number of months. */
+export function shiftMonth(key: string, by: number): string {
+  const [y, m] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7);
+}
+
+/** "2026-12" becomes "Dec", or "Dec 2026" with the year. */
+export function monthLabel(key: string, withYear = false): string {
+  return new Date(toUTC(`${key}-01`)).toLocaleDateString("en-PH", {
+    timeZone: "UTC",
+    month: "short",
+    ...(withYear ? { year: "numeric" } : {}),
+  });
+}
+
+/** Timestamps (created_at) do have a time zone, so they format normally. */
+export function formatDateTime(value: string | number): string {
+  return new Date(value).toLocaleString("en-PH", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
