@@ -1,97 +1,92 @@
 "use client";
 
-import { Transaction } from "@/lib/types";
+import { RiBarChartBoxAiLine } from "react-icons/ri";
 import {
-  BarChart,
   Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
 } from "recharts";
-import { RiBarChartBoxAiLine } from "react-icons/ri";
+import { tooltipStyle } from "@/components/dashboard/chartTooltip";
+import EmptyState from "@/components/ui/EmptyState";
+import { monthLabel } from "@/lib/dates";
+import { formatPeso, formatPesoShort } from "@/lib/money";
+import { monthlySeries } from "@/lib/stats";
+import { card, muted } from "@/lib/styles";
+import type { Transaction } from "@/lib/types";
 
-interface Props {
+const axis = {
+  tick: { fontSize: 12, fill: "var(--chart-muted)" },
+  axisLine: false,
+  tickLine: false,
+};
+
+export default function IncomeExpenseChart({
+  transactions,
+}: {
   transactions: Transaction[];
-}
-export default function IncomeExpenseChart({ transactions }: Props) {
-  // Group by month
-  const monthlyData = transactions.reduce(
-    (acc, t) => {
-      const month = new Date(t.date).toLocaleString("en-PH", {
-        month: "short",
-      });
-      if (!acc[month]) acc[month] = { month, income: 0, expenses: 0 };
-      if (t.type === "income") acc[month].income += t.amount;
-      else acc[month].expenses += t.amount;
-      return acc;
-    },
-    {} as Record<string, { month: string; income: number; expenses: number }>,
-  );
-
-  const data = Object.values(monthlyData);
+}) {
+  const data = monthlySeries(transactions);
+  const isEmpty = data.every((m) => m.income === 0 && m.expenses === 0);
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 mb-6">
-      <h2 className="text-base sm:text-left font-semibold text-slate-900 dark:text-slate-50 mb-6">
-        Income vs Expense
-      </h2>
-      {data.length === 0 ? (
-        <div className="h-62.5 flex flex-col items-center justify-center gap-2">
-          <RiBarChartBoxAiLine size={40} />
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-            No data yet
-          </p>
-          <p className="text-xs text-center  text-slate-400">
-            Add transactions to see your chart
-          </p>
-        </div>
+    <section className={`${card} p-6 min-w-0`}>
+      <h2 className="font-serif text-xl">Income vs expenses</h2>
+      <p className={`text-xs mb-6 ${muted}`}>Last 6 months</p>
+      {isEmpty ? (
+        <EmptyState
+          icon={<RiBarChartBoxAiLine size={40} />}
+          title="No data yet"
+          description="Add transactions to see your chart."
+        />
       ) : (
         <ResponsiveContainer width="100%" height={250}>
           <BarChart data={data} barGap={4}>
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="#e2e8f0"
+              stroke="var(--chart-line)"
               vertical={false}
             />
             <XAxis
-              dataKey="month"
-              tick={{ fontSize: 12, fill: "#94a3b8" }}
-              axisLine={false}
-              tickLine={false}
+              dataKey="key"
+              tickFormatter={(key: string) => monthLabel(key)}
+              {...axis}
             />
-            <YAxis
-              tick={{ fontSize: 12, fill: "#94a3b8" }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(v) => `₱${(v / 1000).toFixed(0)}k`}
-            />
+            <YAxis width={52} tickFormatter={formatPesoShort} {...axis} />
             <Tooltip
-              formatter={(value) => [`₱${Number(value).toLocaleString()}`, ""]}
-              contentStyle={{
-                borderRadius: "12px",
-                border: "1px solid #e2e8f0",
-                fontSize: "12px",
-              }}
+              {...tooltipStyle}
+              cursor={{ fill: "var(--chart-line)", opacity: 0.4 }}
+              labelFormatter={(key) => monthLabel(String(key), true)}
+              formatter={(value) => formatPeso(Number(value))}
             />
-            <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "16px" }} />
+            <Legend
+              itemSorter={null}
+              wrapperStyle={{ fontSize: 12, paddingTop: 16 }}
+              formatter={(value) => (
+                <span style={{ color: "var(--chart-muted)" }}>{value}</span>
+              )}
+            />
             <Bar
               dataKey="income"
+              isAnimationActive={false}
               name="Income"
-              fill="#3b82f6"
+              fill="var(--chart-income)"
               radius={[6, 6, 0, 0]}
             />
             <Bar
               dataKey="expenses"
+              isAnimationActive={false}
               name="Expenses"
-              fill="#bfdbfe"
+              fill="var(--chart-expense)"
               radius={[6, 6, 0, 0]}
             />
           </BarChart>
         </ResponsiveContainer>
       )}
-    </div>
+    </section>
   );
 }

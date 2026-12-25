@@ -1,83 +1,88 @@
 "use client";
 
-import { Transaction } from "@/lib/types";
-import {
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from "recharts";
 import { TbChartDonut } from "react-icons/tb";
+import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { tooltipStyle } from "@/components/dashboard/chartTooltip";
+import EmptyState from "@/components/ui/EmptyState";
+import { monthKey, todayISO } from "@/lib/dates";
+import { formatPeso } from "@/lib/money";
+import { inMonth, spendingByCategory, totals } from "@/lib/stats";
+import { card, muted } from "@/lib/styles";
+import type { Transaction } from "@/lib/types";
+
 const COLORS = [
   "#1e40af",
   "#3b82f6",
   "#60a5fa",
   "#93c5fd",
   "#bfdbfe",
-  "#cbd5e1",
+  "#94a3b8",
 ];
 
-interface Props {
+export default function SpendingBreakdown({
+  transactions,
+}: {
   transactions: Transaction[];
-}
-
-export default function SpendingBreakdown({ transactions }: Props) {
-  const categoryData = Object.entries(
-    transactions
-      .filter((t) => t.type === "expense")
-      .reduce(
-        (acc, t) => {
-          acc[t.category] = (acc[t.category] || 0) + t.amount;
-          return acc;
-        },
-        {} as Record<string, number>,
-      ),
-  ).map(([name, value]) => ({ name, value }));
+}) {
+  const thisMonth = inMonth(transactions, monthKey(todayISO()));
+  const total = totals(thisMonth).expenses;
+  const data = spendingByCategory(thisMonth, COLORS.length).map((c, i) => ({
+    ...c,
+    fill: COLORS[i],
+  }));
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 mb-6">
-      <h2 className="text-base  sm:text-left font-semibold text-slate-900 dark:text-slate-50 mb-6">
-        Spending Breakdown
-      </h2>
-      {categoryData.length === 0 ? (
-        <div className="h-62.5 flex flex-col items-center justify-center gap-2">
-          <TbChartDonut size={40} />
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-            No data yet
-          </p>
-          <p className="text-xs text-center text-slate-400">
-            Add transactions to see your chart
-          </p>
-        </div>
+    <section className={`${card} p-6 min-w-0`}>
+      <h2 className="font-serif text-xl">Spending breakdown</h2>
+      <p className={`text-xs mb-6 ${muted}`}>This month</p>
+      {data.length === 0 ? (
+        <EmptyState
+          icon={<TbChartDonut size={40} />}
+          title="No spending this month"
+          description="Expenses you add will show up here."
+        />
       ) : (
-        <ResponsiveContainer width="100%" height={250}>
-          <PieChart>
-            <Pie
-              data={categoryData}
-              cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={90}
-              dataKey="value"
-            >
-              {categoryData.map((_, index) => (
-                <Cell key={index} fill={COLORS[index % COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip
-              formatter={(value) => [`₱${Number(value).toLocaleString()}`, ""]}
-              contentStyle={{
-                borderRadius: "12px",
-                border: "1px solid #e2e8f0",
-                fontSize: "12px",
-              }}
-            />
-            <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "16px" }} />
-          </PieChart>
-        </ResponsiveContainer>
+        <div className="flex flex-col sm:flex-row items-center gap-6">
+          <div className="w-full sm:w-1/2">
+            <ResponsiveContainer width="100%" height={220}>
+              <PieChart>
+                <Pie
+                  data={data}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={62}
+                  outerRadius={95}
+                  paddingAngle={data.length > 1 ? 2 : 0}
+                  stroke="none"
+                  isAnimationActive={false}
+                />
+                <Tooltip
+                  {...tooltipStyle}
+                  formatter={(value) => formatPeso(Number(value))}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="w-full sm:w-1/2 flex flex-col gap-2.5">
+            {data.map((c) => (
+              <li key={c.name} className="flex items-center gap-2.5 text-sm">
+                <span
+                  aria-hidden
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ background: c.fill }}
+                />
+                <span className="flex-1 truncate" title={c.name}>
+                  {c.name}
+                </span>
+                <span className="tabular-nums">{formatPeso(c.value)}</span>
+                <span className={`w-9 text-right text-xs tabular-nums ${muted}`}>
+                  {Math.round((c.value / total) * 100)}%
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-    </div>
+    </section>
   );
 }
