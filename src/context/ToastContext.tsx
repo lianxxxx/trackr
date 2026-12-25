@@ -1,13 +1,14 @@
 "use client";
 
-import React, {
+import {
   createContext,
   useCallback,
   useContext,
+  useMemo,
   useState,
 } from "react";
-import { Toast } from "@/lib/types";
 import ToastContainer from "@/components/ui/Toast";
+import type { Toast } from "@/lib/types";
 
 interface ToastContextValue {
   showToast: (type: Toast["type"], message: string) => void;
@@ -24,11 +25,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const showToast = useCallback((type: Toast["type"], message: string) => {
     const id = crypto.randomUUID();
-    setToasts((prev) => [...prev, { id, type, message }]);
+    setToasts((prev) => [...prev.slice(-2), { id, type, message }]);
   }, []);
 
+  const value = useMemo(() => ({ showToast }), [showToast]);
+
   return (
-    <ToastContext.Provider value={{ showToast }}>
+    <ToastContext.Provider value={value}>
       {children}
       <ToastContainer toasts={toasts} onDismiss={dismiss} />
     </ToastContext.Provider>
