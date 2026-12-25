@@ -7,16 +7,17 @@ Trackr is a web application built by Leyanne Mayo (https://leyannemayo.vercel.ap
 ## Features
 
 - Income and expense tracking: log transactions in seconds, categorized (Food, Transport, Shopping, Bills, Health, Entertainment, Salary, Freelance, Investment) and searchable
-- Accounts: track balances across multiple accounts
+- Accounts: track balances across multiple accounts. Transactions linked to an account update its balance
 - Goals: set savings goals and monitor progress
 - Charts: visualize spending patterns and income vs. expenses
-- AI Insights: AI-generated analysis and recommendations based on your monthly finances
+- AI Insights: AI-generated analysis and recommendations based on your monthly totals per category
 
 ## Pages
 
-- [Home](https://trackrph.vercel.app/): landing page with feature overview
-- [Login](https://trackrph.vercel.app/login): sign in to an existing account
-- [Register](https://trackrph.vercel.app/register): create a free account
+- [Home](https://trackr.leyanne.com/): landing page with feature overview
+- [Login](https://trackr.leyanne.com/login): sign in to an existing account
+- [Register](https://trackr.leyanne.com/register): create a free account
+- [Privacy](https://trackr.leyanne.com/privacy): what Trackr keeps, what the AI sees, and how to delete it
 
 ## Notes
 

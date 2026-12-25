@@ -1,19 +1,19 @@
 # Trackr
 
-A personal finance tracker built with Next.js, TypeScript, and Tailwind CSS. Track your income, expenses, accounts, and goals, then get AI-powered insights on your spending from multiple free LLMs (GPT-OSS 120B, LLaMA 3.3 70B, Nemotron 3 Super 120B, Trinity Large, Step 3.5 Flash, GLM 4.5 Air, and Nemotron Nano 9B).
+A personal finance tracker for the Philippines. Log income and expenses, keep every account and goal in one place, and get a short AI read on your month.
 
-🔗 **Live demo:** [trackrph.vercel.app](https://trackrph.vercel.app)
+🔗 **Live demo:** [trackr.leyanne.com](https://trackr.leyanne.com)
 
 ---
 
 ## Features
 
 - **Dashboard:** overview of balance, income, expenses, and spending breakdown
-- **Transactions:** log, edit, and delete income and expense entries with categories
-- **Accounts:** manage multiple accounts (bank, e-wallet, cash, credit) with type filtering
+- **Transactions:** log, edit, search, and filter income and expenses, with your own categories if you want them
+- **Accounts:** bank, e-wallet, cash, and credit. Link a transaction to an account and its balance updates
 - **Goals:** set financial goals and track your progress
-- **AI Insights:** multi-model analysis with smart fallback, plus monthly history
-- **Profile:** editable display name synced across the app
+- **AI Insights:** a short report from free AI models, with this month's history. Only totals per category are sent
+- **Your data:** export to CSV, change your password, or delete your account and everything in it
 - **Dark mode:** system-aware theme toggle
 - **Responsive:** works on mobile and desktop
 
@@ -26,8 +26,9 @@ A personal finance tracker built with Next.js, TypeScript, and Tailwind CSS. Tra
 - **Styling:** Tailwind CSS v4
 - **Charts:** Recharts
 - **Icons:** React Icons
-- **AI:** OpenRouter API (multi-model with smart fallback)
-- **Backend:** Supabase (Postgres + Auth)
+- **Data:** Supabase (Postgres + Auth), TanStack Query, Zod
+- **AI:** OpenRouter free models, with fallback
+- **Tests:** Vitest
 
 ---
 
@@ -35,25 +36,22 @@ A personal finance tracker built with Next.js, TypeScript, and Tailwind CSS. Tra
 
 ```
 src/
-├── app/
-│   ├── (auth)/            # Login and register pages
-│   ├── (dashboard)/       # Main app pages
-│   │   ├── dashboard/
-│   │   ├── transactions/
-│   │   ├── account/
-│   │   ├── goals/
-│   │   ├── insights/      # AI Insights page
-│   │   └── settings/
-│   ├── api/
-│   │   └── insights/      # OpenRouter API route
-│   └── page.tsx           # Landing page
+├── app/                   # Routes only. Pages stay thin
+│   ├── (auth)/            # Login, register, forgot and reset password
+│   ├── (dashboard)/       # The app itself (needs a login)
+│   ├── api/insights/      # Asks the AI and saves the answer
+│   └── privacy/
 ├── components/
-│   ├── dashboard/         # Dashboard components
-│   ├── modals/            # Add and edit modals
-│   ├── skeletons/         # Loading skeletons
-│   └── ui/                # Shared UI components
-├── hooks/                 # Data hooks (auth, transactions, accounts, goals)
-└── lib/                   # Types, Supabase client, nav items
+│   ├── accounts/, dashboard/, goals/, insights/, settings/, transactions/
+│   ├── auth/              # Login and password forms
+│   ├── landing/           # Landing page sections
+│   ├── layout/            # Sidebar, mobile nav, app shell
+│   ├── modals/            # Add and edit forms
+│   └── ui/                # Shared buttons, fields, dialogs
+├── context/               # Login session and toasts
+├── hooks/                 # Data hooks and form helpers
+└── lib/                   # Money, dates, stats, validation, and their tests
+supabase/migrations/       # Database tables, security rules, balance updates
 ```
 
 ---
@@ -72,11 +70,27 @@ npm install
 cp .env.local.example .env.local
 # then add your OpenRouter API key and Supabase credentials
 
+# Set up the database: run the files in supabase/migrations, in order,
+# in the Supabase SQL editor
+
 # Run the dev server
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+Before you push:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Run new database files before you deploy the code that needs them.
+
+For password reset emails, add `/reset-password` on your domain to the redirect URLs in Supabase (Authentication, URL Configuration).
 
 ---
 

@@ -8,48 +8,45 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev      # Start Next.js dev server (localhost:3000)
 npm run build    # Production build
 npm run lint     # Run ESLint
+npm run typecheck # TypeScript
+npm test         # Vitest (src/lib/__tests__)
 ```
-
-No test suite is configured.
 
 ## Architecture
 
-**Trackr** is a personal finance tracker built with Next.js 15 (App Router), TypeScript, Tailwind CSS v4, Supabase (auth + PostgreSQL), and OpenRouter AI.
+**Trackr** is a personal finance tracker built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Supabase (auth + PostgreSQL), and OpenRouter AI.
 
 ### Route Structure
 
 ```
 src/app/
-  (auth)/         # login, register: unauthenticated routes
-  (dashboard)/    # protected routes: dashboard, transactions, account, goals, insights, settings
-  api/insights/   # POST: AI insight generation via OpenRouter
+  (auth)/         # login, register, forgot-password, reset-password
+  (dashboard)/    # protected: dashboard, transactions, account, goals, insights, settings
+  api/insights/   # POST, no body: AI insight for the signed-in user
+  privacy/
 ```
 
-Route protection is handled inside each page using the `useAuth()` hook, which redirects to `/login` if the session is absent.
+`page.tsx` files are thin server components (metadata only) that render a view from `src/components/<feature>/`. `AuthProvider` in `(dashboard)/layout.tsx` guards every page there, so inside it `useAuth()` always has a user.
 
 ### Data Layer
 
-All CRUD lives in custom hooks under `src/hooks/`:
-- `useAuth()`: Supabase session & user state
-- `useTransactions()`: transactions table
-- `useAccounts()`: accounts table
-- `useGoals()`: goals table
-
-Each hook calls the Supabase client directly (no API layer between the browser and Supabase). All tables are scoped by `user_id`.
-
-Core types are in `src/lib/types.ts`: `Transaction`, `Account`, `Goal`, `Category`. Categories are a fixed enum (Food, Transport, Shopping, Bills, Health, Entertainment, Salary, Freelance, Investment, Other).
+- `useTransactions()`, `useAccounts()`, `useGoals()` are built on `useCollection()` (TanStack Query). Mutations throw on failure: forms show the error and stay open.
+- The browser talks to Supabase directly. Row level security in `supabase/migrations/` is what keeps users apart, so any new table needs its own policies.
+- Account balances are updated by a database trigger when a linked transaction changes. Never adjust them in the app.
+- Validation lives in `src/lib/schemas.ts` (Zod) and is used through `useForm()`. Raw errors go through `friendlyError()`, never straight to the screen.
+- Dates are `YYYY-MM-DD` strings in Philippine time: use `src/lib/dates.ts`, not `new Date().toISOString()`. Sum money with `sumPesos()`.
 
 ### AI Insights
 
-`POST /api/insights` tries 7 free OpenRouter models sequentially, returning the first successful response. The model list and fallback logic live in `src/app/api/insights/route.ts`.
+The server builds the prompt from the user's own totals per category, with a daily limit. Free models retire often: the list is in `src/lib/openrouter.ts`, with `openrouter/free` as the safety net. If what is sent changes, update `/privacy`.
 
 ### UI Patterns
 
-- All interactive components are `"use client"`, no server components in the dashboard
-- Modal-based data entry: `AddTransactionModal`, `AddAccountModal`, `AddGoalModal` in `src/components/modals/`
-- Dashboard charts use Recharts; skeleton loaders (`InsightsSkeleton`) cover async states
+- Shared pieces are in `src/components/ui/` (Button, fields, FormModal, ConfirmDialog, PageHeader, EmptyState). Dialogs are native `<dialog>`.
+- Shared classes (card, focus ring, muted text) are in `src/lib/styles.ts`
+- Charts use Recharts, colored by the `--chart-*` variables in `globals.css`
 - Dark/light theming via `next-themes`
-- Responsive layout: `DesktopSidebar` (collapsible) + `MobileNav` bottom tab bar
+- `AppShell` holds `DesktopSidebar` (collapsible) and `MobileNav`
 
 ### Path Alias
 
