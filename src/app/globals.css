@@ -1,8 +1,65 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), sans-serif;
+  --font-serif: var(--font-dm-serif), serif;
+}
+
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+
 body {
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   transition:
     background-color 0.3s,
     color 0.3s;
+}
+
+/* Stops the page behind an open dialog from scrolling. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgb(2 6 23 / 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dark .react-loading-skeleton {
+  --base-color: var(--color-slate-800);
+  --highlight-color: var(--color-slate-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Recharts can't use Tailwind classes, so its colors live here. */
+:root {
+  --chart-line: var(--color-slate-200);
+  --chart-surface: #fff;
+  --chart-ink: var(--color-slate-900);
+  --chart-muted: var(--color-slate-500);
+  --chart-income: var(--color-blue-500);
+  --chart-expense: var(--color-blue-200);
+}
+.dark {
+  --chart-line: var(--color-slate-800);
+  --chart-surface: var(--color-slate-900);
+  --chart-ink: var(--color-slate-50);
+  --chart-muted: var(--color-slate-400);
+  --chart-income: var(--color-blue-500);
+  --chart-expense: var(--color-blue-200);
 }
