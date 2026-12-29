@@ -33,6 +33,10 @@ export interface QuickAdd {
 /** Nobody types more than this on purpose, and long pastes would be slow. */
 const MAX_LENGTH = 200;
 
+/** Letters and numbers only, so "G-Cash" and "gcash" are the same. */
+const plain = (text: string) =>
+  text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
 const words = (map: Record<string, string>) =>
   new Map(
     Object.entries(map).flatMap(([value, list]) =>
@@ -47,14 +51,27 @@ const DAYS_AGO = words({
 });
 
 const INCOME = words({
-  Salary: "sahod sweldo suweldo salary bonus 13th",
+  Salary: "sahod sweldo suweldo salary bonus",
   Freelance: "raket sideline freelance",
 });
 
-/** Paying someone's sahod or a salary loan is spending. */
-const NOT_INCOME = new Set(
-  "bayad binayaran bawas loan load utang ni".split(" "),
-);
+/** A salary loan or a load bonus is not income. */
+const NOT_INCOME = new Set("loan load utang".split(" "));
+/** Paying someone's sahod is spending. For a raket, "bayad" is being paid. */
+const NOT_MY_SALARY = new Set("bayad binayaran ni".split(" "));
+
+/** Salary, Freelance, or null when the words do not say money came in. */
+function incomeKind(tokens: string[]): string | null {
+  const typed = tokens.map(plain);
+  if (/\b13th month\b/i.test(tokens.join(" "))) return "Salary";
+  const at = typed.findIndex((w) => INCOME.has(w));
+  if (at < 0 || typed.some((w) => NOT_INCOME.has(w))) return null;
+  // "bawas sahod 500" is a cut. "sahod 18000 bawas tax" is still sahod.
+  if (typed.slice(0, at).includes("bawas")) return null;
+  const kind = INCOME.get(typed[at])!;
+  if (kind === "Salary" && typed.some((w) => NOT_MY_SALARY.has(w))) return null;
+  return kind;
+}
 
 /** First guesses, used only until there is history to learn from. */
 const EXPENSE = words({
@@ -72,11 +89,8 @@ const COMMON = new Set(
     " ",
   ),
 );
-const TRANSFER = /\b(lipat|nilipat|transfer|withdraw|cash ?(in|out))\b/i;
-
-/** Letters and numbers only, so "G-Cash" and "gcash" are the same. */
-const plain = (text: string) =>
-  text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const TRANSFER =
+  /\b(lipat|nilipat|transfer|withdraw)\b|^(\S*\d\S*\s+)?cash ?(in|out)\b/i;
 
 const PRICE =
   /^(₱|php|p)?(\d{1,3}(?:,\d{3})+|0|[1-9]\d*)(?:\.(\d+))?(k)?(php|pesos?)?$/i;
@@ -96,6 +110,10 @@ function readPrice(token: string): { value: number; peso: boolean } | null {
 
 const isItemWord = (word: string) =>
   [INCOME, EXPENSE, DAYS_AGO, COMMON].some((known) => known.has(word));
+
+/** With an account named "Salary": true for "140 kape sa salary". */
+const paysFrom = (typed: string[], at: number) =>
+  ACCOUNT_LEAD.has(typed[at - 1]) || typed.some((w) => EXPENSE.has(w));
 
 /**
  * The typed account: a full name first, then a first word only one has. A word
@@ -121,7 +139,8 @@ function findAccount(tokens: string[], accounts: QuickAddContext["accounts"]) {
       const full = only(accounts.filter((a) => plain(a.name) === name));
       const id =
         full ??
-        (to === from + 1 && !isItemWord(name)
+        (to === from + 1 &&
+        (!isItemWord(name) || (INCOME.has(name) && paysFrom(typed, from)))
           ? only(
               accounts.filter(
                 (a) => plain(a.name.trim().split(/\s+/)[0]) === name,
@@ -141,8 +160,9 @@ function guessCategory(
   title: string,
   type: TransactionType,
   history: QuickAddContext["history"],
-): string {
-  // The past entry sharing the longest words wins, and the newest on a tie.
+): string | null {
+  // The past entry sharing the most words wins. On a tie it is the one sharing
+  // the earliest word, because the item is usually typed first, then the newest.
   const split = (text: string) =>
     text
       .split(/\s+/)
@@ -150,21 +170,44 @@ function guessCategory(
       .filter((w) => w !== "");
   const mine = split(title);
   const useful = new Set(mine.filter((w) => w.length > 2 && !COMMON.has(w)));
-  let learned = { category: "", score: 0 };
+  let learned: { category: string | null; score: number } = {
+    category: null,
+    score: 0,
+  };
   for (const h of history) {
     if (h.type !== type) continue;
     const shared = new Set(split(h.title).filter((w) => useful.has(w)));
-    const score = [...shared].join("").length;
+    if (shared.size === 0) continue;
+    const score = shared.size * 1000 - mine.findIndex((w) => shared.has(w));
     if (score > learned.score) learned = { category: h.category, score };
   }
-  if (learned.score > 0) return learned.category;
-  const known = type === "income" ? INCOME : EXPENSE;
-  return mine.map((w) => known.get(w)).find(Boolean) ?? "Other";
+  return learned.category;
+}
+
+/** What the user picked before for this same title, or null. */
+function sameAsBefore(
+  title: string,
+  history: QuickAddContext["history"],
+  isKnownExpense: boolean,
+) {
+  const same = history.filter(
+    (h) => plain(h.title) !== "" && plain(h.title) === plain(title),
+  );
+  if (same.length === 0) return null;
+  // One refund should not turn "lunch" into income, so a known expense word
+  // counts as one more expense.
+  const income = same.filter((h) => h.type === "income").length;
+  const expense = same.length - income + (isKnownExpense ? 1 : 0);
+  let type: TransactionType = income > expense ? "income" : "expense";
+  if (income === expense && !isKnownExpense) type = same[0].type;
+  return { type, category: same.find((h) => h.type === type)?.category };
 }
 
 export function parseQuickAdd(text: string, context: QuickAddContext): QuickAdd {
   const { accounts, history, lastAccountId, today } = context;
   let daysAgo = 0;
+  // "1.5 k" is likely 1,500, but "500 k mama" can be "kay mama".
+  const looseK = /\d\s+k(?=[.,;:!?)]*(\s|$))/i.test(text);
   let tokens = text
     .slice(0, MAX_LENGTH)
     .replace(/\b(\d{1,3})\s+days?\s+ago\b/i, (_, days) => {
@@ -179,30 +222,33 @@ export function parseQuickAdd(text: string, context: QuickAddContext): QuickAdd 
     )
     // "₱ 80", "80 pesos" and "1.5 k" are one price.
     .replace(/(^|\s)(₱|php|p)\s+(?=\d)/gi, "$1$2")
-    .replace(/(\d)\s+(k|php|pesos?)(?=\s|$)/gi, "$1$2")
+    .replace(/(\d)\s+(k|php|pesos?)(?=[.,;:!?)]*(\s|$))/gi, "$1$2")
     .trim()
     .split(/\s+/)
     .filter(Boolean);
 
-  const looksLikeIncome =
-    tokens.some((t) => INCOME.has(plain(t))) &&
-    !tokens.some((t) => NOT_INCOME.has(plain(t)));
-
+  const all = tokens.map(plain);
   const account = findAccount(tokens, accounts);
-  // An account named "Salary" is also what the line is about, so keep the word.
-  if (
-    account &&
-    !isItemWord(tokens.slice(account.from, account.to).map(plain).join(""))
-  ) {
-    const lead = tokens[account.from - 1]?.toLowerCase();
-    const from = account.from - (lead && ACCOUNT_LEAD.has(lead) ? 1 : 0);
-    tokens = tokens.filter((_, i) => i < from || i >= account.to);
+  if (account) {
+    const from = account.from - (ACCOUNT_LEAD.has(all[account.from - 1]) ? 1 : 0);
+    const rest = tokens.filter((_, i) => i < from || i >= account.to);
+    const name = all.slice(account.from, account.to).join("");
+    // "salary 18000" with an account named "Salary" is about both, so the word
+    // also stays as the title.
+    const isAlsoItem = INCOME.has(name)
+      ? !paysFrom(all, account.from)
+      : isItemWord(name) &&
+        !rest.some((t) => !readPrice(t) && !DAYS_AGO.has(plain(t)));
+    if (!isAlsoItem) tokens = rest;
   }
 
   const other = account && findAccount(tokens, accounts);
   const maybeTransfer =
     !/\bfee\b/i.test(text) &&
-    (TRANSFER.test(text) || (!!other?.full && other.id !== account?.id));
+    (TRANSFER.test(text) ||
+      (!!other &&
+        other.id !== account?.id &&
+        all.some((w) => w === "to" || w === "from")));
 
   let date = addDays(today, -daysAgo);
   const day = tokens.findIndex((t) => DAYS_AGO.has(plain(t)));
@@ -230,11 +276,10 @@ export function parseQuickAdd(text: string, context: QuickAddContext): QuickAdd 
     // Do not leave half an emoji at the cut.
     .replace(/[\uD800-\uDBFF]$/, "")
     .trim();
-  // The same title as before: do what the user picked then.
-  const same = history.find(
-    (h) => plain(h.title) !== "" && plain(h.title) === plain(title),
-  );
-  const type = same?.type ?? (looksLikeIncome ? "income" : "expense");
+  const income = incomeKind(tokens);
+  const known = tokens.map((t) => EXPENSE.get(plain(t))).find(Boolean);
+  const same = sameAsBefore(title, history, !!known);
+  const type = same?.type ?? (income ? "income" : "expense");
   const last = accounts.some((a) => a.id === lastAccountId)
     ? lastAccountId
     : null;
@@ -243,11 +288,15 @@ export function parseQuickAdd(text: string, context: QuickAddContext): QuickAdd 
     amount: price?.value ?? null,
     title,
     type,
-    category: same?.category ?? guessCategory(title, type, history),
+    category:
+      same?.category ??
+      guessCategory(title, type, history) ??
+      (type === "income" ? income : known) ??
+      "Other",
     date,
     accountId: account?.id ?? last,
     accountTyped: !!account,
-    unsureAmount: options.length > 1,
+    unsureAmount: options.length > 1 || looseK,
     maybeTransfer,
   };
 }

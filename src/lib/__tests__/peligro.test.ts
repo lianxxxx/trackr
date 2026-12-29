@@ -8,7 +8,7 @@ const daily = (amount: number, days: number) =>
   Array.from({ length: days }, (_, i) => ({
     date: addDays(today, -1 - i),
     amount,
-    category: "Food",
+    title: "Food", category: "Food",
   }));
 const base: PeligroInput = {
   money: 1000,
@@ -66,7 +66,7 @@ describe("peligro", () => {
     // 250 already spent today, so today is done and 1000 covers 9 to 12.
     const expenses = [
       ...base.expenses,
-      { date: today, amount: 250, category: "Food" },
+      { date: today, amount: 250, title: "Food", category: "Food" },
     ];
     expect(peligro({ ...base, expenses })).toMatchObject({
       pace: 250,
@@ -77,9 +77,9 @@ describe("peligro", () => {
   it("leaves bills and one big item out of the pace", () => {
     const expenses = [
       ...base.expenses,
-      { date: "2027-01-02", amount: 8000, category: "Bills" },
-      { date: "2027-01-02", amount: 900, category: "Food", billId: "net" },
-      { date: "2027-01-03", amount: 25000, category: "Shopping" },
+      { date: "2027-01-02", amount: 8000, title: "Bills", category: "Bills" },
+      { date: "2027-01-02", amount: 900, title: "Food", category: "Food", billId: "net" },
+      { date: "2027-01-03", amount: 25000, title: "Shopping", category: "Shopping" },
     ];
     const result = peligro({ ...base, expenses });
     expect(result).toMatchObject({ pace: 250, leftOut: 25000 });
@@ -89,7 +89,7 @@ describe("peligro", () => {
     const groceries = [1, 8, 15, 22].map((ago) => ({
       date: addDays(today, -ago),
       amount: 2800,
-      category: "Food",
+      title: "Food", category: "Food",
     }));
     const expenses = [...daily(100, 28), ...groceries];
     expect(peligro({ ...base, expenses })).toMatchObject({
@@ -102,7 +102,7 @@ describe("peligro", () => {
     const expenses = [14, 12, 10, 8, 6].map((ago) => ({
       date: addDays(today, -ago),
       amount: 280,
-      category: "Food",
+      title: "Food", category: "Food",
     }));
     expect(peligro({ ...base, expenses })).toMatchObject({ pace: 100 });
   });
@@ -133,12 +133,12 @@ describe("peligro", () => {
     const groceries = [1, 16].map((ago) => ({
       date: addDays("2027-01-16", -ago),
       amount: 4000,
-      category: "Food",
+      title: "Food", category: "Food",
     }));
     const everyday = Array.from({ length: 28 }, (_, i) => ({
       date: addDays("2027-01-16", -1 - i),
       amount: 200,
-      category: "Food",
+      title: "Food", category: "Food",
     }));
     expect(
       peligro({
@@ -156,7 +156,7 @@ describe("peligro", () => {
     const on = (ago: number, amount: number) => ({
       date: addDays(today, -ago),
       amount,
-      category: "Food",
+      title: "Food", category: "Food",
     });
     const stale = Array.from({ length: 5 }, () => on(27, 100));
     expect(peligro({ ...base, expenses: stale })).toMatchObject(none);
@@ -169,7 +169,7 @@ describe("peligro", () => {
   it("does not count a bill typed by hand as today's usual spending", () => {
     const expenses = [
       ...base.expenses,
-      { date: today, amount: 2000, category: "Bills" },
+      { date: today, amount: 2000, title: "Bills", category: "Bills" },
     ];
     expect(peligro({ ...base, expenses })).toMatchObject({
       runsOut: "2027-01-11",
@@ -202,5 +202,71 @@ describe("peligro", () => {
     expect(
       peligro({ ...base, money: 3000, bills: [rent], expenses: [] }),
     ).toMatchObject({ status: "watch", runsOut: "2027-01-12", pace: null });
+  });
+
+  it.each([
+    [8000, 5000],
+    [20000, 8000],
+    [9000, 9000],
+  ])("does not call two separate big buys a habit: %d and %d", (a, b) => {
+    const expenses = [
+      ...daily(250, 28),
+      { date: "2027-01-02", amount: a, title: "Phone", category: "Shopping" },
+      { date: "2026-12-24", amount: b, title: "Shoes", category: "Shopping" },
+    ];
+    expect(peligro({ ...base, expenses })).toMatchObject({
+      pace: 250,
+      leftOut: a + b,
+    });
+  });
+
+  it("knows a habit outside Food by its title, or by the third time", () => {
+    const big = (ago: number, title: string) => ({
+      date: addDays(today, -ago),
+      amount: 2800,
+      title,
+      category: "Pets",
+    });
+    const run = (...items: ReturnType<typeof big>[]) =>
+      peligro({ ...base, expenses: [...daily(100, 28), ...items] });
+    expect(run(big(3, "Dog food"), big(17, "dog food "))).toMatchObject({
+      pace: 300,
+    });
+    expect(run(big(3, "Vet"), big(17, "Cage"))).toMatchObject({ pace: 100 });
+    expect(run(big(3, "A"), big(12, "B"), big(21, "C"))).toMatchObject({
+      pace: 400,
+    });
+  });
+
+  it("still knows payday groceries when 4 weeks hold only one trip", () => {
+    const payday = "2027-01-30";
+    const expenses = [
+      ...Array.from({ length: 40 }, (_, i) => ({
+        date: addDays(payday, -1 - i),
+        amount: 200,
+        title: "Ulam",
+        category: "Food",
+      })),
+      ...["2026-12-30", "2027-01-15"].map((date) => ({
+        date,
+        amount: 4000,
+        title: "Grocery",
+        category: "Food",
+      })),
+    ];
+    expect(
+      peligro({ ...base, expenses, today: payday, end: "2027-02-15" }),
+    ).toMatchObject({ leftOut: 0, pace: 342.86 });
+  });
+
+  it("does not inflate the pace of someone who logs every few days", () => {
+    const expenses = Array.from({ length: 12 }, (_, i) => ({
+      date: addDays(today, -5 - i * 5),
+      amount: 500,
+      title: "Palengke",
+      category: "Food",
+    }));
+    // 5, 10, 15, 20 and 25 days ago: 2,500 over the full 28 days.
+    expect(peligro({ ...base, expenses })).toMatchObject({ pace: 89.29 });
   });
 });

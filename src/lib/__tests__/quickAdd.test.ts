@@ -139,7 +139,7 @@ describe("parseQuickAdd", () => {
       { title: "Milktea", category: "Gala", type: "expense" as const },
       { title: "milktea", category: "Food", type: "expense" as const },
       { title: "Grab to work", category: "Work", type: "expense" as const },
-      { title: "Lunch refund", category: "Salary", type: "income" as const },
+      { title: "Lunch", category: "Salary", type: "income" as const },
     ];
     expect(parse("140 MILKTEA", { history }).category).toBe("Gala");
     expect(parse("200 grab pauwi", { history }).category).toBe("Work");
@@ -274,5 +274,84 @@ describe("parseQuickAdd", () => {
     const start = performance.now();
     parse("word ".repeat(5000) + "140");
     expect(performance.now() - start).toBeLessThan(200);
+  });
+
+  it.each([
+    ["BPI Salary", "140 kape sa bpi salary"],
+    ["Salary Account", "140 kape salary account"],
+    ["Salary Account", "140 kape salary"],
+    ["Salary", "140 kape sa salary"],
+    ["Freelance Funds", "140 kape sa freelance funds"],
+  ])("spending from an account named %j is still spending", (name, text) => {
+    const own = [{ id: "g", name: "GCash" }, { id: "x", name }];
+    expect(parse(text, { accounts: own, lastAccountId: "g" })).toMatchObject({
+      type: "expense",
+      category: "Food",
+      title: "Kape",
+      accountId: "x",
+    });
+  });
+
+  it("does not let an account named after a loan block income", () => {
+    const own = [{ id: "x", name: "BPI Loan" }];
+    expect(parse("sahod 18000 bpi loan", { accounts: own }).type).toBe("income");
+  });
+
+  it.each([
+    ["dinner jan 13th 500", "Food"],
+    ["jan 13th kuryente 1800", "Bills"],
+    ["13th floor canteen 90", "Other"],
+  ])("only 13th month is income, not %j", (text, category) =>
+    expect(parse(text)).toMatchObject({ type: "expense", category }),
+  );
+
+  it("does not turn an item into income after one refund", () => {
+    const item = (type: "income" | "expense") => ({
+      title: "Shopee",
+      category: type === "income" ? "Other" : "Shopping",
+      type,
+    });
+    const history = [item("income"), item("expense"), item("expense")];
+    expect(parse("500 shopee", { history })).toMatchObject({
+      type: "expense",
+      category: "Shopping",
+    });
+  });
+
+  it.each([
+    "bayad sa raket 5000",
+    "bayad freelance client 8000",
+    "raket bayad ni client 5000",
+    "sahod 18000 bawas tax",
+  ])("knows %j is income", (text) =>
+    expect(parse(text).type).toBe("income"),
+  );
+
+  it("is unsure about a k typed apart from its number", () => {
+    expect(parse("shoes 1.5 k.")).toMatchObject({
+      amount: 1500,
+      title: "Shoes",
+      unsureAmount: true,
+    });
+    expect(parse("500 k mama").unsureAmount).toBe(true);
+    expect(parse("1.5k shoes").unsureAmount).toBe(false);
+  });
+
+  it("sees a transfer by first names, but not in normal lines", () => {
+    const own = [{ id: "g", name: "GCash" }, { id: "b", name: "BPI Savings" }, { id: "m", name: "Maya" }, { id: "c", name: "Cash" }];
+    const flag = (text: string) => parse(text, { accounts: own }).maybeTransfer;
+    expect(flag("500 gcash to bpi")).toBe(true);
+    expect(flag("1000 bpi to gcash")).toBe(true);
+    expect(flag("cash gift 1000 gcash")).toBe(false);
+    expect(flag("lunch with maya 250 gcash")).toBe(false);
+    expect(flag("paid cash in jollibee 200")).toBe(false);
+  });
+
+  it("goes by the first word when two past entries are equally close", () => {
+    const history = [
+      { title: "Regalo officemates", category: "Shopping", type: "expense" as const },
+      { title: "Dinner", category: "Date", type: "expense" as const },
+    ];
+    expect(parse("dinner officemates 300", { history }).category).toBe("Date");
   });
 });

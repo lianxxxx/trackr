@@ -3,6 +3,8 @@ import { sumPesos } from "@/lib/money";
 import { billsBefore, type Bill } from "@/lib/schedule";
 
 const WINDOW_DAYS = 28;
+/** Looks a bit further back for repeats: Dec 30 and Jan 30 are 31 days apart. */
+const HABIT_DAYS = 35;
 const MIN_DAYS = 7;
 const MIN_ENTRIES = 5;
 const MIN_DAYS_WITH_ENTRIES = 4;
@@ -13,6 +15,7 @@ const DANGER_DAYS = 2;
 interface Expense {
   date: string;
   amount: number;
+  title: string;
   category: string;
   billId?: string | null;
 }
@@ -54,21 +57,42 @@ const middle = (sorted: number[]) => sorted[Math.floor(sorted.length / 2)];
 
 const isBill = (e: Expense) => !!e.billId || e.category === "Bills";
 
+/**
+ * True when a big item comes back: food or the same title on another day, or
+ * anything alike for the third time. A phone and then shoes is not a habit.
+ */
+function isHabit(item: Expense, all: Expense[]): boolean {
+  const name = (e: Expense) => e.title.trim().toLowerCase();
+  const alike = all.filter(
+    (e) =>
+      e.date !== item.date &&
+      e.category === item.category &&
+      e.amount >= item.amount / 2 &&
+      e.amount <= item.amount * 2,
+  );
+  return (
+    (item.category === "Food" && alike.length > 0) ||
+    alike.some((e) => name(e) === name(item)) ||
+    new Set(alike.map((e) => e.date)).size >= 2
+  );
+}
+
 /** The usual daily spending over the last 4 weeks, or null when unsure. */
 function dailyPace(expenses: Expense[], today: string): Pace | null {
   // Today is not over yet, so it would make the pace look too low.
   const from = addDays(today, -WINDOW_DAYS);
-  const inWindow = expenses.filter(
-    (e) => e.date < today && e.date >= from && !isBill(e),
+  const everything = expenses.filter(
+    (e) => e.date >= addDays(today, -HABIT_DAYS) && e.date <= today && !isBill(e),
   );
+  const past = everything.filter((e) => e.date < today);
   let first = today;
-  let daysWithEntries = 0;
-  for (const date of [...new Set(inWindow.map((e) => e.date))].sort().reverse()) {
+  for (const date of [...new Set(past.map((e) => e.date))].sort().reverse()) {
     if (daysUntil(first, date) > MAX_GAP_DAYS) break;
     first = date;
-    daysWithEntries++;
   }
-  const recent = inWindow.filter((e) => e.date >= first);
+  if (first < from) first = from;
+  const recent = past.filter((e) => e.date >= first);
+  const daysWithEntries = new Set(recent.map((e) => e.date)).size;
   const days = daysUntil(today, first);
   if (
     days < MIN_DAYS ||
@@ -85,12 +109,7 @@ function dailyPace(expenses: Expense[], today: string): Pace | null {
   const isOneTime = (e: Expense) =>
     e.amount > usual * 5 &&
     e.amount > total * 0.2 &&
-    !recent.some(
-      (o) =>
-        o.date !== e.date &&
-        o.category === e.category &&
-        o.amount >= e.amount / 2,
-    );
+    !isHabit(e, everything);
   const leftOut = sumPesos(recent.filter(isOneTime).map((e) => e.amount));
   const everyday = sumPesos([total, -leftOut]);
   return { pace: sumPesos([everyday / days]), leftOut };
