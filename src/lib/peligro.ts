@@ -1,0 +1,109 @@
+import { addDays, daysUntil } from "@/lib/dates";
+import { sumPesos } from "@/lib/money";
+import { billsBefore, type Bill } from "@/lib/schedule";
+
+const WINDOW_DAYS = 28;
+const MIN_DAYS = 7;
+const MIN_ENTRIES = 5;
+const DANGER_DAYS = 2;
+
+interface Expense {
+  date: string;
+  amount: number;
+  category: string;
+  billId?: string | null;
+}
+
+export interface PeligroInput {
+  /** Money in the spending accounts right now. */
+  money: number;
+  setAside: number;
+  bills: Bill[];
+  /** Expenses only. Leave out credit cards, transfers and loans. */
+  expenses: Expense[];
+  today: string;
+  /** The next payday: money has to last until the day before. */
+  end: string;
+}
+
+interface Pace {
+  /** Usual spending per day, without bills and one time big items. */
+  pace: number;
+  /** One time big items that were not counted, to show the user. */
+  leftOut: number;
+}
+
+export type Peligro =
+  | { status: "out" }
+  | { status: "not-enough-data" }
+  | ({ status: "safe"; runsOut: null; left: number } & Pace)
+  | ({
+      status: "watch" | "danger";
+      runsOut: string;
+      /** Days with no money before payday. */
+      daysShort: number;
+    } & Pace);
+
+const middle = (sorted: number[]) => sorted[Math.floor(sorted.length / 2)];
+
+/** The usual daily spending over the last 4 weeks, or null when unsure. */
+export function dailyPace(expenses: Expense[], today: string): Pace | null {
+  // Today is not over yet, so it would make the pace look too low.
+  const recent = expenses.filter(
+    (e) =>
+      e.date < today &&
+      e.date >= addDays(today, -WINDOW_DAYS) &&
+      !e.billId &&
+      e.category !== "Bills",
+  );
+  if (recent.length < MIN_ENTRIES) return null;
+  const first = recent.reduce((a, e) => (e.date < a ? e.date : a), today);
+  const days = daysUntil(today, first);
+  if (days < MIN_DAYS) return null;
+
+  // A one time big item is far above the usual entry, a big part of the total,
+  // and not a habit: weekly groceries are big too, but they come back.
+  const usual = middle(recent.map((e) => e.amount).sort((a, b) => a - b));
+  const total = sumPesos(recent.map((e) => e.amount));
+  const isOneTime = (e: Expense) =>
+    e.amount > usual * 5 &&
+    e.amount > total * 0.2 &&
+    recent.filter(
+      (o) => o.category === e.category && o.amount >= e.amount / 2,
+    ).length < 3;
+  const leftOut = sumPesos(recent.filter(isOneTime).map((e) => e.amount));
+  const everyday = sumPesos([total, -leftOut]);
+  return { pace: sumPesos([everyday / days]), leftOut };
+}
+
+/** The day the money runs out at the usual pace, walked one day at a time. */
+export function peligro(input: PeligroInput): Peligro {
+  const { bills, expenses, today, end } = input;
+  let left = sumPesos([input.money, -input.setAside]);
+  if (left <= 0) return { status: "out" };
+  const usual = dailyPace(expenses, today);
+  if (!usual) return { status: "not-enough-data" };
+
+  const due = billsBefore(bills, today, end);
+  const spentToday = sumPesos(
+    expenses.filter((e) => e.date === today && !e.billId).map((e) => e.amount),
+  );
+  for (let day = today; day < end; day = addDays(day, 1)) {
+    const spend =
+      day === today ? Math.max(0, usual.pace - spentToday) : usual.pace;
+    const billsToday = due
+      .filter((b) => b.date === day || (day === today && b.overdue))
+      .map((b) => -b.amount);
+    left = sumPesos([left, -spend, ...billsToday]);
+    const lastDay = addDays(day, 1) === end;
+    if (left < 0 || (left === 0 && !lastDay)) {
+      return {
+        status: daysUntil(day, today) <= DANGER_DAYS ? "danger" : "watch",
+        runsOut: day,
+        daysShort: daysUntil(end, day) - 1,
+        ...usual,
+      };
+    }
+  }
+  return { status: "safe", runsOut: null, left, ...usual };
+}

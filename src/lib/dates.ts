@@ -50,6 +50,23 @@ export function daysUntil(iso: string, today: string = todayISO()): number {
   return Math.round((toUTC(iso) - toUTC(today)) / DAY_MS);
 }
 
+/** Moves a date by whole days: "2026-12-31" plus 1 is "2027-01-01". */
+export function addDays(iso: string, by: number): string {
+  return new Date(toUTC(iso) + by * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** A day in a "YYYY-MM" month. The 31st of a 30 day month is its last day. */
+export function dayInMonth(key: string, day: number): string {
+  const [y, m] = key.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return `${key}-${String(Math.min(day, last)).padStart(2, "0")}`;
+}
+
+/** 0 is Sunday, 6 is Saturday. */
+export function weekdayOf(iso: string): number {
+  return new Date(toUTC(iso)).getUTCDay();
+}
+
 /** "2026-12-25" becomes "2026-12". */
 export function monthKey(iso: string): string {
   return iso.slice(0, 7);

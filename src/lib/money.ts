@@ -1,5 +1,10 @@
 export const MAX_AMOUNT = 999_999_999.99;
 
+/** Shares money over days in whole centavos, rounded down so it never runs over. */
+export function pesosPerDay(amount: number, days: number): number {
+  return Math.floor(Math.round(amount * 100) / days) / 100;
+}
+
 /** Adds pesos without floating point leftovers (0.1 + 0.2 is 0.3). */
 export function sumPesos(values: number[]): number {
   return values.reduce((sum, v) => sum + Math.round(v * 100), 0) / 100;
