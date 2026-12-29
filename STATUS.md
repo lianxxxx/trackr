@@ -10,9 +10,17 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 - **Browser tests:** phone and laptop, light and dark. Any request that leaves the computer is blocked and fails the test.
 - **Step 1, the math.** Pwede pa, peligro, paydays, bills, kaya ba and quick add as plain functions. 152 tests. Three review rounds: the reviewer compared over 100,000 random payday, bill and money cases with a separate version and found no differences.
 
+- **Step 2, three looks.** `/demo` has Kalendaryo, Byahe and Kwaderno, each with home, quick add and the list. Data is made up and stays in the tab. Two reviewers, one for code and one for design; their findings were fixed, each important one with a test. Every screen is measured at 11 widths, on its side, and with text at 200%.
+
 ## Now
 
-- Step 2, three looks in demo mode.
+- Waiting for Lian to pick a look. Then step 3, the database.
+
+## After the choice
+
+- Delete the two other looks, `looks.ts`, `DemoBar` and the `[look]` route.
+- A tab left open past midnight keeps yesterday's date in the demo. Fix before the real app uses the same parts (step 4).
+- Not tried yet: a real phone keyboard, Safari, and a real screen reader.
 
 ## Known limits of the math
 
@@ -28,7 +36,7 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 
 ## Needs Lian
 
-- Nothing yet. The first stop is step 2: pick one of the three looks.
+- Pick one of the three looks at `/demo`, or a mix.
 
 ## New packages
 
