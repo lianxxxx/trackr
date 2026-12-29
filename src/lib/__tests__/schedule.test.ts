@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays, dayInMonth } from "@/lib/dates";
-import { billsBefore, nextDue, periodEnd, type Bill } from "@/lib/schedule";
+import { billsBefore, dueAfterPaying, nextDue, periodEnd, type Bill } from "@/lib/schedule";
 
 const kinsenas = { kind: "twice-monthly", days: [15, 30] } as const;
 
@@ -115,5 +115,20 @@ describe("bills", () => {
       ["2026-06-05", true],
       ["2027-01-08", false],
     ]);
+  });
+
+  it("asks for an overdue bill only once: paying it catches up", () => {
+    const today = "2027-01-08";
+    const late = bill({ repeat: "weekly", dueDate: "2026-12-23" });
+    const next = dueAfterPaying(late, today);
+    expect(next).toBe("2027-01-13");
+    const overdue = billsBefore([{ ...late, dueDate: next }], today, "2027-01-15");
+    expect(overdue.map((d) => d.overdue)).toEqual([false]);
+  });
+
+  it("moves one period when a bill is paid early or on the day", () => {
+    const rent = bill({ dueDate: "2027-01-31", dueDay: 31 });
+    expect(dueAfterPaying(rent, "2027-01-20")).toBe("2027-02-28");
+    expect(dueAfterPaying(rent, "2027-01-31")).toBe("2027-02-28");
   });
 });

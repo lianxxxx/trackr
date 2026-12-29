@@ -66,6 +66,19 @@ export function nextDue(
   return dayInMonth(shiftMonth(monthKey(bill.dueDate), months), bill.dueDay);
 }
 
+/**
+ * The due date once "Bayad na" is tapped. A bill missed many times is only asked
+ * for once, so paying it catches up to today.
+ */
+export function dueAfterPaying(
+  bill: Pick<Bill, "repeat" | "dueDate" | "dueDay">,
+  today: string,
+): string {
+  let dueDate = nextDue(bill);
+  while (dueDate < today) dueDate = nextDue({ ...bill, dueDate });
+  return dueDate;
+}
+
 export interface DueBill {
   id: string;
   title: string;
@@ -90,7 +103,7 @@ export function billsBefore(
     let { dueDate } = rest;
     if (dueDate < today) {
       add(dueDate);
-      while (dueDate < today) dueDate = nextDue({ ...rest, dueDate });
+      dueDate = dueAfterPaying(rest, today);
     }
     for (; dueDate < end; dueDate = nextDue({ ...rest, dueDate })) add(dueDate);
   }

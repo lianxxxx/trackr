@@ -128,4 +128,79 @@ describe("peligro", () => {
       status: "out",
     });
   });
+
+  it("keeps groceries bought every payday", () => {
+    const groceries = [1, 16].map((ago) => ({
+      date: addDays("2027-01-16", -ago),
+      amount: 4000,
+      category: "Food",
+    }));
+    const everyday = Array.from({ length: 28 }, (_, i) => ({
+      date: addDays("2027-01-16", -1 - i),
+      amount: 200,
+      category: "Food",
+    }));
+    expect(
+      peligro({
+        ...base,
+        money: 5000,
+        today: "2027-01-16",
+        end: "2027-01-30",
+        expenses: [...everyday, ...groceries],
+      }),
+    ).toMatchObject({ status: "watch", pace: 485.71, leftOut: 0 });
+  });
+
+  it("does not trust old or broken up data", () => {
+    const none = { status: "not-enough-data" };
+    const on = (ago: number, amount: number) => ({
+      date: addDays(today, -ago),
+      amount,
+      category: "Food",
+    });
+    const stale = Array.from({ length: 5 }, () => on(27, 100));
+    expect(peligro({ ...base, expenses: stale })).toMatchObject(none);
+    const returning = [on(28, 50), ...daily(300, 5)];
+    expect(peligro({ ...base, expenses: returning })).toMatchObject(none);
+    const oneDay = Array.from({ length: 5 }, () => on(7, 100));
+    expect(peligro({ ...base, expenses: oneDay })).toMatchObject(none);
+  });
+
+  it("does not count a bill typed by hand as today's usual spending", () => {
+    const expenses = [
+      ...base.expenses,
+      { date: today, amount: 2000, category: "Bills" },
+    ];
+    expect(peligro({ ...base, expenses })).toMatchObject({
+      runsOut: "2027-01-11",
+    });
+  });
+
+  it("charges an overdue bill today", () => {
+    const rent = {
+      id: "r",
+      title: "Rent",
+      amount: 500,
+      repeat: "monthly" as const,
+      dueDate: "2027-01-05",
+      dueDay: 5,
+    };
+    expect(peligro({ ...base, bills: [rent] })).toMatchObject({
+      runsOut: "2027-01-09",
+    });
+  });
+
+  it("is sure without a pace when the bills alone are too much", () => {
+    const rent = {
+      id: "r",
+      title: "Rent",
+      amount: 5000,
+      repeat: "monthly" as const,
+      dueDate: "2027-01-12",
+      dueDay: 12,
+    };
+    expect(
+      peligro({ ...base, money: 3000, bills: [rent], expenses: [] }),
+    ).toMatchObject({ status: "watch", runsOut: "2027-01-12", pace: null });
+  });
 });

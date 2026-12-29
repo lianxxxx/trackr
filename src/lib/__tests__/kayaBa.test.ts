@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { kayaBa } from "@/lib/kayaBa";
 
 // ₱3,000 for 10 days, nothing spent yet today.
-const ok = { free: 3000, today: 300, perDay: 300, daysLeft: 10 };
+const ok = { free: 3000, today: 300, tomorrow: 300, daysLeft: 10 };
 
 describe("kayaBa", () => {
   it("fits in today", () => {
@@ -29,7 +29,7 @@ describe("kayaBa", () => {
   });
 
   it("only has today on the last day", () => {
-    const last = { free: 500, today: 500, perDay: 500, daysLeft: 1 };
+    const last = { free: 500, today: 500, tomorrow: null, daysLeft: 1 };
     expect(kayaBa(500, last)).toEqual({ answer: "today", leftToday: 0 });
     expect(kayaBa(501, last)).toEqual({ answer: "no", missing: 1 });
   });
@@ -38,5 +38,11 @@ describe("kayaBa", () => {
     for (const price of [0, -5, NaN, Infinity]) {
       expect(kayaBa(price, ok)).toBeNull();
     }
+  });
+
+  it("compares with the days ahead, not with this morning", () => {
+    // Overspent today: 230.76 a day is already the plan, so a peso is not tight.
+    const over = { free: 3000, today: 0, tomorrow: 230.76, daysLeft: 14 };
+    expect(kayaBa(1, over)).toEqual({ answer: "yes", perDay: 230.69 });
   });
 });
