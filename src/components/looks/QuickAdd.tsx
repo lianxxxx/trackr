@@ -20,6 +20,7 @@ export default function QuickAdd({ styles: s }: { styles: Styles }) {
   const [fixed, setFixed] = useState<{ type?: TransactionType; accountId?: string }>({});
   const [problem, setProblem] = useState("");
   const [said, setSaid] = useState("");
+  const [onUndo, setOnUndo] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
 
@@ -37,29 +38,38 @@ export default function QuickAdd({ styles: s }: { styles: Styles }) {
   const day = copy.day(parsed.date, today, addDays(today, -1));
 
   useEffect(() => {
-    if (!lastAdded) return;
+    // Undo must not vanish from under someone who is on it.
+    if (!lastAdded || onUndo) return;
     const timer = setTimeout(forgetLast, UNDO_MS);
     return () => clearTimeout(timer);
-  }, [lastAdded, forgetLast]);
+  }, [lastAdded, forgetLast, onUndo]);
 
   const change = (value: string) => {
     setText(value);
     setProblem("");
-    if (value.trim() === "") setFixed({});
+    // Cleared, or replaced by a different line.
+    if (value.trim() === "" || value[0] !== text[0]) setFixed({});
   };
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (text.trim() === "" || parsed.amount === null) {
+    input.current?.focus();
+    // Also the second tap of a double tap.
+    if (text.trim() === "") return;
+    if (parsed.amount === null) {
       setProblem(copy.add.noAmount);
-      input.current?.focus();
       return;
     }
     add({ title, amount: parsed.amount, type, category, date: parsed.date, note: "", accountId });
     setSaid(copy.add.saved(title, parsed.amount));
     change("");
-    input.current?.focus();
   };
+
+  const hint = parsed.maybeTransfer
+    ? copy.add.transfer
+    : parsed.unsureAmount && parsed.amount !== null
+      ? copy.add.unsure(parsed.amount)
+      : null;
 
   return (
     <div className={s.add}>
@@ -72,8 +82,11 @@ export default function QuickAdd({ styles: s }: { styles: Styles }) {
           <button
             type="button"
             className={s.undo}
+            onFocus={() => setOnUndo(true)}
+            onBlur={() => setOnUndo(false)}
             onClick={() => {
               undo();
+              setOnUndo(false);
               setSaid(copy.add.undone);
               input.current?.focus();
             }}
@@ -116,11 +129,10 @@ export default function QuickAdd({ styles: s }: { styles: Styles }) {
             <span className={s.fact}>{category}</span>
             <span className={s.fact}>{day}</span>
           </div>
-          {parsed.maybeTransfer ? (
-            <p className={s.hint}>{copy.add.transfer}</p>
-          ) : (
-            parsed.unsureAmount &&
-            parsed.amount !== null && <p className={s.hint}>{copy.add.unsure(parsed.amount)}</p>
+          {hint && (
+            <p id={`${id}-hint`} role="status" className={s.hint}>
+              {hint}
+            </p>
           )}
         </div>
       )}
@@ -139,10 +151,13 @@ export default function QuickAdd({ styles: s }: { styles: Styles }) {
           name="quick-add"
           className={s.input}
           value={text}
-          onChange={(e) => change(e.target.value)}
+          onChange={(e) => {
+            change(e.target.value);
+            setSaid("");
+          }}
           placeholder={copy.add.placeholder}
           aria-invalid={problem !== ""}
-          aria-describedby={problem ? `${id}-problem` : undefined}
+          aria-describedby={problem ? `${id}-problem` : hint ? `${id}-hint` : undefined}
           autoComplete="off"
           autoCapitalize="none"
           enterKeyHint="done"

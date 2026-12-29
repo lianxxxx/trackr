@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { copy } from "@/lib/copy";
 import { addDays } from "@/lib/dates";
 import { demoData, MOODS, moveBalance, type Mood } from "@/lib/demo";
-import { homeFrom } from "@/lib/home";
+import { groupByDay, homeFrom } from "@/lib/home";
 
 const EXPECTED: Record<Mood, string> = {
   ayos: "safe",
@@ -21,6 +22,19 @@ describe("demo data", () => {
     }
   });
 
+  it("explains a shortfall without dividing it", () => {
+    const today = "2027-01-04";
+    const { pwede } = homeFrom({ ...demoData("kulang", today), today });
+    if (pwede.status !== "short") throw new Error("kulang should be short");
+    expect(copy.math.lines(pwede).map((l) => l.label)).toEqual([
+      "Pera mo ngayon",
+      "Bills bago sahod",
+      "Nakatabing ipon",
+    ]);
+    expect(pwede.shortBy).toBeCloseTo(pwede.billsTotal + pwede.setAside - pwede.money, 2);
+    expect(copy.math.total(pwede).label).toBe("Kulang");
+  });
+
   it("has unique ids and no entries from the future", () => {
     const { transactions } = demoData("ayos", "2027-01-04");
     expect(new Set(transactions.map((t) => t.id)).size).toBe(
@@ -28,6 +42,19 @@ describe("demo data", () => {
     );
     expect(transactions.every((t) => t.date <= "2027-01-04")).toBe(true);
     expect(transactions.length).toBeGreaterThan(40);
+  });
+
+  it("finds entries by anything shown on the row", () => {
+    const { transactions, accounts } = demoData("ayos", "2027-01-04");
+    const find = (search: string) =>
+      groupByDay(transactions, accounts, search).flatMap((g) => g.entries);
+    const gcash = find("gcash");
+    expect(gcash.length).toBeGreaterThan(0);
+    expect(gcash.every((t) => t.accountId === "gcash")).toBe(true);
+    for (const price of ["1,299", "₱1,299", "1299"]) {
+      expect(find(price).map((t) => t.amount)).toContain(1299);
+    }
+    expect(find("zzz")).toEqual([]);
   });
 
   it("moves a balance and puts it back on undo", () => {

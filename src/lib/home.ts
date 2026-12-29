@@ -1,6 +1,6 @@
 import { addDays } from "@/lib/dates";
 import type { MoneyData } from "@/lib/demo";
-import { sumPesos } from "@/lib/money";
+import { formatPeso, sumPesos } from "@/lib/money";
 import { peligro, type Peligro } from "@/lib/peligro";
 import { pwedePa, type PwedePa } from "@/lib/pwedePa";
 import type { DueBill } from "@/lib/schedule";
@@ -75,11 +75,18 @@ export interface DayGroup {
 }
 
 /** Entries by day, newest day first, keeping only those that match the search. */
-export function groupByDay(entries: Transaction[], search = ""): DayGroup[] {
+export function groupByDay(
+  entries: Transaction[],
+  accounts: MoneyData["accounts"],
+  search = "",
+): DayGroup[] {
+  const names = new Map(accounts.map((a) => [a.id, a.name]));
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   const groups = new Map<string, Transaction[]>();
   for (const t of entries) {
-    const text = `${t.title} ${t.category} ${t.amount}`.toLowerCase();
+    const account = names.get(t.accountId ?? "") ?? "";
+    const text =
+      `${t.title} ${t.category} ${account} ${t.amount} ${formatPeso(t.amount)}`.toLowerCase();
     if (!words.every((w) => text.includes(w))) continue;
     const day = groups.get(t.date);
     if (day) day.push(t);

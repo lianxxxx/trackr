@@ -1,7 +1,6 @@
 "use client";
 
 import { Archivo } from "next/font/google";
-import { useState } from "react";
 import { useDemo } from "@/components/demo/DemoProvider";
 import { copy, MONTHS, WEEKDAYS, WEEKDAYS_SHORT } from "@/lib/copy";
 import { addDays, weekdayOf } from "@/lib/dates";
@@ -9,7 +8,7 @@ import { groupByDay, type HomeDay } from "@/lib/home";
 import { formatPeso } from "@/lib/money";
 import type { Transaction } from "@/lib/types";
 import s from "./kalendaryo.module.css";
-import { BigNumber, Brand, MathSteps, signed, Tabs, type LookProps } from "./parts";
+import { BigNumber, Brand, MathSteps, signed, Tabs, useSearch, type LookProps } from "./parts";
 import QuickAdd from "./QuickAdd";
 
 const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], preload: false });
@@ -36,7 +35,8 @@ export default function Kalendaryo(props: LookProps) {
 
 function Home() {
   const { home, today, data } = useDemo();
-  const { pwede, peligro, days } = home;
+  const { pwede, days } = home;
+  const [lead, rest] = copy.underNumber(home);
   return (
     <div className={s.wall}>
       <section className={s.sheet} aria-labelledby="kal-label">
@@ -52,8 +52,8 @@ function Home() {
         <div className={s.numberBox}>
           <BigNumber amount={pwede.today} className={s.number} />
         </div>
-        <p className={s.danger}>{copy.peligro(peligro, pwede.end)}</p>
-        <p className={s.line}>{copy.pwede.line(pwede)}</p>
+        <p className={s.danger}>{lead}</p>
+        <p className={s.line}>{rest}</p>
         <details className={s.details}>
           <summary>{copy.math.open}</summary>
           <MathSteps pwede={pwede} styles={s} />
@@ -64,7 +64,7 @@ function Home() {
         </div>
       </section>
 
-      <section className={s.month} aria-label={`${monthName(today)} hanggang sahod`}>
+      <section className={s.month} aria-label={copy.route.calendar}>
         <h2 className={s.monthName}>
           {[...new Set([monthName(today), monthName(pwede.end)])].join(", ")}
         </h2>
@@ -97,11 +97,11 @@ function Weeks({ days, today }: { days: HomeDay[]; today: string }) {
         const day = byDate.get(date);
         const past = date < today;
         const notes = [
-          day?.isToday && "Ngayon",
-          day?.isPayday && "Sahod",
-          day?.runsOut && "Ubos",
+          day?.isToday && copy.route.today,
+          day?.isPayday && copy.route.payday,
+          day?.runsOut && copy.route.out,
           ...(day?.bills.map((b) => b.title) ?? []),
-        ].filter(Boolean);
+        ].filter((n): n is string => !!n);
         return (
           <li
             key={date}
@@ -114,8 +114,11 @@ function Weeks({ days, today }: { days: HomeDay[]; today: string }) {
             aria-hidden={!day}
           >
             <span className={s.dayNumber}>{dayNumber(date)}</span>
-            {notes.length > 0 && <span className={s.dayNote}>{notes[0]}</span>}
-            {notes.length > 1 && <span className="sr-only">, {notes.slice(1).join(", ")}</span>}
+            {notes.map((note) => (
+              <span key={note} className={s.dayNote}>
+                {note}
+              </span>
+            ))}
             {day?.isPayday && (
               <svg className={s.circle} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
                 <path d="M62 7C30 2 6 22 6 50c0 30 24 44 48 43 27-1 42-20 41-45C94 22 72 6 40 11" />
@@ -151,8 +154,8 @@ function Entries({ entries }: { entries: Transaction[] }) {
 
 function List() {
   const { data, today } = useDemo();
-  const [search, setSearch] = useState("");
-  const groups = groupByDay(data.transactions, search);
+  const [search, setSearch] = useSearch();
+  const groups = groupByDay(data.transactions, data.accounts, search);
   return (
     <div className={s.listSheet}>
       <div className={s.listTop}>

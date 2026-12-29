@@ -1,7 +1,6 @@
 "use client";
 
 import { Archivo, Bungee } from "next/font/google";
-import { useState } from "react";
 import { useDemo } from "@/components/demo/DemoProvider";
 import { copy } from "@/lib/copy";
 import { addDays, formatShortDate } from "@/lib/dates";
@@ -9,7 +8,7 @@ import { groupByDay, type HomeDay } from "@/lib/home";
 import { formatPeso } from "@/lib/money";
 import type { Transaction } from "@/lib/types";
 import s from "./byahe.module.css";
-import { BigNumber, Brand, MathSteps, signed, Tabs, type LookProps } from "./parts";
+import { BigNumber, Brand, MathSteps, signed, Tabs, useSearch, type LookProps } from "./parts";
 import QuickAdd from "./QuickAdd";
 
 const sign = Bungee({ weight: "400", subsets: ["latin", "latin-ext"], preload: false, variable: "--sign" });
@@ -34,7 +33,8 @@ export default function Byahe(props: LookProps) {
 
 function Home() {
   const { home, data } = useDemo();
-  const { pwede, peligro, days } = home;
+  const { pwede, days } = home;
+  const [lead, rest] = copy.underNumber(home);
   return (
     <>
       <section className={s.hero}>
@@ -44,14 +44,14 @@ function Home() {
             <BigNumber amount={pwede.today} className={s.number} />
           </div>
           <p className={s.ends}>
-            <span>Ngayon</span>
+            <span>{copy.route.today}</span>
             <span aria-hidden className={s.arrow} />
-            <span>Sahod {formatShortDate(pwede.end)}</span>
+            <span>{copy.route.paydayOn(pwede.end)}</span>
           </p>
         </div>
-        <div className={s.words}>
-          <p className={s.danger}>{copy.peligro(peligro, pwede.end)}</p>
-          <p className={s.line}>{copy.pwede.line(pwede)}</p>
+        <div>
+          <p className={s.danger}>{lead}</p>
+          <p className={s.line}>{rest}</p>
           <details className={s.details}>
             <summary>{copy.math.open}</summary>
             <MathSteps pwede={pwede} styles={s} />
@@ -73,16 +73,16 @@ function Home() {
 function Route({ days }: { days: HomeDay[] }) {
   const stops = days.flatMap((day, index) => {
     const names = [
-      day.isToday && "Ngayon",
+      day.isToday && copy.route.today,
       ...day.bills.map((b) => `${b.title} ${formatPeso(b.amount)}`),
-      day.runsOut && "Ubos ang pera",
-      day.isPayday && "Sahod",
+      day.runsOut && copy.route.outLong,
+      day.isPayday && copy.route.payday,
     ].filter((n): n is string => !!n);
     return names.length > 0 ? [{ ...day, index, names }] : [];
   });
   return (
     <section>
-      <h2 className={s.h2}>Mga hintuan</h2>
+      <h2 className={s.h2}>{copy.route.title}</h2>
       <ol className={s.route}>
         {stops.map((stop, i) => {
           const gap = stop.index - (stops[i - 1]?.index ?? 0);
@@ -93,7 +93,7 @@ function Route({ days }: { days: HomeDay[] }) {
               data-end={stop.isToday || stop.isPayday || undefined}
               data-out={stop.runsOut || undefined}
             >
-              {gap > 0 && <span className={s.gap}>{gap} araw</span>}
+              {gap > 0 && <span className={s.gap}>{copy.route.gap(gap)}</span>}
               <span className={s.stopNames}>
                 {stop.names.map((n) => (
                   <span key={n}>{n}</span>
@@ -131,8 +131,8 @@ function Entries({ entries }: { entries: Transaction[] }) {
 
 function List() {
   const { data, today } = useDemo();
-  const [search, setSearch] = useState("");
-  const groups = groupByDay(data.transactions, search);
+  const [search, setSearch] = useSearch();
+  const groups = groupByDay(data.transactions, data.accounts, search);
   return (
     <>
       <div className={s.listHero}>

@@ -31,3 +31,33 @@ Mga natutunan sa bawat step ng Trackr v2. Sabihin ang "quiz me" para sa mga tano
 1. Kasi ang bagong sahod na ang sasagot doon. Ang number ay para lang sa mga araw bago dumating ang sahod.
 2. May maliliit na mali ang decimals sa computer (0.1 + 0.2 ay hindi eksaktong 0.3). At kung pataas ang round, mangangako tayo ng perang wala.
 3. Kasi hindi alam ng app kung wala kang ginastos o nakalimutan mo lang ilista. Mas mabuting umamin kaysa manghula.
+
+## Step 2: Tatlong looks sa demo mode
+
+**Ano ang ginawa:** Iisang app, tatlong itsura. Pare-pareho ang data, kuwenta at quick add. Ang layout at kulay lang ang iba. Kaya ang mapipili mo ay itsura, hindi features.
+
+**3 importanteng file**
+
+- `src/components/demo/DemoProvider.tsx`: hawak ang gawa-gawang data. Nasa memory lang ng tab, kaya balik sa umpisa pag ni-refresh.
+- `src/lib/copy.ts`: lahat ng salita sa screen. Dito ka mag-edit kung may gusto kang palitan.
+- `src/components/looks/QuickAdd.tsx`: ang isang linya na ginagamit ng tatlong looks.
+
+**Pinakamahirap na desisyon:** Ano ang uunahing sabihin sa ilalim ng number? Kung ₱0 na ang para sa ngayon, nakakalito kung ang malaking text ay "aabot ka hanggang sahod". Kaya ang mas urgent ang nauuna: sobra na ngayon, o kulang para sa bills.
+
+**Ano ang puwedeng masira**
+
+- Dalawang mabilis na pindot sa "Ilista". Dapat isang beses lang ma-save, at walang error na lalabas.
+- Malaking text sa maliit na phone. Dapat kita pa rin ang quick add.
+- Kulay lang ang babala. Kaya laging may kasamang salita.
+
+**3 tanong**
+
+1. Bakit nasa iisang file ang lahat ng salita?
+2. Bakit sa browser ginagawa ang demo data at hindi sa server?
+3. Bakit nagki-clear ang search kapag may bagong inilista?
+
+**Mga sagot**
+
+1. Para isang lugar lang ang papalitan, at hindi kailangang hanapin sa code.
+2. Kasi nakabase ito sa petsa ngayon sa phone, at walang dapat ipadala o i-save kahit saan.
+3. Kasi baka hindi tugma ang bago sa hinahanap mo. Magmumukhang hindi na-save.

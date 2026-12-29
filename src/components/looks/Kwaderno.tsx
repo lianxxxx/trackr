@@ -2,30 +2,31 @@
 
 import { Shantell_Sans } from "next/font/google";
 import Link from "next/link";
-import { useState } from "react";
 import { useDemo } from "@/components/demo/DemoProvider";
 import { copy } from "@/lib/copy";
 import { addDays } from "@/lib/dates";
 import { groupByDay, type DayGroup } from "@/lib/home";
 import { formatPeso } from "@/lib/money";
 import s from "./kwaderno.module.css";
-import { BigNumber, Brand, MathSteps, signed, Tabs, type LookProps } from "./parts";
+import { BigNumber, Brand, MathSteps, signed, Tabs, useSearch, type LookProps } from "./parts";
 import QuickAdd from "./QuickAdd";
 
 const hand = Shantell_Sans({ subsets: ["latin", "latin-ext"], preload: false });
 
 export default function Kwaderno(props: LookProps) {
   const { home, data } = useDemo();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useSearch();
   const isHome = props.view === "home";
   // A notebook is written downward, so the newest entry sits just above the
   // empty line. The full list is for looking back, so there the newest is first.
+  // Days of the last entries written, so one dated last week still shows up.
+  const recent = new Set(data.transactions.slice(0, 7).map((t) => t.date));
   const groups = isHome
-    ? groupByDay(data.transactions)
-        .slice(0, 3)
+    ? groupByDay(data.transactions, data.accounts)
+        .filter((g) => recent.has(g.date))
         .reverse()
         .map((g) => ({ ...g, entries: [...g.entries].reverse() }))
-    : groupByDay(data.transactions, search);
+    : groupByDay(data.transactions, data.accounts, search);
 
   return (
     <div className={`${hand.className} ${s.look}`} data-tone={home.tone}>
@@ -62,7 +63,12 @@ export default function Kwaderno(props: LookProps) {
           </div>
           {groups.length === 0 && <p>{copy.list.none}</p>}
           {groups.map((g) => (
-            <Day key={g.date} group={g} />
+            <Day
+              key={g.date}
+              group={g}
+              heading={isHome ? "h3" : "h2"}
+              latest={g.date === data.transactions[0]?.date}
+            />
           ))}
           <div className={s.bar}>
             <QuickAdd styles={s} />
@@ -76,15 +82,16 @@ export default function Kwaderno(props: LookProps) {
 
 function Answer() {
   const { home } = useDemo();
-  const { pwede, peligro } = home;
+  const { pwede } = home;
+  const [lead, rest] = copy.underNumber(home);
   return (
     <section>
       <h1 className={s.label}>{copy.pwede.label}</h1>
       <div className={s.numberBox}>
         <BigNumber amount={pwede.today} className={s.number} />
       </div>
-      <p className={s.danger}>{copy.peligro(peligro, pwede.end)}</p>
-      <p className={s.line}>{copy.pwede.line(pwede)}</p>
+      <p className={s.danger}>{lead}</p>
+      <p className={s.line}>{rest}</p>
       <details className={s.details}>
         <summary>{copy.math.open}</summary>
         <MathSteps pwede={pwede} styles={s} />
@@ -109,14 +116,22 @@ function SideNote() {
   );
 }
 
-function Day({ group }: { group: DayGroup }) {
+function Day({
+  group,
+  heading: Heading,
+  latest,
+}: {
+  group: DayGroup;
+  heading: "h2" | "h3";
+  latest: boolean;
+}) {
   const { data, today } = useDemo();
   return (
-    <section className={s.day}>
-      <h3 className={s.dayName}>
+    <section className={s.day} data-latest={latest || undefined}>
+      <Heading className={s.dayName}>
         <span>{copy.day(group.date, today, addDays(today, -1))}</span>
         {group.spent > 0 && <span>{formatPeso(group.spent)}</span>}
-      </h3>
+      </Heading>
       <ul>
         {group.entries.map((t) => (
           <li key={t.id} className={s.entry}>

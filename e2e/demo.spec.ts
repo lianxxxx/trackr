@@ -4,24 +4,74 @@ import { expect, test } from "./test";
 const LOOKS = ["kalendaryo", "byahe", "kwaderno"];
 const WIDTHS = [320, 360, 390, 430, 768, 899, 900, 1024, 1280, 1440, 1920];
 
+const SIZES = [
+  ...WIDTHS.map((width) => [width, 844, "16px"] as const),
+  [844, 390, "16px"] as const,
+  [390, 844, "32px"] as const,
+];
+
 const bigNumber = async (page: Page) =>
   Number((await page.locator("main strong").first().innerText()).replace(/[^\d]/g, ""));
 
 for (const look of LOOKS) {
   test.describe(look, () => {
+    // Demo mode has no backend, not even our own.
+    const calls: string[] = [];
+    test.beforeEach(({ page }) => {
+      calls.length = 0;
+      page.on("request", (r) => {
+        if (r.method() !== "GET" || r.url().includes("/api/")) calls.push(r.url());
+      });
+    });
+    test.afterEach(() => expect(calls).toEqual([]));
+
     test("adding a coffee lowers the number, undo puts it back", async ({ page }) => {
       await page.goto(`/demo/${look}`);
       const input = page.getByLabel("Magdagdag ng gastos o pasok");
       await expect(input).toBeVisible();
       const before = await bigNumber(page);
-      await input.fill("100 kape gcash");
+      const row = page.locator("main li:visible").getByText("Turon");
+      await expect(row).toHaveCount(0);
+      await input.fill("100 turon gcash");
       await input.press("Enter");
       await expect(input).toHaveValue("");
-      await expect(page.locator("main").getByText("Kape", { exact: false }).first()).toBeVisible();
+      await expect(row).toHaveCount(1);
       expect(await bigNumber(page)).toBe(before - 100);
       await page.getByRole("button", { name: "Ibalik" }).click();
       expect(await bigNumber(page)).toBe(before);
+      await expect(row).toHaveCount(0);
       await expect(input).toBeFocused();
+    });
+
+    test("a double tap saves once, and undo takes back only the last one", async ({ page }) => {
+      await page.goto(`/demo/${look}`);
+      const input = page.getByLabel("Magdagdag ng gastos o pasok");
+      await expect(input).toBeVisible();
+      const before = await bigNumber(page);
+      const save = page.getByRole("button", { name: "Ilista" });
+      await input.fill("50 turon");
+      await save.dblclick();
+      expect(await bigNumber(page)).toBe(before - 50);
+      await expect(page.getByRole("alert").filter({ hasText: "presyo" })).toHaveCount(0);
+      await input.fill("30 taho");
+      await input.press("Enter");
+      expect(await bigNumber(page)).toBe(before - 80);
+      await page.getByRole("button", { name: "Ibalik" }).click();
+      expect(await bigNumber(page)).toBe(before - 50);
+    });
+
+    test("saves to the account that was picked", async ({ page }) => {
+      await page.goto(`/demo/${look}/listahan`);
+      const input = page.getByLabel("Magdagdag ng gastos o pasok");
+      await input.fill("50 turon gcash");
+      await page.getByLabel("Account").selectOption({ label: "Cash" });
+      await input.press("Enter");
+      const row = page.locator("main li").filter({ hasText: "Turon" });
+      await expect(row).toContainText("Cash");
+      await expect(row).not.toContainText("GCash");
+      await page.getByLabel("Sitwasyon").selectOption("ingat");
+      await expect(page.getByRole("button", { name: "Ibalik" })).toHaveCount(0);
+      await expect(row).toHaveCount(0);
     });
 
     test("one tap turns spending into income", async ({ page }) => {
@@ -50,10 +100,10 @@ for (const look of LOOKS) {
       const mood = page.getByLabel("Sitwasyon");
       await expect(page.getByText("aabot ka hanggang sahod")).toBeVisible();
       await mood.selectOption("peligro");
-      await expect(page.getByText(/ubos ka sa/)).toBeVisible();
+      await expect(page.getByText(/mauubos ang pera mo/)).toBeVisible();
       await mood.selectOption("kulang");
       expect(await bigNumber(page)).toBe(0);
-      await expect(page.getByText(/^Kulang ng ₱/)).toBeVisible();
+      await expect(page.getByText(/^Kulang ng ₱/).first()).toBeVisible();
     });
 
     test("the list can be searched", async ({ page }) => {
@@ -62,6 +112,10 @@ for (const look of LOOKS) {
       await expect(page.locator("main").getByText("Sapatos")).toHaveCount(1);
       await page.getByLabel("Hanapin").fill("zzz");
       await expect(page.getByText("Walang tumugma", { exact: false })).toBeVisible();
+      // A new entry must not stay hidden behind an old search.
+      await page.getByLabel("Magdagdag ng gastos o pasok").fill("50 turon");
+      await page.keyboard.press("Enter");
+      await expect(page.locator("main li").getByText("Turon")).toBeVisible();
     });
 
     test("fits every width", async ({ page }, info) => {
@@ -70,10 +124,15 @@ for (const look of LOOKS) {
         await page.goto(path);
         const input = page.getByLabel("Magdagdag ng gastos o pasok");
         await input.fill("1,234,567.89 napakahabangpangalanngbinilikonanaman gcash");
-        for (const width of WIDTHS) {
-          await page.setViewportSize({ width, height: 844 });
+        for (const [width, height, text] of SIZES) {
+          await page.setViewportSize({ width, height });
+          await page.evaluate((px) => {
+            document.documentElement.style.fontSize = px;
+          }, text);
           const problems = await page.evaluate(() => {
             const found: string[] = [];
+            const bar = document.querySelector("form")!.getBoundingClientRect();
+            if (bar.top < 0 || bar.bottom > window.innerHeight) found.push("quick add is off screen");
             const wide = document.documentElement.scrollWidth - window.innerWidth;
             if (wide > 0) found.push(`page is ${wide}px too wide`);
             for (const el of document.querySelectorAll<HTMLElement>("body *")) {
@@ -90,7 +149,7 @@ for (const look of LOOKS) {
             }
             return found;
           });
-          expect(problems, `${path} at ${width}px`).toEqual([]);
+          expect(problems, `${path} at ${width}x${height}, text ${text}`).toEqual([]);
         }
       }
     });

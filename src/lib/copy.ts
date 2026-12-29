@@ -1,5 +1,6 @@
 import { formatShortDate, weekdayOf } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
+import type { Home } from "@/lib/home";
 import type { Peligro } from "@/lib/peligro";
 import type { PwedePa } from "@/lib/pwedePa";
 
@@ -42,7 +43,7 @@ export const copy = {
       case "danger":
         return p.pace === null
           ? `Kulang ang pera para sa bills sa ${formatShortDate(p.runsOut)}. Sahod mo ${sahod}.`
-          : `Sa takbo mo ngayon, ubos ka sa ${formatShortDate(p.runsOut)}. Sahod mo ${sahod}.`;
+          : `Sa takbo mo ngayon, mauubos ang pera mo sa ${formatShortDate(p.runsOut)}. Sahod mo ${sahod}.`;
       case "out":
         return `Wala nang pwedeng galawin hanggang ${sahod}.`;
       default:
@@ -50,15 +51,32 @@ export const copy = {
     }
   },
 
+  /** The two sentences under the number, the more urgent one first. */
+  underNumber({ pwede, peligro }: Home): [string, string] {
+    const today = copy.pwede.line(pwede);
+    const ahead = copy.peligro(peligro, pwede.end);
+    return pwede.status === "ok" ? [ahead, today] : [today, ahead];
+  },
+
   math: {
     open: "Paano nakuha?",
     lines(p: PwedePa): { label: string; value: string }[] {
       return [
         { label: "Pera mo ngayon", value: formatPeso(p.money) },
-        { label: "Bills bago sahod", value: `-${formatPeso(p.billsTotal)}` },
-        { label: "Nakatabing ipon", value: `-${formatPeso(p.setAside)}` },
+        ...(p.billsTotal > 0
+          ? [{ label: "Bills bago sahod", value: `-${formatPeso(p.billsTotal)}` }]
+          : []),
+        ...(p.setAside > 0
+          ? [{ label: "Nakatabing ipon", value: `-${formatPeso(p.setAside)}` }]
+          : []),
+        // Already short, so there is nothing to divide.
+        ...(p.status === "short" ? [] : copy.math.share(p)),
+      ];
+    },
+    share(p: PwedePa): { label: string; value: string }[] {
+      return [
         ...(p.spentToday > 0
-          ? [{ label: "Ibalik ang gastos ngayon", value: `+${formatPeso(p.spentToday)}` }]
+          ? [{ label: "Idagdag pabalik ang gastos ngayon", value: `+${formatPeso(p.spentToday)}` }]
           : []),
         { label: `Hatiin sa ${araw(p.daysLeft)}`, value: formatPeso(p.perDay) },
         ...(p.spentToday > 0
@@ -66,7 +84,13 @@ export const copy = {
           : []),
       ];
     },
-    total: "Pwede pa ngayon",
+    total(p: PwedePa): { label: string; value: string } {
+      if (p.status === "short") return { label: "Kulang", value: formatPeso(p.shortBy) };
+      if (p.status === "done-today" && p.overBy > 0) {
+        return { label: "Lampas sa para sa ngayon", value: formatPeso(p.overBy) };
+      }
+      return { label: "Pwede pa ngayon", value: formatPeso(p.today) };
+    },
   },
 
   add: {
@@ -95,6 +119,17 @@ export const copy = {
     none: "Walang tumugma. Subukan ang ibang salita.",
   },
 
+  route: {
+    title: "Mga hintuan",
+    today: "Ngayon",
+    payday: "Sahod",
+    paydayOn: (date: string) => `Sahod ${formatShortDate(date)}`,
+    out: "Ubos",
+    outLong: "Ubos ang pera",
+    gap: araw,
+    calendar: "Mula ngayon hanggang sahod",
+  },
+
   day(date: string, today: string, yesterday: string): string {
     if (date === today) return "Ngayon";
     if (date === yesterday) return "Kahapon";
@@ -102,6 +137,11 @@ export const copy = {
   },
 
   demo: {
+    title: "Tatlong itsura ng Trackr",
+    looks: "Itsura",
+    mood: "Sitwasyon",
+    light: "Light",
+    dark: "Dark",
     note: "Gawa-gawa ang data dito. Mawawala pag ni-refresh.",
     moods: { ayos: "Ayos", ingat: "Ingat", peligro: "Peligro", kulang: "Kulang" },
   },

@@ -17,5 +17,10 @@ export const viewport: Viewport = {
 };
 
 export default function DemoLayout({ children }: { children: React.ReactNode }) {
-  return <DemoProvider>{children}</DemoProvider>;
+  return (
+    // The words here are Filipino, so screen readers should say them that way.
+    <div lang="fil">
+      <DemoProvider>{children}</DemoProvider>
+    </div>
+  );
 }

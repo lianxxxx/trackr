@@ -50,7 +50,7 @@ function DemoState({ children }: { children: React.ReactNode }) {
         setLastAdded(null);
       },
       add: (entry) => {
-        const added = { ...entry, id: crypto.randomUUID() };
+        const added = { ...entry, id: `mine-${data.transactions.length}` };
         setData((prev) => ({
           ...prev,
           accounts: moveBalance(prev.accounts, added, 1),

@@ -19,7 +19,7 @@ export default function DemoBar({ look, view }: { look: LookName; view: View }) 
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 bg-neutral-900 px-3 py-2 font-sans text-[13px] text-white">
-      <nav aria-label="Looks" className="flex gap-1">
+      <nav aria-label={copy.demo.looks} className="flex gap-1">
         {LOOKS.map((l) => (
           <Link
             key={l.name}
@@ -33,7 +33,7 @@ export default function DemoBar({ look, view }: { look: LookName; view: View }) 
       </nav>
       <div className="flex gap-2">
         <select
-          aria-label="Sitwasyon"
+          aria-label={copy.demo.mood}
           value={mood}
           onChange={(e) => setMood(e.target.value as Mood)}
           className={`${control} [&>option]:text-black`}
@@ -49,7 +49,7 @@ export default function DemoBar({ look, view }: { look: LookName; view: View }) 
           onClick={() => setTheme(dark ? "light" : "dark")}
           className={control}
         >
-          {dark ? "Light" : "Dark"}
+          {dark ? copy.demo.light : copy.demo.dark}
         </button>
       </div>
     </div>
