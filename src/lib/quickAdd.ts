@@ -63,12 +63,20 @@ const NOT_MY_SALARY = new Set("bayad binayaran ni".split(" "));
 /** Salary, Freelance, or null when the words do not say money came in. */
 function incomeKind(tokens: string[]): string | null {
   const typed = tokens.map(plain);
-  if (/\b13th month\b/i.test(tokens.join(" "))) return "Salary";
-  const at = typed.findIndex((w) => INCOME.has(w));
-  if (at < 0 || typed.some((w) => NOT_INCOME.has(w))) return null;
+  // "13th" alone is a date or a floor.
+  const at = typed.findIndex(
+    (w, i) =>
+      INCOME.has(w) ||
+      w === "13thmonth" ||
+      (w === "13th" && typed[i + 1] === "month"),
+  );
+  // "milktea after sahod" is about the milktea.
+  if (at < 0 || typed.some((w) => NOT_INCOME.has(w) || EXPENSE.has(w))) {
+    return null;
+  }
   // "bawas sahod 500" is a cut. "sahod 18000 bawas tax" is still sahod.
   if (typed.slice(0, at).includes("bawas")) return null;
-  const kind = INCOME.get(typed[at])!;
+  const kind = INCOME.get(typed[at]) ?? "Salary";
   if (kind === "Salary" && typed.some((w) => NOT_MY_SALARY.has(w))) return null;
   return kind;
 }
@@ -90,7 +98,7 @@ const COMMON = new Set(
   ),
 );
 const TRANSFER =
-  /\b(lipat|nilipat|transfer|withdraw)\b|^(\S*\d\S*\s+)?cash ?(in|out)\b/i;
+  /\b(lipat|nilipat|transfer|withdraw)\b|^(\S*\d\S*\s+)?cash ?(in|out)\b|\bcash ?(in|out)(?=\s*($|₱|\d))/i;
 
 const PRICE =
   /^(₱|php|p)?(\d{1,3}(?:,\d{3})+|0|[1-9]\d*)(?:\.(\d+))?(k)?(php|pesos?)?$/i;
@@ -229,10 +237,12 @@ export function parseQuickAdd(text: string, context: QuickAddContext): QuickAdd 
 
   const all = tokens.map(plain);
   const account = findAccount(tokens, accounts);
+  let accountWord = "";
   if (account) {
     const from = account.from - (ACCOUNT_LEAD.has(all[account.from - 1]) ? 1 : 0);
     const rest = tokens.filter((_, i) => i < from || i >= account.to);
     const name = all.slice(account.from, account.to).join("");
+    accountWord = name;
     // "salary 18000" with an account named "Salary" is about both, so the word
     // also stays as the title.
     const isAlsoItem = INCOME.has(name)
@@ -277,7 +287,10 @@ export function parseQuickAdd(text: string, context: QuickAddContext): QuickAdd 
     .replace(/[\uD800-\uDBFF]$/, "")
     .trim();
   const income = incomeKind(tokens);
-  const known = tokens.map((t) => EXPENSE.get(plain(t))).find(Boolean);
+  // With an account named "Grab", "grab 200 pauwi" is still a ride.
+  const known = [...tokens.map(plain), accountWord]
+    .map((w) => EXPENSE.get(w))
+    .find(Boolean);
   const same = sameAsBefore(title, history, !!known);
   const type = same?.type ?? (income ? "income" : "expense");
   const last = accounts.some((a) => a.id === lastAccountId)

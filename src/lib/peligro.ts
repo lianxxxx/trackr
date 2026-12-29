@@ -3,8 +3,13 @@ import { sumPesos } from "@/lib/money";
 import { billsBefore, type Bill } from "@/lib/schedule";
 
 const WINDOW_DAYS = 28;
-/** Looks a bit further back for repeats: Dec 30 and Jan 30 are 31 days apart. */
-const HABIT_DAYS = 35;
+/** Looks a bit further back for repeats, and to see if entries go on. */
+const LOOK_BACK_DAYS = 35;
+/**
+ * A big item only fits in the daily pace when it comes back this soon. Groceries
+ * once per payday are done for this stretch: the next pay covers the next trip.
+ */
+const HABIT_DAYS = 10;
 const MIN_DAYS = 7;
 const MIN_ENTRIES = 5;
 const MIN_DAYS_WITH_ENTRIES = 4;
@@ -58,7 +63,7 @@ const middle = (sorted: number[]) => sorted[Math.floor(sorted.length / 2)];
 const isBill = (e: Expense) => !!e.billId || e.category === "Bills";
 
 /**
- * True when a big item comes back: food or the same title on another day, or
+ * True when a big item comes back soon: food or the same title again, or
  * anything alike for the third time. A phone and then shoes is not a habit.
  */
 function isHabit(item: Expense, all: Expense[]): boolean {
@@ -70,10 +75,14 @@ function isHabit(item: Expense, all: Expense[]): boolean {
       e.amount >= item.amount / 2 &&
       e.amount <= item.amount * 2,
   );
+  const soon = alike.filter(
+    (e) => Math.abs(daysUntil(e.date, item.date)) <= HABIT_DAYS,
+  );
   return (
-    (item.category === "Food" && alike.length > 0) ||
-    alike.some((e) => name(e) === name(item)) ||
-    new Set(alike.map((e) => e.date)).size >= 2
+    soon.length > 0 &&
+    (item.category === "Food" ||
+      soon.some((e) => name(e) === name(item)) ||
+      new Set(alike.map((e) => e.date)).size >= 2)
   );
 }
 
@@ -82,7 +91,7 @@ function dailyPace(expenses: Expense[], today: string): Pace | null {
   // Today is not over yet, so it would make the pace look too low.
   const from = addDays(today, -WINDOW_DAYS);
   const everything = expenses.filter(
-    (e) => e.date >= addDays(today, -HABIT_DAYS) && e.date <= today && !isBill(e),
+    (e) => e.date >= addDays(today, -LOOK_BACK_DAYS) && e.date <= today && !isBill(e),
   );
   const past = everything.filter((e) => e.date < today);
   let first = today;
@@ -103,7 +112,7 @@ function dailyPace(expenses: Expense[], today: string): Pace | null {
   }
 
   // A one time big item is far above the usual entry, a big part of the total,
-  // and not a habit: groceries every payday are big too, but they come back.
+  // and not a habit: weekly groceries are big too, but they come back.
   const usual = middle(recent.map((e) => e.amount).sort((a, b) => a - b));
   const total = sumPesos(recent.map((e) => e.amount));
   const isOneTime = (e: Expense) =>

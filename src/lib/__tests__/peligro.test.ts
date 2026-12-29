@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "@/lib/dates";
 import { peligro, type PeligroInput } from "@/lib/peligro";
+import { isPayday, periodEnd } from "@/lib/schedule";
 
 const today = "2027-01-08";
 /** The same spending every day for the last `days` days, ending yesterday. */
@@ -129,7 +130,7 @@ describe("peligro", () => {
     });
   });
 
-  it("keeps groceries bought every payday", () => {
+  it("does not spread a payday grocery run over the days after it", () => {
     const groceries = [1, 16].map((ago) => ({
       date: addDays("2027-01-16", -ago),
       amount: 4000,
@@ -148,7 +149,7 @@ describe("peligro", () => {
         end: "2027-01-30",
         expenses: [...everyday, ...groceries],
       }),
-    ).toMatchObject({ status: "watch", pace: 485.71, leftOut: 0 });
+    ).toMatchObject({ status: "safe", pace: 200, leftOut: 8000 });
   });
 
   it("does not trust old or broken up data", () => {
@@ -229,8 +230,11 @@ describe("peligro", () => {
     });
     const run = (...items: ReturnType<typeof big>[]) =>
       peligro({ ...base, expenses: [...daily(100, 28), ...items] });
-    expect(run(big(3, "Dog food"), big(17, "dog food "))).toMatchObject({
+    expect(run(big(3, "Dog food"), big(10, "dog food "))).toMatchObject({
       pace: 300,
+    });
+    expect(run(big(3, "Dog food"), big(17, "Dog food"))).toMatchObject({
+      pace: 100,
     });
     expect(run(big(3, "Vet"), big(17, "Cage"))).toMatchObject({ pace: 100 });
     expect(run(big(3, "A"), big(12, "B"), big(21, "C"))).toMatchObject({
@@ -238,7 +242,7 @@ describe("peligro", () => {
     });
   });
 
-  it("still knows payday groceries when 4 weeks hold only one trip", () => {
+  it("answers the same when 4 weeks hold only one payday trip", () => {
     const payday = "2027-01-30";
     const expenses = [
       ...Array.from({ length: 40 }, (_, i) => ({
@@ -256,7 +260,7 @@ describe("peligro", () => {
     ];
     expect(
       peligro({ ...base, expenses, today: payday, end: "2027-02-15" }),
-    ).toMatchObject({ leftOut: 0, pace: 342.86 });
+    ).toMatchObject({ leftOut: 4000, pace: 200 });
   });
 
   it("does not inflate the pace of someone who logs every few days", () => {
@@ -268,5 +272,25 @@ describe("peligro", () => {
     }));
     // 5, 10, 15, 20 and 25 days ago: 2,500 over the full 28 days.
     expect(peligro({ ...base, expenses })).toMatchObject({ pace: 89.29 });
+  });
+
+  it("never cries wolf for someone whose money really lasts", () => {
+    // Paid on the 15th and 30th. Groceries on payday, then 200 a day from 4,000.
+    const schedule = { kind: "twice-monthly", days: [15, 30] } as const;
+    const expenses: PeligroInput["expenses"] = [];
+    const alarms: string[] = [];
+    let money = 4000;
+    for (let day = "2026-11-15"; day < "2027-06-01"; day = addDays(day, 1)) {
+      if (isPayday(schedule, day)) {
+        money = 4000;
+        expenses.push({ date: day, amount: 4000, title: "Grocery", category: "Food" });
+      }
+      money -= 200;
+      expenses.push({ date: day, amount: 200, title: "Ulam", category: "Food" });
+      const end = periodEnd(schedule, day)!;
+      const { status } = peligro({ ...base, money, expenses, today: day, end });
+      if (day >= "2027-01-01" && status !== "safe") alarms.push(`${day} ${status}`);
+    }
+    expect(alarms).toEqual([]);
   });
 });

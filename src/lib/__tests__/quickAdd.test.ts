@@ -354,4 +354,30 @@ describe("parseQuickAdd", () => {
     ];
     expect(parse("dinner officemates 300", { history }).category).toBe("Date");
   });
+
+  it.each([
+    "13th month ni yaya 5000",
+    "bayad 13th month ni yaya 5000",
+    "milktea after sahod 140",
+  ])("knows %j is spending", (text) =>
+    expect(parse(text).type).toBe("expense"),
+  );
+
+  it("reads 13th-month with a dash", () => {
+    expect(parse("13th-month 18000")).toMatchObject({
+      type: "income",
+      category: "Salary",
+    });
+  });
+
+  it("keeps the category when the item is also the account", () => {
+    const own = [{ id: "x", name: "Grab" }];
+    expect(parse("grab 200 pauwi", { accounts: own }).category).toBe("Transport");
+  });
+
+  it("flags cash in anywhere, but not cash in a place", () => {
+    expect(parse("gcash cash in 500").maybeTransfer).toBe(true);
+    expect(parse("nag cash in 500 gcash").maybeTransfer).toBe(true);
+    expect(parse("paid cash in jollibee 200").maybeTransfer).toBe(false);
+  });
 });

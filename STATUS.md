@@ -8,10 +8,19 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 - **Before any change:** lint, 24 tests and build passed. Typecheck failed in a fresh folder only, because the image types come from a file Next.js generates. `npm run typecheck` now generates it first.
 - **Checks on GitHub:** lint, typecheck, tests, build and browser tests, all with made-up keys.
 - **Browser tests:** phone and laptop, light and dark. Any request that leaves the computer is blocked and fails the test.
+- **Step 1, the math.** Pwede pa, peligro, paydays, bills, kaya ba and quick add as plain functions. 152 tests. Three review rounds: the reviewer compared over 100,000 random payday, bill and money cases with a separate version and found no differences.
 
 ## Now
 
-- Step 1, the math.
+- Step 2, three looks in demo mode.
+
+## Known limits of the math
+
+- Peligro spreads a big item over the days only when it comes back within 10 days. Someone paid monthly who does a big shop every 2 weeks can be told "safe" too early. The screen should show what was left out.
+- Two big buys with the same title close together count as a habit.
+- Quick add guesses. With an account named exactly "Salary" or "Raket", an unknown item can read as income. The preview must show the type clearly and flip it in one tap.
+- On payday before the sahod is added, the numbers look low. All three cards must use `paydayToday` to say so.
+- For "Bayad na", the database must follow `dueAfterPaying` in `src/lib/schedule.ts`.
 
 ## Blocked
 
