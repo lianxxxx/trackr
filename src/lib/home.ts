@@ -1,0 +1,97 @@
+import { addDays } from "@/lib/dates";
+import type { MoneyData } from "@/lib/demo";
+import { sumPesos } from "@/lib/money";
+import { peligro, type Peligro } from "@/lib/peligro";
+import { pwedePa, type PwedePa } from "@/lib/pwedePa";
+import type { DueBill } from "@/lib/schedule";
+import type { Transaction } from "@/lib/types";
+
+/** How worried the screen should look. It always comes with words too. */
+export type Tone = "safe" | "watch" | "danger" | "out";
+
+export interface HomeDay {
+  date: string;
+  isToday: boolean;
+  isPayday: boolean;
+  runsOut: boolean;
+  bills: DueBill[];
+}
+
+export interface Home {
+  pwede: PwedePa;
+  peligro: Peligro;
+  tone: Tone;
+  /** Today up to and including payday. */
+  days: HomeDay[];
+}
+
+/** Everything the home screen shows, from the same data and the same math. */
+export function homeFrom(data: MoneyData & { today: string }): Home {
+  const pwede = pwedePa(data);
+  if (pwede.status === "needs-setup") throw new Error("The demo is set up.");
+  const { accounts, today } = data;
+  const credit = new Set(
+    accounts.filter((a) => a.type === "credit").map((a) => a.id),
+  );
+  const danger = peligro({
+    money: pwede.money,
+    setAside: data.setAside,
+    bills: data.bills,
+    expenses: data.transactions.filter(
+      (t) => t.type === "expense" && !credit.has(t.accountId ?? ""),
+    ),
+    today,
+    end: pwede.end,
+  });
+
+  let tone: Tone = "safe";
+  if (pwede.status === "short" || pwede.status === "empty" || danger.status === "out") {
+    tone = "out";
+  } else if (danger.status === "watch" || danger.status === "danger") {
+    tone = danger.status;
+  }
+
+  const runsOut = "runsOut" in danger ? danger.runsOut : null;
+  const days = Array.from({ length: pwede.daysLeft + 1 }, (_, i) => {
+    const date = addDays(today, i);
+    return {
+      date,
+      isToday: i === 0,
+      isPayday: date === pwede.end,
+      runsOut: date === runsOut,
+      // An overdue bill is still waiting to be paid today.
+      bills: pwede.bills.filter(
+        (b) => b.date === date || (i === 0 && b.overdue),
+      ),
+    };
+  });
+  return { pwede, peligro: danger, tone, days };
+}
+
+export interface DayGroup {
+  date: string;
+  spent: number;
+  entries: Transaction[];
+}
+
+/** Entries by day, newest day first, keeping only those that match the search. */
+export function groupByDay(entries: Transaction[], search = ""): DayGroup[] {
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const groups = new Map<string, Transaction[]>();
+  for (const t of entries) {
+    const text = `${t.title} ${t.category} ${t.amount}`.toLowerCase();
+    if (!words.every((w) => text.includes(w))) continue;
+    const day = groups.get(t.date);
+    if (day) day.push(t);
+    else groups.set(t.date, [t]);
+  }
+  return [...groups]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([date, list]) => ({
+      date,
+      entries: list,
+      spent: sumPesos(
+        list.filter((t) => t.type === "expense").map((t) => t.amount),
+      ),
+    }));
+}

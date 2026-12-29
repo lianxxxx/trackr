@@ -50,6 +50,11 @@ export function daysUntil(iso: string, today: string = todayISO()): number {
   return Math.round((toUTC(iso) - toUTC(today)) / DAY_MS);
 }
 
+/** "2026-12-25" becomes "Dec 25", for dates that are close. */
+export function formatShortDate(iso: string): string {
+  return formatDate(iso).replace(/, \d{4}$/, "");
+}
+
 /** Moves a date by whole days: "2026-12-31" plus 1 is "2027-01-01". */
 export function addDays(iso: string, by: number): string {
   return new Date(toUTC(iso) + by * DAY_MS).toISOString().slice(0, 10);
