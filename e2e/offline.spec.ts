@@ -277,6 +277,8 @@ test.describe("with the pages kept on the phone", () => {
     await type(cold, "20 taho");
     await expect(number(cold)).toContainText("50");
     await cold.getByRole("link", { name: "Listahan", exact: true }).filter({ visible: true }).click();
+    await expect(cold).toHaveURL(/transactions/);
+    await expect(cold.getByRole("heading", { name: "Listahan" })).toBeVisible();
     await expect(entry(cold, "Taho")).toContainText("Hindi pa naipapadala");
     if (process.env.SHOTS) await cold.screenshot({ path: `${process.env.SHOTS}/off-${test.info().project.name}.png` });
     for (const path of ["/bills", "/utang", "/account", "/goals", "/insights", "/settings"]) {

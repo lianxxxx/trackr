@@ -11,7 +11,10 @@ export async function openMore(page: Page, name: string) {
   const link = page.getByRole("link", { name, exact: true }).filter({ visible: true });
   const more = page.getByRole("link", { name: "Iba pa" });
   if (await more.isVisible()) await more.click();
+  const href = await link.getAttribute("href");
   await link.click();
+  // The old page stays until the new one is ready.
+  await page.waitForURL(`**${href}`);
 }
 
 export async function register(page: Page) {
