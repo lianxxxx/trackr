@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { TbCalendarDollar } from "react-icons/tb";
 import Button from "@/components/ui/Button";
 import {
@@ -45,6 +45,7 @@ function useMoneySetup({ settings, accounts }: Props, onSaved?: () => void) {
   const own = accounts.filter((a) => a.type !== "credit");
   // Kept for this form, so saving again after a lost connection adds nothing.
   const [newIds] = useState(() => STARTERS.map(newId));
+  const tried = useRef(false);
   const s = settings?.schedule;
 
   const form = useForm({
@@ -69,6 +70,12 @@ function useMoneySetup({ settings, accounts }: Props, onSaved?: () => void) {
       await store.saveSettings(
         settingsMap.toRow({ schedule, setAside: setAside ?? 0 }),
       );
+      // The try before this one may have saved some of these. Its answer can get
+      // lost, so what is typed now wins.
+      if (tried.current && own.length === 0) {
+        await store.remove("accounts", newIds.filter((_, i) => balances[STARTERS[i].name] == null));
+      }
+      tried.current = true;
       const fresh = STARTERS.flatMap((starter, i) => {
         const balance = balances[starter.name];
         if (balance === null || balance === undefined) return [];
@@ -76,8 +83,8 @@ function useMoneySetup({ settings, accounts }: Props, onSaved?: () => void) {
       });
       for (const row of fresh) {
         await store.insert("accounts", [row]).catch((error) => {
-          // Already saved by the try before this one.
           if (error?.code !== "23505") throw error;
+          return store.update("accounts", String(row.id), { balance: row.balance });
         });
       }
       for (const account of own) {

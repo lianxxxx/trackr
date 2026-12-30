@@ -24,6 +24,9 @@ const SETTINGS: NavItem = {
   icon: LuSettings,
 };
 
+/** Insights needs a login, because the AI has a daily limit. */
+const demoItems = navItems.filter((item) => item.href !== "/insights");
+
 /** The frame of every page: brand, navigation, and quick add in thumb reach. */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { collapsed, toggle } = useSidebarCollapsed();
@@ -43,7 +46,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <aside className={s.sidebar}>
           <Brand />
           <Nav
-            items={demo ? navItems : [...navItems, SETTINGS]}
+            items={demo ? demoItems : [...navItems, SETTINGS]}
             className={s.sideNav}
           />
           <div className={s.sideFoot}>
@@ -99,7 +102,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className={s.bar}>
           <QuickAdd />
-          <Nav items={navItems} className={s.tabs} />
+          <Nav items={demo ? demoItems : navItems} className={s.tabs} />
         </div>
         {confirmLogout && (
           <ConfirmDialog

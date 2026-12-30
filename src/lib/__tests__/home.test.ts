@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { usualAccount } from "@/lib/balances";
+import { copy } from "@/lib/copy";
+import { kayaBa } from "@/lib/kayaBa";
 import { homeFrom, type HomeData } from "@/lib/home";
 import { moneySetupSchema, validate } from "@/lib/schemas";
 
@@ -30,6 +33,41 @@ describe("homeFrom", () => {
     });
     const until = { schedule: { kind: "until", date: "2027-01-03" }, setAside: 0 } as const;
     expect(homeFrom({ ...base, settings: until })).toEqual({ setup: "date" });
+  });
+});
+
+describe("someone without a fixed payday", () => {
+  it("never hears about a sahod, only the date they picked", () => {
+    const until = "2027-01-08";
+    for (const balance of [0, 1100, 40000]) {
+      const home = homeFrom({
+        ...base,
+        accounts: [{ ...base.accounts[0], balance }],
+        bills: [{ id: "b", title: "Load", amount: 200, repeat: "monthly", dueDate: "2027-01-06", dueDay: 6 }],
+        settings: { schedule: { kind: "until", date: until }, setAside: 0 },
+      });
+      if (home.setup) throw new Error("should be set up");
+      expect(home.until).toBe(until);
+      expect(home.days.at(-1)?.date).toBe(until);
+      const words = [
+        ...copy.underNumber(home),
+        ...copy.math.lines(home.pwede, until).map((l) => l.label),
+        copy.kaya.answer(kayaBa(300, home.pwede)!, until),
+      ].join(" ");
+      expect(words).not.toMatch(/sahod|Jan 9/i);
+      expect(words).toContain("Jan 8");
+    }
+  });
+});
+
+describe("the account picked for an entry", () => {
+  const used = (...ids: string[]) => ids.map((accountId) => ({ accountId }));
+  it("is the last one used that the number counts, never savings or credit", () => {
+    const cash = { ...base.accounts[0], id: "k", name: "Cash" };
+    const accounts = [...base.accounts, cash];
+    expect(usualAccount(accounts, used("c", "s", "k", "g"))).toBe("k");
+    expect(usualAccount(accounts, used("c"))).toBe("g");
+    expect(usualAccount(base.accounts.slice(1), used("c", "s"))).toBeNull();
   });
 });
 

@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { User } from "@supabase/supabase-js";
+import type { User } from "@supabase/supabase-js";
 import TrackrMark from "@/components/TrackrMark";
 
 export default function NotFound() {
@@ -11,10 +10,13 @@ export default function NotFound() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+    // Every page carries this one along, so load the client only when shown.
+    import("@/lib/supabase")
+      .then(({ supabase }) => supabase.auth.getSession())
+      .then(({ data: { session } }) => {
+        setUser(session?.user ?? null);
+        setLoading(false);
+      });
   }, []);
 
   const { label, href } = loading
