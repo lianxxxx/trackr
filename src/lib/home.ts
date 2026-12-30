@@ -32,7 +32,9 @@ export interface Home {
   pwede: PwedePa;
   peligro: Peligro;
   tone: Tone;
-  /** Today up to and including payday. */
+  /** The last day the money must cover, when there is no fixed payday. */
+  until: string | null;
+  /** Today up to and including payday, or up to the "until" date. */
   days: HomeDay[];
 }
 
@@ -67,8 +69,9 @@ export function homeFrom(data: HomeData): Home | Setup {
     tone = danger.status;
   }
 
+  const until = settings.schedule.kind === "until" ? settings.schedule.date : null;
   const runsOut = "runsOut" in danger ? danger.runsOut : null;
-  const days = Array.from({ length: pwede.daysLeft + 1 }, (_, i) => {
+  const days = Array.from({ length: pwede.daysLeft + (until ? 0 : 1) }, (_, i) => {
     const date = addDays(today, i);
     return {
       date,
@@ -81,7 +84,7 @@ export function homeFrom(data: HomeData): Home | Setup {
       ),
     };
   });
-  return { pwede, peligro: danger, tone, days };
+  return { pwede, peligro: danger, tone, until, days };
 }
 
 export interface DayGroup {

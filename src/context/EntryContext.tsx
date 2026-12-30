@@ -19,6 +19,12 @@ interface EntryValue {
   lastAdded: Transaction | null;
   undo: () => void;
   forgetLast: () => void;
+  /** The entry that could not be saved, so nobody has to type it again. */
+  failed: Transaction | null;
+  retry: () => void;
+  forgetFailed: () => void;
+  /** Resolves once every entry so far is saved or taken back. */
+  settled: () => Promise<unknown>;
   /** Goes up with every entry, so a list can show it. */
   count: number;
 }
@@ -35,6 +41,7 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const [lastAdded, setLastAdded] = useState<Transaction | null>(null);
+  const [failed, setFailed] = useState<Transaction | null>(null);
   const [count, setCount] = useState(0);
   // Changes go one after the other, so an undo never overtakes its entry.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -72,6 +79,7 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
           show(entry, direction === 1 ? -1 : 1);
           if (direction === 1) {
             setLastAdded((last) => (last?.id === entry.id ? null : last));
+            setFailed(entry);
           }
           showToast("error", `${entry.title}: ${friendlyError(error)}`);
         })
@@ -83,17 +91,30 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
     [queryClient, show, showToast],
   );
 
-  const add = useCallback(
-    (input: NewEntry) => {
-      const entry = { ...input, id: newId() };
+  const save = useCallback(
+    (entry: Transaction) => {
+      setFailed((last) => (last?.id === entry.id ? null : last));
       change(entry, 1, () =>
-        store.insert("transactions", [rows.transactions.toRow(entry)]),
+        store
+          .insert("transactions", [rows.transactions.toRow(entry)])
+          .catch((error) => {
+            // The try before this one did arrive. Only its answer was lost.
+            if (error?.code !== "23505") throw error;
+          }),
       );
       setLastAdded(entry);
       setCount((n) => n + 1);
     },
     [change, store],
   );
+  const add = useCallback(
+    (input: NewEntry) => save({ ...input, id: newId() }),
+    [save],
+  );
+  // The same id, so an entry that did arrive is not saved twice.
+  const retry = useCallback(() => failed && save(failed), [failed, save]);
+  const forgetFailed = useCallback(() => setFailed(null), []);
+  const settled = useCallback(() => queue.current, []);
 
   const undo = useCallback(() => {
     if (!lastAdded) return;
@@ -104,8 +125,8 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
   const forgetLast = useCallback(() => setLastAdded(null), []);
 
   const value = useMemo(
-    () => ({ add, lastAdded, undo, forgetLast, count }),
-    [add, lastAdded, undo, forgetLast, count],
+    () => ({ add, lastAdded, undo, forgetLast, failed, retry, forgetFailed, settled, count }),
+    [add, lastAdded, undo, forgetLast, failed, retry, forgetFailed, settled, count],
   );
   return <EntryContext.Provider value={value}>{children}</EntryContext.Provider>;
 }

@@ -29,13 +29,14 @@ type Open =
 
 export default function UtangView() {
   const { loans, loading, failed, retry, ...change } = useLoans();
-  const { accounts } = useAccounts();
+  const { accounts, loading: waiting } = useAccounts();
   const today = useToday();
   const [open, setOpen] = useState<Open | null>(null);
   const close = () => setOpen(null);
 
   if (failed) return <ErrorFallback title="Couldn't load your utang" onRetry={retry} />;
-  if (loading) return <PageSkeleton />;
+  // The forms pick an account as soon as they open.
+  if (loading || waiting) return <PageSkeleton />;
 
   const settled = loans.filter((l) => l.left <= 0);
   const row = (loan: OpenLoan) => (

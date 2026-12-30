@@ -1,8 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { liveStore } from "@/lib/liveStore";
+import { createContext, useContext } from "react";
 import type { Store } from "@/lib/store";
 
 interface StoreValue {
@@ -11,15 +9,6 @@ interface StoreValue {
 }
 
 export const StoreContext = createContext<StoreValue | null>(null);
-
-export function LiveStoreProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
-  const value = useMemo(
-    () => ({ store: liveStore(user.id), demo: false }),
-    [user.id],
-  );
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
-}
 
 export function useStore(): StoreValue {
   const value = useContext(StoreContext);

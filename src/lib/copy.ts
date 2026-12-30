@@ -8,6 +8,9 @@ import type { PwedePa } from "@/lib/pwedePa";
 // Every word of the v2 screens lives here, so it is easy to change.
 // No jokes on errors, on delete, or when someone is out of money.
 
+/** Someone without a fixed payday picked a date instead. */
+const hanggang = (until: string | null) =>
+  until ? `hanggang ${formatShortDate(until)}` : "hanggang sahod";
 const araw = (n: number) => `${n} araw`;
 
 export const WEEKDAYS = ["Linggo", "Lunes", "Martes", "Miyerkules", "Huwebes", "Biyernes", "Sabado"];
@@ -31,24 +34,26 @@ export const copy = {
 
   pwede: {
     label: "Pwede pa ngayon",
-    line(p: PwedePa): string {
+    line(p: PwedePa, until: string | null = null): string {
       switch (p.status) {
         case "short":
-          return `Kulang ng ${formatPeso(p.shortBy)} para sa bills at ipon bago ang sahod.`;
+          return `Kulang ng ${formatPeso(p.shortBy)} para sa bills at ipon ${until ? hanggang(until) : "bago ang sahod"}.`;
         case "empty":
-          return "Nakalaan na ang lahat ng pera hanggang sahod.";
+          return `Nakalaan na ang lahat ng pera ${hanggang(until)}.`;
         case "done-today":
           return p.tomorrow === null
-            ? "Nagastos na ang para sa ngayon. Bukas na ang sahod."
+            ? `Nagastos na ang para sa ngayon. ${until ? "Huling araw na ito ng petsang pinili mo." : "Bukas na ang sahod."}`
             : `Nagastos na ang para sa ngayon. Bukas, ${formatPeso(p.tomorrow)}.`;
         default:
+          if (until) return `${araw(p.daysLeft)} pa, ${hanggang(until)}.`;
           return `${araw(p.daysLeft)} bago ang sahod sa ${formatShortDate(p.end)}.`;
       }
     },
   },
 
   /** Shown on payday until the pay is in the list. */
-  paydayToday: "Sahod mo ngayon. Ilista na, gaya ng sahod 18000, para tumama ang number.",
+  paydayToday: 
+    "Sahod mo ngayon. Kung wala pa ito sa balance mo, ilista na, gaya ng sahod 18000.",
   /** Big buys that the daily pace skips. */
   leftOut: (amount: number) =>
     `Hindi kasama sa takbo ng gastos ang ${formatPeso(amount)} na minsanang bili.`,
@@ -94,16 +99,17 @@ export const copy = {
     title: "Kaya ba?",
     label: "Ano ang gusto mong bilhin, at magkano?",
     placeholder: "2500 sapatos",
-    answer(k: KayaBa): string {
+    from: (account: string) => `Ibabawas sa ${account}.`,
+    answer(k: KayaBa, until: string | null = null): string {
       switch (k.answer) {
         case "today":
           return `Kaya. May ${formatPeso(k.leftToday)} ka pa para sa ngayon.`;
         case "yes":
-          return `Kaya, pero ${formatPeso(Math.floor(k.perDay))} a day ka na lang hanggang sahod.`;
+          return `Kaya, pero ${formatPeso(Math.floor(k.perDay))} a day ka na lang ${hanggang(until)}.`;
         case "tight":
           return k.perDay >= 1
-            ? `Kaya, pero dikit. ${formatPeso(Math.floor(k.perDay))} a day ka na lang hanggang sahod.`
-            : "Kaya, pero wala nang matitira hanggang sahod.";
+            ? `Kaya, pero dikit. ${formatPeso(Math.floor(k.perDay))} a day ka na lang ${hanggang(until)}.`
+            : `Kaya, pero wala nang matitira ${hanggang(until)}.`;
         default:
           return `Di pa kaya. Kulang ng ${formatPeso(k.missing)}.`;
       }
@@ -113,37 +119,38 @@ export const copy = {
     thing: "Bibilhin",
   },
 
-  peligro(p: Peligro, end: string): string {
+  peligro(p: Peligro, end: string, until: string | null = null): string {
     const sahod = formatShortDate(end);
+    const need = until ? `Kailangang umabot ${hanggang(until)}.` : `Sahod mo ${sahod}.`;
     switch (p.status) {
       case "safe":
-        return "Sa takbo mo ngayon, aabot ka hanggang sahod.";
+        return `Sa takbo mo ngayon, aabot ka ${hanggang(until)}.`;
       case "watch":
       case "danger":
         return p.pace === null
-          ? `Kulang ang pera para sa bills sa ${formatShortDate(p.runsOut)}. Sahod mo ${sahod}.`
-          : `Sa takbo mo ngayon, mauubos ang pera mo sa ${formatShortDate(p.runsOut)}. Sahod mo ${sahod}.`;
+          ? `Kulang ang pera para sa bills sa ${formatShortDate(p.runsOut)}. ${need}`
+          : `Sa takbo mo ngayon, mauubos ang pera mo sa ${formatShortDate(p.runsOut)}. ${need}`;
       case "out":
-        return `Wala nang pwedeng galawin hanggang ${sahod}.`;
+        return `Wala nang pwedeng galawin hanggang ${until ? formatShortDate(until) : sahod}.`;
       default:
         return "Kulang pa ang listahan para masabi kung aabot ka. Isang linggo pa.";
     }
   },
 
   /** The two sentences under the number, the more urgent one first. */
-  underNumber({ pwede, peligro }: Home): [string, string] {
-    const today = copy.pwede.line(pwede);
-    const ahead = copy.peligro(peligro, pwede.end);
+  underNumber({ pwede, peligro, until }: Home): [string, string] {
+    const today = copy.pwede.line(pwede, until);
+    const ahead = copy.peligro(peligro, pwede.end, until);
     return pwede.status === "ok" ? [ahead, today] : [today, ahead];
   },
 
   math: {
     open: "Paano nakuha?",
-    lines(p: PwedePa): { label: string; value: string }[] {
+    lines(p: PwedePa, until: string | null = null): { label: string; value: string }[] {
       return [
         { label: "Pera mo ngayon", value: formatPeso(p.money) },
         ...(p.billsTotal > 0
-          ? [{ label: "Bills bago sahod", value: `-${formatPeso(p.billsTotal)}` }]
+          ? [{ label: until ? `Bills ${hanggang(until)}` : "Bills bago sahod", value: `-${formatPeso(p.billsTotal)}` }]
           : []),
         ...(p.setAside > 0
           ? [{ label: "Nakatabing ipon", value: `-${formatPeso(p.setAside)}` }]
@@ -184,6 +191,13 @@ export const copy = {
     flip: (now: string) => `${now}. Pindutin para palitan.`,
     account: "Account",
     noAccount: "Walang account ito, kaya hindi gagalaw ang number.",
+    notCounted: (account: string) =>
+      `Hindi kasama ang ${account} sa panggastos mo, kaya hindi gagalaw ang number.`,
+    wait: "Saglit lang, kinukuha pa ang accounts mo.",
+    noAccounts: "Hindi makuha ang accounts mo. Tingnan ang internet, tapos subukan ulit.",
+    failed: (title: string, amount: number) => `Hindi na-save: ${title}, ${formatPeso(amount)}.`,
+    retry: "Ulitin",
+    drop: "Huwag na",
     full: "Buong form",
     noTitle: { expense: "Gastos", income: "Pasok" },
     saved: (title: string, amount: number) => `Nailista: ${title}, ${formatPeso(amount)}.`,
@@ -215,11 +229,12 @@ export const copy = {
     today: "Ngayon",
     payday: "Sahod",
     paydayOn: (date: string) => `Sahod ${formatShortDate(date)}`,
+    until: (date: string) => `Hanggang ${formatShortDate(date)}`,
     out: "Ubos",
     outOn: (date: string) => `Ubos sa ${formatShortDate(date)}`,
     outLong: "Ubos ang pera",
     gap: araw,
-    calendar: "Mula ngayon hanggang sahod",
+    calendar: (until: string | null) => `Mula ngayon ${hanggang(until)}`,
   },
 
   /** How far a due date is. */

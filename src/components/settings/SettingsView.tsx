@@ -140,7 +140,9 @@ export default function SettingsView() {
         <Group title="Your money">
           <button
             type="button"
-            disabled={money.loading || accountsQuery.loading}
+            disabled={
+              money.loading || money.failed || accountsQuery.loading || accountsQuery.failed
+            }
             onClick={() => setOpen("money")}
             className={`${rowAction} ${rowHover}`}
           >

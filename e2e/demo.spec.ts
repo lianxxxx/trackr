@@ -211,3 +211,16 @@ test.describe("demo", () => {
       await expect(row).toHaveCount(0);
     });
 });
+
+test("the demo never talks to the database, even with an old login saved", async ({ page }) => {
+  await page.addInitScript(() => {
+    const session = { access_token: "a.b.c", refresh_token: "x", expires_at: 1, token_type: "bearer", user: { id: "1" } };
+    localStorage.setItem("sb-127-auth-token", JSON.stringify(session));
+  });
+  const calls: string[] = [];
+  page.on("request", (r) => r.url().includes(":54321") && calls.push(r.url()));
+  await page.goto("/demo");
+  await expect(page.locator("main strong").first()).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(calls).toEqual([]);
+});

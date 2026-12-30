@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
+import { useEntry } from "@/context/EntryContext";
 import { useStore } from "@/context/StoreContext";
 import { useToast } from "@/context/ToastContext";
 import { newId } from "@/lib/id";
@@ -25,6 +26,8 @@ export function useCollection<T extends { id: string }>(config: Config) {
   const { user } = useAuth();
   const { store } = useStore();
   const { showToast } = useToast();
+  // A quick entry may still be on its way, and it can't be changed before that.
+  const { settled } = useEntry();
   const queryClient = useQueryClient();
   const { fromRow, toRow } = rows[table] as unknown as {
     fromRow: (row: Row) => T;
@@ -52,12 +55,14 @@ export function useCollection<T extends { id: string }>(config: Config) {
   };
 
   const edit = async (id: string, input: Partial<Omit<T, "id">>) => {
+    await settled();
     await store.update(table, id, toRow(input as Partial<T>));
     await done(`${noun.one} updated.`);
   };
 
   const remove = async (ids: string[]) => {
     if (ids.length === 0) return;
+    await settled();
     await store.remove(table, ids);
     await done(
       ids.length === 1

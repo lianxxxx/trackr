@@ -166,3 +166,96 @@ test("utang and transfers move balances but are never spending", async ({ page }
   await page.goto("/account");
   await expect(cash).toContainText("₱535");
 });
+
+test("an entry deleted or edited while it is still saving stays that way", async ({ page }) => {
+  await setUp(page);
+  await page.route("**/rest/v1/transactions*", async (route) => {
+    if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 2500));
+    await route.fallback();
+  });
+  await quickAdd(page).fill("30 kape");
+  await quickAdd(page).press("Enter");
+  await page.getByRole("link", { name: "Listahan", exact: true }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: "Actions for Kape" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Transaction deleted.")).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(number(page)).toContainText("100");
+  await expect(page.locator("main li").filter({ hasText: "Kape" })).toHaveCount(0);
+});
+
+test("an entry that did not get through can be sent again, once", async ({ page }) => {
+  await setUp(page);
+  // It reaches the database, but the answer is lost.
+  await page.route("**/rest/v1/transactions*", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    await route.fetch();
+    await route.abort();
+  }, { times: 1 });
+  await quickAdd(page).fill("30 kape");
+  await quickAdd(page).press("Enter");
+  await expect(page.getByText("Hindi na-save: Kape, ₱30.")).toBeVisible();
+  // Another entry in between must not make it go away.
+  await quickAdd(page).fill("10 taho");
+  await quickAdd(page).press("Enter");
+  await page.getByRole("button", { name: "Ulitin" }).click();
+  await expect(page.getByText("Hindi na-save")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Ibalik" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await expect(number(page)).toContainText("60");
+  await expect(page.locator("main li").filter({ hasText: "Kape" })).toHaveCount(1);
+});
+
+test("quick add waits for the accounts instead of saving without one", async ({ page }) => {
+  await setUp(page);
+  let open = () => {};
+  const wait = new Promise<void>((resolve) => (open = resolve));
+  await page.route("**/rest/v1/accounts*", async (route) => {
+    await wait;
+    await route.fallback();
+  });
+  await page.reload();
+  await quickAdd(page).fill("30 kape");
+  await quickAdd(page).press("Enter");
+  await expect(page.getByText(/kinukuha pa ang accounts/)).toBeVisible();
+  open();
+  await expect(number(page)).toContainText("100");
+  await quickAdd(page).press("Enter");
+  await expect(number(page)).toContainText("70");
+});
+
+test("setup sent twice keeps what was typed last", async ({ page }) => {
+  await register(page);
+  let posts = 0;
+  await page.route("**/rest/v1/accounts*", async (route) => {
+    if (route.request().method() !== "POST" || ++posts !== 2) return route.fallback();
+    await route.fetch();
+    await route.abort();
+  });
+  await page.getByLabel("Hindi pare-pareho").check();
+  const today = await page.evaluate(() =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date()),
+  );
+  await page.getByLabel(/Hanggang kailan/).fill(today);
+  await page.getByLabel("Cash (₱)", { exact: true }).fill("1000");
+  await page.getByLabel("GCash (₱)").fill("50");
+  await page.getByRole("button", { name: "Ipakita ang number" }).click();
+  await expect(page.getByText(/Can't reach Trackr/)).toBeVisible();
+  await page.getByLabel("Cash (₱)", { exact: true }).fill("");
+  await page.getByLabel("GCash (₱)").fill("500");
+  await page.getByRole("button", { name: "Ipakita ang number" }).click();
+  await expect(number(page)).toContainText("500");
+});
+
+test("the payday form stays closed when the saved one can't be loaded", async ({ page }) => {
+  await setUp(page);
+  await page.route("**/rest/v1/money_settings*", (route) => route.abort());
+  await page.goto("/settings");
+  // It loads, tries again a few times, then gives up.
+  const row = page.getByRole("button", { name: /Sahod at ipon/ });
+  await expect(row).toBeDisabled();
+  await page.waitForTimeout(3000);
+  await expect(row).toBeDisabled();
+});

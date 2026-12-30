@@ -7,21 +7,29 @@ import { useEntry } from "@/context/EntryContext";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useToday } from "@/hooks/useToday";
 import { useTransactions } from "@/hooks/useTransactions";
-import { usualAccount } from "@/lib/balances";
+import { isSpending, usualAccount } from "@/lib/balances";
 import { copy } from "@/lib/copy";
 import { addDays } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { parseQuickAdd } from "@/lib/quickAdd";
-import type { TransactionType } from "@/lib/types";
+import type { Account, TransactionType } from "@/lib/types";
 import s from "./money.module.css";
 
 const UNDO_MS = 8000;
 
+/** Says it when the big number will not move. */
+export const accountHint = (account: Account | undefined): string | null =>
+  !account
+    ? copy.add.noAccount
+    : isSpending(account)
+      ? null
+      : copy.add.notCounted(account.name);
+
 /** One line in, one entry out. */
 export default function QuickAdd() {
-  const { add, lastAdded, undo, forgetLast } = useEntry();
+  const { add, lastAdded, undo, forgetLast, failed, retry, forgetFailed } = useEntry();
   const today = useToday();
-  const { accounts } = useAccounts();
+  const { accounts, loading, failed: noAccounts } = useAccounts();
   const { transactions, add: addFull } = useTransactions();
   const [full, setFull] = useState(false);
   const [moving, setMoving] = useState(false);
@@ -57,8 +65,7 @@ export default function QuickAdd() {
   const change = (value: string) => {
     setText(value);
     setProblem("");
-    // Cleared, or replaced by a different line.
-    if (value.trim() === "" || value[0] !== text[0]) setFixed({});
+    if (value.trim() === "") setFixed({});
   };
 
   const submit = (event: React.FormEvent) => {
@@ -70,6 +77,11 @@ export default function QuickAdd() {
       setProblem(copy.add.noAmount);
       return;
     }
+    // Without the accounts it would be saved with none, and move no balance.
+    if (loading || noAccounts) {
+      setProblem(loading ? copy.add.wait : copy.add.noAccounts);
+      return;
+    }
     add({ title, amount: parsed.amount, type, category, date: parsed.date, note: "", accountId });
     setSaid(copy.add.saved(title, parsed.amount));
     change("");
@@ -79,16 +91,36 @@ export default function QuickAdd() {
     ? copy.add.transfer
     : parsed.unsureAmount && parsed.amount !== null
       ? copy.add.unsure(parsed.amount)
-      : accountId === null && accounts.length > 0
-        ? copy.add.noAccount
-        : null;
+      : loading || noAccounts
+        ? null
+        : accountHint(accounts.find((a) => a.id === accountId));
 
   return (
     <div lang="fil">
       <p role="status" className="sr-only">
         {said}
       </p>
-      {lastAdded && text === "" && (
+      {failed && text === "" && (
+        <div className={s.saved}>
+          <span>{copy.add.failed(failed.title, failed.amount)}</span>
+          <span className="flex shrink-0">
+            <button type="button" className={s.undo} onClick={forgetFailed}>
+              {copy.add.drop}
+            </button>
+            <button
+              type="button"
+              className={s.undo}
+              onClick={() => {
+                retry();
+                input.current?.focus();
+              }}
+            >
+              {copy.add.retry}
+            </button>
+          </span>
+        </div>
+      )}
+      {lastAdded && !failed && text === "" && (
         <div className={s.saved}>
           <span>{copy.add.saved(lastAdded.title, lastAdded.amount)}</span>
           <button

@@ -5,6 +5,7 @@ import GoalModal from "@/components/modals/GoalModal";
 import Button from "@/components/ui/Button";
 import { useEntry } from "@/context/EntryContext";
 import { useGoals } from "@/hooks/useGoals";
+import { accountHint } from "@/components/home/QuickAdd";
 import { usualAccount } from "@/lib/balances";
 import { copy } from "@/lib/copy";
 import { kayaBa } from "@/lib/kayaBa";
@@ -21,11 +22,13 @@ export default function KayaBa({
   accounts,
   transactions,
   today,
+  until,
 }: {
   pwede: PwedePa;
   accounts: Account[];
   transactions: Transaction[];
   today: string;
+  until: string | null;
 }) {
   const id = useId();
   const [text, setText] = useState("");
@@ -40,6 +43,7 @@ export default function KayaBa({
     today,
   });
   const answer = parsed.amount === null ? null : kayaBa(parsed.amount, pwede);
+  const account = accounts.find((a) => a.id === parsed.accountId);
   const title = parsed.title || t.thing;
 
   return (
@@ -60,8 +64,13 @@ export default function KayaBa({
         aria-describedby={`${id}-answer`}
       />
       <p id={`${id}-answer`} role="status" className={s.answer} data-answer={answer?.answer}>
-        {answer && t.answer(answer)}
+        {answer && t.answer(answer, until)}
       </p>
+      {answer && (
+        <p className="mt-1 text-soft">
+          {accountHint(account) ?? t.from(account!.name)}
+        </p>
+      )}
       {answer && parsed.amount !== null && (
         <div className="mt-3 flex flex-wrap gap-2 pb-1">
           <Button variant="secondary" onClick={() => setMaking(true)}>

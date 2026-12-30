@@ -25,7 +25,7 @@ const t = copy.bills;
 
 export default function BillsView() {
   const { bills, loading, failed, retry, add, edit, remove } = useBills();
-  const { accounts } = useAccounts();
+  const { accounts, loading: waiting } = useAccounts();
   const { settings } = useMoneySettings();
   const today = useToday();
   const [form, setForm] = useState<{ editing: Bill | null } | null>(null);
@@ -33,7 +33,8 @@ export default function BillsView() {
   const [deleting, setDeleting] = useState<Bill | null>(null);
 
   if (failed) return <ErrorFallback title="Couldn't load your bills" onRetry={retry} />;
-  if (loading) return <PageSkeleton />;
+  // The forms pick an account as soon as they open.
+  if (loading || waiting) return <PageSkeleton />;
 
   const sorted = [...bills].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const payday = settings && periodEnd(settings.schedule, today);

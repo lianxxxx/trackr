@@ -91,3 +91,32 @@ Mga natutunan sa bawat step ng Trackr v2. Sabihin ang "quiz me" para sa mga tano
 1. Kung dalawang phone ang sabay na nagbawas, puwedeng mabura ng isa ang gawa ng isa. Sa database, pumipila sila, kaya laging tama ang total.
 2. Bago ibigay ang isang row, tinitingnan ng database kung sa iyo ito. Kahit may makakuha ng public key ng app, sariling data lang niya ang makikita niya.
 3. Ang lipat ay pera mo pa rin, nasa ibang bulsa lang. Ang fee ay umalis na talaga sa iyo.
+
+## Step 4: Ang totoong app
+
+**Ano ang ginawa:** Nasa totoong app na ang malaking number, ang petsa de peligro, ang quick add at ang kaya ba. Iisang code ang gamit ng demo at ng totoong app. Ang iba lang ay kung saan galing ang data.
+
+**3 importanteng file**
+
+- `src/lib/store.ts`: listahan ng kayang gawin sa data (kunin, idagdag, baguhin, burahin). Dalawa ang sumusunod dito: `liveStore` (database) at `demoStore` (memory lang).
+- `src/context/EntryContext.tsx`: ang quick add. Lalabas agad ang entry sa screen, saka ise-save sa likod.
+- `src/components/home/HomeView.tsx`: ang home screen.
+
+**Pinakamahirap na desisyon:** Hihintayin ba muna ang database bago ipakita ang entry? Hindi. Mabagal ang signal dito, at ang kape ay dapat isang linya lang. Kaya ipinapakita agad (tawag dito ay "optimistic update"), at ibinabalik ang number kung pumalya. Ang kapalit: kailangang nakapila ang mga pagbabago, para hindi maunahan ng "Ibalik" ang mismong entry.
+
+**Ano ang puwedeng masira**
+
+- Kung may magbago sa database trigger at hindi sinabayan sa `demoStore`, magkaiba na ang demo at ang totoo. May test na nagkukumpara sa dalawa.
+- Kapag nawala ang sagot ng server, hindi alam ng phone kung na-save ba. Kaya iisang id ang gamit pag inulit: hindi madodoble.
+
+**3 tanong**
+
+1. Bakit sa phone ginagawa ang id ng entry at hindi sa database?
+2. Bakit hindi napipili ng quick add ang credit card, kahit iyon ang huling ginamit?
+3. Paano nasusubukan ang app sa totoong rules ng database nang hindi kumokonekta sa live?
+
+**Mga sagot**
+
+1. Para pag inulit ang pag-save, pareho ang id. Tatanggihan ng database ang pangalawa, kaya isa lang ang entry.
+2. Hindi kasama ang credit card sa Pwede pa. Kung iyon ang pipiliin nang tahimik, gagastos ka pero hindi gagalaw ang number. Puwede pa ring piliin, at sasabihin ng app.
+3. May maliit na Postgres (PGlite) na tumatakbo sa loob ng test. Doon pinapatakbo ang totoong migration files.

@@ -3,6 +3,7 @@
 import { useStore } from "@/context/StoreContext";
 import { moreItems } from "@/lib/navItems";
 
+/** These need a login. */
 const NOT_IN_DEMO = ["/insights", "/settings"];
 
 export function useMoreItems() {

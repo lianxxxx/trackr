@@ -32,12 +32,12 @@ export default function HomeView() {
     return <MoneySetupCard reason={home.setup} settings={settings} accounts={accounts} />;
   }
 
-  const { pwede, peligro, days } = home;
+  const { pwede, peligro, days, until } = home;
   const [lead, rest] = copy.underNumber(home);
   const paid = transactions.some((t) => t.type === "income" && t.date === today);
   const steps = (
     <>
-      <MathSteps pwede={pwede} />
+      <MathSteps pwede={pwede} until={until} />
       {"leftOut" in peligro && peligro.leftOut > 0 && (
         <p className="mt-3 text-sm text-soft">{copy.leftOut(peligro.leftOut)}</p>
       )}
@@ -61,13 +61,14 @@ export default function HomeView() {
         </section>
         <Days
           days={days}
+          until={until}
           out={home.tone === "out"}
           today={today}
           onPay={(id) => setPaying(bills.find((b) => b.id === id) ?? null)}
         />
       </div>
       <div className={s.side}>
-        <KayaBa pwede={pwede} accounts={accounts} transactions={transactions} today={today} />
+        <KayaBa pwede={pwede} accounts={accounts} transactions={transactions} today={today} until={until} />
         <details className={`${s.card} ${s.details}`}>
           <summary>{copy.math.open}</summary>
           {steps}
@@ -142,11 +143,11 @@ function HeroNumber({ amount }: { amount: number }) {
   );
 }
 
-function MathSteps({ pwede }: { pwede: PwedePa }) {
+function MathSteps({ pwede, until }: { pwede: PwedePa; until: string | null }) {
   const total = copy.math.total(pwede);
   return (
     <dl className={s.math}>
-      {copy.math.lines(pwede).map((line) => (
+      {copy.math.lines(pwede, until).map((line) => (
         <div key={line.label}>
           <dt>{line.label}</dt>
           <dd>{line.value}</dd>
@@ -163,11 +164,13 @@ function MathSteps({ pwede }: { pwede: PwedePa }) {
 /** One bar per day until payday: raised while there is money, sunken after. */
 function Days({
   days,
+  until,
   out,
   today,
   onPay,
 }: {
   days: HomeDay[];
+  until: string | null;
   out: boolean;
   today: string;
   onPay: (billId: string) => void;
@@ -196,7 +199,7 @@ function Days({
     ].map((e) => ({ ...e, date: day.date })),
   );
   return (
-    <section className={s.tray} aria-label={copy.route.calendar}>
+    <section className={s.tray} aria-label={copy.route.calendar(until)}>
       <div
         aria-hidden
         className={s.days}
@@ -204,13 +207,17 @@ function Days({
         style={{ "--at": (pin + 0.5) / days.length } as React.CSSProperties}
       >
         <p className={s.bubble}>
-          {runsOut ? copy.route.outOn(days[pin].date) : copy.route.paydayOn(days[end].date)}
+          {runsOut
+            ? copy.route.outOn(days[pin].date)
+            : until
+              ? copy.route.until(until)
+              : copy.route.paydayOn(days[end].date)}
         </p>
         <ol className={s.track}>
           {days.map((day, i) => (
             <li
               key={day.date}
-              data-empty={(emptyFrom >= 0 && i >= emptyFrom && i < end) || undefined}
+              data-empty={(emptyFrom >= 0 && i >= emptyFrom && !day.isPayday) || undefined}
               data-payday={day.isPayday || undefined}
             />
           ))}
@@ -218,7 +225,7 @@ function Days({
         <ol className={s.numbers}>
           {days.map((day) => (
             <li key={day.date} data-today={day.isToday || undefined}>
-              {(day.isToday || day.isPayday || day.runsOut || day.bills.length > 0) &&
+              {(day.isToday || day.date === days[end].date || day.runsOut || day.bills.length > 0) &&
                 Number(day.date.slice(8))}
             </li>
           ))}
