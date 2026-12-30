@@ -16,7 +16,7 @@ export const NO_FILTERS: Filters = {
   account: "",
 };
 
-/** The dropdowns. The search is done by groupByDay. */
+/** The dropdowns. The search is done by findEntries. */
 export function applyFilters(transactions: Transaction[], f: Filters) {
   return transactions.filter(
     (t) =>
@@ -63,7 +63,7 @@ export default function TransactionFilters({
       </div>
       <div className="flex flex-wrap gap-2">
         <select
-          aria-label={copy.list.type}
+          aria-label="Type"
           value={filters.type}
           onChange={(e) => set({ type: e.target.value })}
           className={select}
@@ -73,7 +73,7 @@ export default function TransactionFilters({
           <option value="income">{copy.add.income}</option>
         </select>
         <select
-          aria-label={copy.list.category}
+          aria-label="Category"
           value={filters.category}
           onChange={(e) => set({ category: e.target.value })}
           className={select}
@@ -87,7 +87,7 @@ export default function TransactionFilters({
         </select>
         {accounts.length > 0 && (
           <select
-            aria-label={`${copy.list.account} filter`}
+            aria-label="Account filter"
             value={filters.account}
             onChange={(e) => set({ account: e.target.value })}
             className={select}

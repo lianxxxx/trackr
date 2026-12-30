@@ -96,7 +96,7 @@ export default function QuickAdd() {
         : accountHint(accounts.find((a) => a.id === accountId));
 
   return (
-    <div lang="fil">
+    <div>
       <p role="status" className="sr-only">
         {said}
       </p>

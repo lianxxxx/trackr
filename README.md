@@ -1,6 +1,6 @@
 # Trackr
 
-A money tracker for the Philippines. It answers one question: magkano pa ang pwede today? It takes what you have, sets aside your bills and savings, and splits the rest across the days until sahod.
+A money tracker for the Philippines. It answers one question: how much can I still spend today? It takes what you have, sets aside your bills and savings, and splits the rest across the days until payday.
 
 🔗 **Live demo:** [trackr.leyanne.com](https://trackr.leyanne.com)
 
@@ -8,14 +8,14 @@ A money tracker for the Philippines. It answers one question: magkano pa ang pwe
 
 ## Features
 
-- **Pwede pa:** one number, what you can still spend today
-- **Petsa de peligro:** a warning when the money will run out before sahod
+- **Safe to spend today:** one number, what you can still spend today
+- **Early warning:** a warning when the money will run out before payday
 - **Quick add:** type `140 milktea gcash` and it is filed. No AI involved
-- **Kaya ba?:** checks a price against the days until sahod
-- **Bills:** weekly, monthly or yearly, with "Bayad na" and a calendar file for reminders
-- **Utang:** both ways, with part payments and a polite reminder to copy or share
-- **Lipat pera:** move money between your accounts. Only the fee counts as spending
-- **Resibo ng buwan:** the month as a store receipt picture, with amounts hidden unless you turn them on
+- **Can I afford it?** checks a price against the days until payday
+- **Bills:** weekly, monthly or yearly, with "Mark paid" and a calendar file for reminders
+- **Debts:** both ways, with part payments and a polite reminder to copy or share
+- **Transfers:** move money between your accounts. Only the fee counts as spending
+- **Monthly receipt:** the month as a store receipt picture, with amounts hidden unless you turn them on
 - **Accounts, goals and insights:** where the money is, what you save for, and where it went
 - **AI Insights:** a short report from free AI models. Only totals per category are sent
 - **Your data:** export to CSV, change your password, or delete your account and everything in it

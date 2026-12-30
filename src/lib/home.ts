@@ -1,11 +1,11 @@
 import { addDays } from "@/lib/dates";
-import { formatPeso, sumPesos } from "@/lib/money";
+import { formatPeso } from "@/lib/money";
 import { peligro, type Peligro } from "@/lib/peligro";
 import { pwedePa, type PwedePa } from "@/lib/pwedePa";
 import { billsBefore, type Bill, type DueBill } from "@/lib/schedule";
 import type { Account, MoneySettings, Transaction } from "@/lib/types";
 
-/** A bill this close gets a "Bayad na" button on the home screen. */
+/** A bill this close gets a "Mark paid" button on the home screen. */
 export const SOON_DAYS = 3;
 
 /** How worried the screen should look. It always comes with words too. */
@@ -95,40 +95,22 @@ export function homeFrom(data: HomeData): Home | Setup {
   return { pwede, peligro: danger, tone, until, nextBills, days };
 }
 
-export interface DayGroup {
-  date: string;
-  spent: number;
-  entries: Transaction[];
-}
-
-/** Entries by day, newest day first, keeping only those that match the search. */
-export function groupByDay(
+/** Entries that match the search, newest day first. */
+export function findEntries(
   entries: Transaction[],
   accounts: Account[],
   search = "",
-): DayGroup[] {
+): Transaction[] {
   const names = new Map(accounts.map((a) => [a.id, a.name]));
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
-  const groups = new Map<string, Transaction[]>();
   const matches = (t: Transaction) => {
     const account = names.get(t.accountId ?? "") ?? "";
     const text =
       `${t.title} ${t.category} ${account} ${t.note} ${t.amount} ${formatPeso(t.amount)}`.toLowerCase();
     return words.every((w) => text.includes(w));
   };
-  for (const t of entries) {
-    if (words.length > 0 && !matches(t)) continue;
-    const day = groups.get(t.date);
-    if (day) day.push(t);
-    else groups.set(t.date, [t]);
-  }
-  return [...groups]
-    .sort(([a], [b]) => b.localeCompare(a))
-    .map(([date, list]) => ({
-      date,
-      entries: list,
-      spent: sumPesos(
-        list.filter((t) => t.type === "expense").map((t) => t.amount),
-      ),
-    }));
+  // Entries of the same day keep their order.
+  return (words.length > 0 ? entries.filter(matches) : [...entries]).sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
 }

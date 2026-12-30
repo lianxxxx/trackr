@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <InsightsPage>
       {() => (
-        <p lang="fil" className="mt-6 max-w-prose text-soft">
+        <p className="mt-6 max-w-prose text-soft">
           {copy.insights.demo}
         </p>
       )}

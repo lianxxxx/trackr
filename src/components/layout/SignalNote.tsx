@@ -39,7 +39,7 @@ export default function SignalNote() {
             ? copy.offline.old
             : "";
   return (
-    <div lang="fil" className={text ? s.saved : undefined}>
+    <div className={text ? s.saved : undefined}>
       <p role="status">{text}</p>
       {waiting.length > 0 && online && (
         <button type="button" className={s.undo} onClick={sendNow}>

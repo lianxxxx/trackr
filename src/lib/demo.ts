@@ -34,12 +34,12 @@ type Item = [title: string, amount: number, category: string, account: string];
 /** One line per day, starting yesterday. Repeats when it runs out. */
 const DAYS: Item[][] = [
   [["Jeep", 26, "Transport", "cash"], ["Tapsilog", 95, "Food", "cash"], ["Milktea", 120, "Food", "gcash"]],
-  [["Jeep", 26, "Transport", "cash"], ["Lunch sa karinderya", 85, "Food", "cash"]],
-  [["Angkas pauwi", 148, "Transport", "gcash"], ["Kape", 75, "Food", "gcash"], ["Ulam", 110, "Food", "cash"]],
-  [["Load", 99, "Other", "gcash"], ["Lunch sa karinderya", 90, "Food", "cash"]],
+  [["Jeep", 26, "Transport", "cash"], ["Karinderya lunch", 85, "Food", "cash"]],
+  [["Angkas home", 148, "Transport", "gcash"], ["Coffee", 75, "Food", "gcash"], ["Ulam", 110, "Food", "cash"]],
+  [["Load", 99, "Other", "gcash"], ["Karinderya lunch", 90, "Food", "cash"]],
   [["Jeep", 26, "Transport", "cash"], ["Fishball", 35, "Food", "cash"], ["Ulam", 130, "Food", "cash"]],
-  [["Jollibee kasama si Bea", 245, "Food", "gcash"], ["Jeep", 26, "Transport", "cash"]],
-  [["Gamot sa sipon", 68, "Health", "cash"], ["Lugaw", 45, "Food", "cash"], ["MRT", 28, "Transport", "cash"]],
+  [["Jollibee with Bea", 245, "Food", "gcash"], ["Jeep", 26, "Transport", "cash"]],
+  [["Cold medicine", 68, "Health", "cash"], ["Lugaw", 45, "Food", "cash"], ["MRT", 28, "Transport", "cash"]],
 ];
 
 const BALANCES: Record<Mood, [gcash: number, bpi: number, cash: number]> = {
@@ -63,7 +63,7 @@ export function demoData(mood: Mood, today: string): MoneyData {
       note: "",
     });
 
-  if (mood !== "peligro") add(0, ["Pandesal at kape", 45, "Food", "cash"]);
+  if (mood !== "peligro") add(0, ["Pandesal and coffee", 45, "Food", "cash"]);
   add(0, ["Jeep", 26, "Transport", "cash"]);
   for (let ago = 1; ago <= HISTORY_DAYS; ago++) {
     for (const [title, amount, ...rest] of DAYS[(ago - 1) % DAYS.length]) {
@@ -71,11 +71,11 @@ export function demoData(mood: Mood, today: string): MoneyData {
       add(ago, [title, amount + (ago > 34 ? ((ago * 3) % 7) * 4 - 8 : 0), ...rest]);
     }
     if (ago % 30 === 6) add(ago, ["Internet", 1299, "Bills", "bpi"]);
-    if (ago % 30 === 19) add(ago, ["Sahod", 16500, "Salary", "bpi"], "income");
-    if (ago === 12) add(ago, ["Sapatos", 2495, "Shopping", "bpi"]);
-    if (ago === 51) add(ago, ["Regalo kay Mama", 1500, "Shopping", "gcash"]);
-    if (ago === 77) add(ago, ["Dentista", 1800, "Health", "bpi"]);
-    if (ago === 23) add(ago, ["Raket kay Tita Baby", 2500, "Freelance", "gcash"], "income");
+    if (ago % 30 === 19) add(ago, ["Salary", 16500, "Salary", "bpi"], "income");
+    if (ago === 12) add(ago, ["Shoes", 2495, "Shopping", "bpi"]);
+    if (ago === 51) add(ago, ["Gift for Mama", 1500, "Shopping", "gcash"]);
+    if (ago === 77) add(ago, ["Dentist", 1800, "Health", "bpi"]);
+    if (ago === 23) add(ago, ["Freelance for Tita Baby", 2500, "Freelance", "gcash"], "income");
   }
 
   const [gcash, bpi, cash] = BALANCES[mood];
@@ -105,7 +105,7 @@ export function demoData(mood: Mood, today: string): MoneyData {
     goals: [
       {
         id: "baguio",
-        title: "Baguio kasama ang barkada",
+        title: "Baguio with the barkada",
         category: "travel",
         targetAmount: 8000,
         currentAmount: 3500,

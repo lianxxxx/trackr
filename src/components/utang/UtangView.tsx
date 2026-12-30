@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { TbTrash } from "react-icons/tb";
+import { TbTrash, TbPlus } from "react-icons/tb";
 import s from "@/components/home/money.module.css";
 import ActionMenu from "@/components/ui/ActionMenu";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ErrorFallback from "@/components/ui/ErrorFallback";
+import PageHeader from "@/components/ui/PageHeader";
 import PageSkeleton from "@/components/ui/PageSkeleton";
 import LoanModal from "@/components/utang/LoanModal";
 import LoanPaymentModal from "@/components/utang/LoanPaymentModal";
@@ -37,7 +38,7 @@ export default function UtangView() {
   if (failed || noAccounts) {
     return (
       <ErrorFallback
-        title="Couldn't load your utang"
+        title="Couldn't load your debts"
         onRetry={() => {
           retry();
           again();
@@ -127,11 +128,13 @@ export default function UtangView() {
   };
 
   return (
-    <div lang="fil" className={s.page}>
-      <div className={s.listTop}>
-        <h1 className={s.listTitle}>{t.title}</h1>
-        <Button onClick={() => setOpen({ what: "form", editing: null })}>{t.add}</Button>
-      </div>
+    <div className={s.page}>
+      <PageHeader title={t.title} description={t.subtitle}>
+        <Button onClick={() => setOpen({ what: "form", editing: null })}>
+          <TbPlus size={18} aria-hidden />
+          {t.add}
+        </Button>
+      </PageHeader>
       {loans.length === 0 ? (
         <p className={s.card}>{t.empty}</p>
       ) : (
@@ -191,8 +194,8 @@ export default function UtangView() {
       {open?.what === "singil" && <SingilModal loan={open.loan} onClose={close} />}
       {open?.what === "delete" && (
         <ConfirmDialog
-          title="Delete utang?"
-          description={`This removes the utang with ${open.loan.person} and its payments, and puts the account balances back.`}
+          title="Delete debt?"
+          description={`This removes the debt with ${open.loan.person} and its payments, and puts the account balances back.`}
           onClose={close}
           onConfirm={() => change.remove([open.loan.id])}
         />

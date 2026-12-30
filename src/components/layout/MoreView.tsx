@@ -11,7 +11,7 @@ import { moreItems } from "@/lib/navItems";
 export default function MoreView() {
   const to = useAppHref();
   return (
-    <div lang="fil" className={s.list}>
+    <div className={s.list}>
       <h1 className={s.listTitle}>{copy.nav.more}</h1>
       <ul className={`${s.card} divide-y divide-rule`}>
         {moreItems.map(({ label, href, icon: Icon }) => (

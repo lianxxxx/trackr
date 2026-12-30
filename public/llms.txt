@@ -1,17 +1,17 @@
 # Trackr
 
-> Trackr is a free money tracker built for the Philippines. It shows one number: how much you can still spend today, after bills and savings, until the next sahod. No subscriptions, no ads, no data selling.
+> Trackr is a free money tracker built for the Philippines. It shows one number: how much you can still spend today, after bills and savings, until the next payday. No subscriptions, no ads, no data selling.
 
 Trackr is a web application built by Leyanne Mayo (https://leyannemayo.vercel.app). It needs a free account. A demo with made-up data works without one.
 
 ## Features
 
-- Pwede pa: how much is left to spend today
+- Safe to spend today: how much is left to spend today
 - Petsa de peligro: a warning when money will run out before payday
 - Quick add: type "140 milktea gcash" and it is filed, with no AI
-- Kaya ba: checks if you can afford something
+- Can I afford it: checks if you can afford something
 - Bills: weekly, monthly or yearly, with a calendar file for reminders
-- Utang, both ways, with part payments and a polite reminder message to copy
+- Debts, both ways, with part payments and a polite reminder message to copy
 - Transfers between your own accounts, never counted as spending
 - Accounts, savings goals, and spending per category compared to last month
 - Monthly receipt: the month as a shareable picture, with percents instead of amounts

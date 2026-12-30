@@ -10,7 +10,7 @@ import type { Loan, LoanPayment } from "@/lib/types";
 export function useLoans() {
   const loans = useCollection<Loan>({
     table: "loans",
-    noun: { one: "Utang", many: "utang" },
+    noun: { one: "Debt", many: "debts" },
     said: copy.utang.said,
   });
   const payments = useCollection<LoanPayment>({

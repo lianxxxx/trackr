@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TbChevronLeft, TbChevronRight, TbPlus } from "react-icons/tb";
 import EntryRow from "@/components/home/EntryRow";
 import s from "@/components/home/money.module.css";
 import TransactionModal from "@/components/modals/TransactionModal";
@@ -12,55 +13,46 @@ import ActionMenu from "@/components/ui/ActionMenu";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ErrorFallback from "@/components/ui/ErrorFallback";
+import PageHeader from "@/components/ui/PageHeader";
 import PageSkeleton from "@/components/ui/PageSkeleton";
 import SelectCircle from "@/components/ui/SelectCircle";
 import SelectionBar from "@/components/ui/SelectionBar";
 import { useEntry } from "@/context/EntryContext";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useBulkSelect } from "@/hooks/useBulkSelect";
-import { useToday } from "@/hooks/useToday";
 import { useTransactions } from "@/hooks/useTransactions";
 import { copy } from "@/lib/copy";
-import { addDays } from "@/lib/dates";
-import { groupByDay, type DayGroup } from "@/lib/home";
+import { findEntries } from "@/lib/home";
+import { card, focusRing } from "@/lib/styles";
 import type { Transaction } from "@/lib/types";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 10;
 
 /** The fee of a transfer goes away with that transfer, on the Accounts page. */
 const canChange = (t: Transaction) => !t.transferId;
-
-/** Whole days until there are enough entries, so a day's total is never cut. */
-function firstDays(groups: DayGroup[], wanted: number): DayGroup[] {
-  let shown = 0;
-  return groups.filter((g) => {
-    if (shown >= wanted) return false;
-    shown += g.entries.length;
-    return true;
-  });
-}
 
 export default function TransactionsView() {
   const { transactions, loading, failed, retry, add, edit, remove } =
     useTransactions();
   const { accounts } = useAccounts();
   const { count } = useEntry();
-  const today = useToday();
-  const [view, setView] = useState({ filters: NO_FILTERS, wanted: PAGE_SIZE, count });
+  const [view, setView] = useState({ filters: NO_FILTERS, wantedPage: 1, count });
   const [form, setForm] = useState<{ editing: Transaction | null } | null>(null);
   const [deleting, setDeleting] = useState<string[] | null>(null);
 
   // A new entry must not stay hidden behind an old search.
-  const { filters, wanted } =
-    view.count === count ? view : { filters: NO_FILTERS, wanted: PAGE_SIZE };
+  const { filters, wantedPage } =
+    view.count === count ? view : { filters: NO_FILTERS, wantedPage: 1 };
   const setFilters = (next: typeof filters) =>
-    setView({ filters: next, wanted: PAGE_SIZE, count });
+    setView({ filters: next, wantedPage: 1, count });
 
-  const groups = groupByDay(applyFilters(transactions, filters), accounts, filters.search);
-  const visible = firstDays(groups, wanted);
-  const select = useBulkSelect(
-    visible.flatMap((g) => g.entries.filter(canChange).map((t) => t.id)),
-  );
+  const found = findEntries(applyFilters(transactions, filters), accounts, filters.search);
+  const totalPages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
+  // After deleting the last item on the last page, this steps back by itself.
+  const page = Math.min(wantedPage, totalPages);
+  const first = (page - 1) * PAGE_SIZE;
+  const visible = found.slice(first, first + PAGE_SIZE);
+  const select = useBulkSelect(visible.filter(canChange).map((t) => t.id));
 
   if (failed) {
     return <ErrorFallback title="Couldn't load your transactions" onRetry={retry} />;
@@ -69,21 +61,27 @@ export default function TransactionsView() {
 
   const names = new Map(accounts.map((a) => [a.id, a.name]));
 
+  const goToPage = (next: number) => {
+    select.clear();
+    setView({ filters, wantedPage: next, count });
+  };
+  const pageButton = `cursor-pointer rounded-lg p-2 text-soft hover:bg-well disabled:cursor-not-allowed disabled:opacity-30 ${focusRing}`;
+
   return (
-    <div lang="fil" className={s.list}>
-      <div className={s.listTop}>
-        <h1 className={s.listTitle}>{copy.list.title}</h1>
-        <div className="flex flex-wrap gap-2">
-          {visible.length > 0 && !select.selecting && (
-            <Button variant="secondary" onClick={select.start}>
-              {copy.list.select}
-            </Button>
-          )}
-          <Button variant="secondary" onClick={() => setForm({ editing: null })}>
-            {copy.list.add}
+    <div>
+      <PageHeader title={copy.list.title} description={copy.list.intro}>
+        {visible.length > 0 && !select.selecting && (
+          <Button variant="secondary" onClick={select.start}>
+            {copy.list.select}
           </Button>
-        </div>
-      </div>
+        )}
+        <Button onClick={() => setForm({ editing: null })}>
+          <TbPlus size={18} aria-hidden />
+          <span>
+            Add <span className="hidden sm:inline">transaction</span>
+          </span>
+        </Button>
+      </PageHeader>
 
       {transactions.length > 0 && (
         <TransactionFilters
@@ -97,24 +95,19 @@ export default function TransactionsView() {
         />
       )}
 
-      {visible.length === 0 && (
-        <div className={s.card}>
-          <p>{transactions.length === 0 ? copy.list.empty : copy.list.none}</p>
-          {transactions.length > 0 && (
-            <button type="button" className={s.link} onClick={() => setFilters(NO_FILTERS)}>
-              {copy.list.clear}
-            </button>
-          )}
-        </div>
-      )}
-      {visible.map((g) => (
-        <section key={g.date} className={s.card}>
-          <div className={s.cardTop}>
-            <h2 className={s.h2}>{copy.day(g.date, today, addDays(today, -1))}</h2>
-            <p className={s.daySpent}>{copy.list.spent(g.spent)}</p>
+      <div className={`${card} mt-4`}>
+        {visible.length === 0 ? (
+          <div className="p-6">
+            <p>{transactions.length === 0 ? copy.list.empty : copy.list.none}</p>
+            {transactions.length > 0 && (
+              <button type="button" className={s.link} onClick={() => setFilters(NO_FILTERS)}>
+                {copy.list.clear}
+              </button>
+            )}
           </div>
-          <ul className={s.entries}>
-            {g.entries.map((t) => (
+        ) : (
+          <ul className={`${s.entries} ${s.alone}`}>
+            {visible.map((t) => (
               <EntryRow
                 key={t.id}
                 entry={t}
@@ -143,17 +136,39 @@ export default function TransactionsView() {
               />
             ))}
           </ul>
-        </section>
-      ))}
-      {visible.length < groups.length && (
-        <Button
-          variant="secondary"
-          className="justify-self-center"
-          onClick={() => setView({ filters, wanted: wanted + PAGE_SIZE, count })}
-        >
-          {copy.list.more}
-        </Button>
-      )}
+        )}
+        {totalPages > 1 && (
+          <nav
+            aria-label="Pages"
+            className="flex flex-wrap items-center justify-between border-t border-rule px-4 py-2.5 text-xs tabular-nums text-soft sm:px-6"
+          >
+            <p>{copy.list.range(first + 1, first + visible.length, found.length)}</p>
+            <div className="flex items-center gap-0.5">
+              <button
+                type="button"
+                aria-label={copy.list.previous}
+                onClick={() => goToPage(page - 1)}
+                disabled={page === 1}
+                className={pageButton}
+              >
+                <TbChevronLeft size={16} />
+              </button>
+              <span className="min-w-14 text-center">
+                {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                aria-label={copy.list.next}
+                onClick={() => goToPage(page + 1)}
+                disabled={page === totalPages}
+                className={pageButton}
+              >
+                <TbChevronRight size={16} />
+              </button>
+            </div>
+          </nav>
+        )}
+      </div>
 
       {select.selecting && (
         <SelectionBar

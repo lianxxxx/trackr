@@ -13,7 +13,6 @@ export default function DemoBar() {
   const { mood, setMood } = useDemo();
   return (
     <div
-      lang="fil"
       data-demo-bar
       className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 bg-neutral-900 px-3 py-2 text-[13px] text-white"
     >

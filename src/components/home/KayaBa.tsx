@@ -47,7 +47,7 @@ export default function KayaBa({
   const title = parsed.title || t.thing;
 
   return (
-    <section lang="fil" className={s.card}>
+    <section className={s.card}>
       <h2 className={s.h2}>{t.title}</h2>
       <label htmlFor={id} className="mt-1 mb-2 block text-soft">
         {t.label}

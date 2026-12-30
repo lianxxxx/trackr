@@ -17,8 +17,8 @@ export interface NavItem {
 export const mainItems: NavItem[] = [
   { label: copy.nav.home, href: "/dashboard", icon: RxDashboard },
   { label: copy.nav.list, href: "/transactions", icon: HiOutlineArrowsRightLeft },
-  { label: copy.nav.bills, href: "/bills", icon: LuReceipt },
-  { label: copy.nav.utang, href: "/utang", icon: PiHandCoins },
+  { label: copy.nav.accounts, href: "/account", icon: PiWallet },
+  { label: copy.nav.goals, href: "/goals", icon: GoGoal },
 ];
 
 /** In the sidebar's foot, and at the top on a phone. The demo has no login, so it has none. */
@@ -28,11 +28,11 @@ export const settingsPage: NavItem = {
   icon: LuSettings,
 };
 
-/** On a phone these are one tap further, under "Iba pa". */
+/** On a phone these are one tap further, under "More". */
 export const moreItems: NavItem[] = [
-  { label: copy.nav.accounts, href: "/account", icon: PiWallet },
-  { label: copy.nav.goals, href: "/goals", icon: GoGoal },
   { label: copy.nav.insights, href: "/insights", icon: LuSparkles },
+  { label: copy.nav.bills, href: "/bills", icon: LuReceipt },
+  { label: copy.nav.utang, href: "/utang", icon: PiHandCoins },
 ];
 
 export const morePage: NavItem = {

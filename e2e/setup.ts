@@ -4,12 +4,12 @@ import { expect } from "./test";
 // Steps that more than one file needs, on the real app with a made-up Supabase.
 
 export const number = (page: Page) => page.locator("main strong").first();
-export const quickAdd = (page: Page) => page.getByLabel("Magdagdag ng gastos o pasok");
+export const quickAdd = (page: Page) => page.getByLabel("Quick add");
 
-/** On a phone these pages are behind "Iba pa". */
+/** On a phone these pages are behind "More". */
 export async function openMore(page: Page, name: string) {
   const link = page.getByRole("link", { name, exact: true }).filter({ visible: true });
-  const more = page.getByRole("link", { name: "Iba pa" });
+  const more = page.getByRole("link", { name: "More" });
   if (await more.isVisible()) await more.click();
   const href = await link.getAttribute("href");
   await link.click();
@@ -24,20 +24,20 @@ export async function register(page: Page) {
   await page.getByLabel("Password", { exact: true }).fill("mahabang-password");
   await page.getByLabel(/confirm|repeat|again/i).fill("mahabang-password");
   await page.getByRole("button", { name: /create|sign up/i }).click();
-  await expect(page.getByRole("heading", { name: /Magkano ang pwede/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /How much can you spend/ })).toBeVisible();
 }
 
 /** Pay in 10 days and 1,000 in cash, so the number is 100. */
 export async function setUp(page: Page) {
   await register(page);
-  await page.getByLabel("Hindi pare-pareho").check();
+  await page.getByLabel("It varies").check();
   const until = await page.evaluate(() => {
     const last = new Date(Date.now() + 9 * 864e5);
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(last);
   });
-  await page.getByLabel(/Hanggang kailan/).fill(until);
+  await page.getByLabel(/Until when/).fill(until);
   await page.getByLabel("Cash (₱)", { exact: true }).fill("1000");
-  await page.getByRole("button", { name: "Ipakita ang number" }).click();
+  await page.getByRole("button", { name: "Show my number" }).click();
   await expect(number(page)).toContainText("100");
 }
 

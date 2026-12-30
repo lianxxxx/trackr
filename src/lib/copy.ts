@@ -5,132 +5,134 @@ import type { KayaBa } from "@/lib/kayaBa";
 import type { Peligro } from "@/lib/peligro";
 import type { PwedePa } from "@/lib/pwedePa";
 
-// Every word of the v2 screens lives here, so it is easy to change.
+// Most words of the app live here, so they are easy to change.
 // No jokes on errors, on delete, or when someone is out of money.
 
 /** Someone without a fixed payday picked a date instead. */
-const hanggang = (until: string | null) =>
-  until ? `hanggang ${formatShortDate(until)}` : "hanggang sahod";
-const araw = (n: number) => `${n} araw`;
+const untilThen = (until: string | null) =>
+  until ? `until ${formatShortDate(until)}` : "until payday";
+const inDays = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+const entries = (n: number) => `${n} ${n === 1 ? "entry has" : "entries have"} not been sent yet.`;
 
-export const WEEKDAYS = ["Linggo", "Lunes", "Martes", "Miyerkules", "Huwebes", "Biyernes", "Sabado"];
+export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 export const copy = {
   nav: {
-    home: "Ngayon",
-    list: "Listahan",
+    home: "Dashboard",
+    list: "Transactions",
     bills: "Bills",
-    utang: "Utang",
-    more: "Iba pa",
+    utang: "Debts",
+    more: "More",
     accounts: "Accounts",
     goals: "Goals",
-    insights: "Insights",
+    insights: "AI Insights",
     settings: "Settings",
-    collapse: "Paliitin ang menu",
-    skip: "Diretso sa laman",
+    collapse: "Collapse",
+    skip: "Skip to content",
   },
 
   pwede: {
-    label: "Pwede pa ngayon",
+    label: "Safe to spend today",
     line(p: PwedePa, until: string | null = null): string {
       switch (p.status) {
         case "short":
-          return `Kulang ng ${formatPeso(p.shortBy)} para sa bills at ipon ${until ? hanggang(until) : "bago ang sahod"}.`;
+          return `You are ${formatPeso(p.shortBy)} short for your bills and savings ${until ? untilThen(until) : "before payday"}.`;
         case "empty":
-          return `Nakalaan na ang lahat ng pera ${hanggang(until)}.`;
+          return `All your money is already set aside ${untilThen(until)}.`;
         case "done-today":
           return p.tomorrow === null
-            ? `Nagastos na ang para sa ngayon. ${until ? "Huling araw na ito ng petsang pinili mo." : "Bukas na ang sahod."}`
-            : `Nagastos na ang para sa ngayon. Bukas, ${formatPeso(p.tomorrow)}.`;
+            ? `You have spent today's share. ${until ? "This is the last day of the date you picked." : "Payday is tomorrow."}`
+            : `You have spent today's share. Tomorrow you get ${formatPeso(p.tomorrow)}.`;
         default:
-          if (until) return `${araw(p.daysLeft)} pa, ${hanggang(until)}.`;
-          return `${araw(p.daysLeft)} bago ang sahod sa ${formatShortDate(p.end)}.`;
+          if (until) return `${inDays(p.daysLeft)} to go, ${untilThen(until)}.`;
+          return `${inDays(p.daysLeft)} until payday on ${formatShortDate(p.end)}.`;
       }
     },
   },
 
   /** Shown on payday until the pay is in the list. */
-  paydayToday: 
-    "Sahod mo ngayon. Kung wala pa ito sa balance mo, ilista na, gaya ng sahod 18000.",
+  paydayToday:
+    "It's payday. If your pay is not in your balance yet, add it, like salary 18000.",
   /** Big buys that the daily pace skips. */
   leftOut: (amount: number) =>
-    `Hindi kasama sa takbo ng gastos ang ${formatPeso(amount)} na minsanang bili.`,
+    `Your daily pace leaves out ${formatPeso(amount)} in one-time buys.`,
 
   setup: {
     title: {
-      payday: "Magkano ang pwede mong gastusin ngayon?",
-      accounts: "Aling pera ang panggastos mo?",
-      date: "Tapos na ang petsang pinili mo.",
+      payday: "How much can you spend today?",
+      accounts: "Which money do you spend from?",
+      date: "The date you picked has passed.",
     },
     intro: {
-      payday: "Dalawang tanong lang, tapos lalabas na ang number.",
-      accounts: "Pumili ng kahit isa. Hindi kasama ang credit card.",
-      date: "Hanggang kailan ang susunod?",
+      payday: "Two quick questions, then you'll see your number.",
+      accounts: "Pick at least one. Credit cards are not counted.",
+      date: "Until when is the next one?",
     },
-    when: "Kailan ang sahod mo?",
+    when: "When do you get paid?",
     kinds: {
-      "twice-monthly": "Dalawang beses sa isang buwan",
-      monthly: "Buwanan",
-      weekly: "Linggo-linggo",
-      until: "Hindi pare-pareho",
+      "twice-monthly": "Twice a month",
+      monthly: "Monthly",
+      weekly: "Weekly",
+      until: "It varies",
     },
-    day1: "Unang araw",
-    day2: "Pangalawang araw",
-    day: "Araw ng sahod",
-    lastDay: "Katapusan",
-    until: "Hanggang kailan dapat umabot ang pera?",
-    money: "Magkano ang hawak mo ngayon?",
-    moneyHint: "Ang pinanggagastos mo lang. Iwang blangko ang wala ka.",
-    pick: "Alin ang pinanggagastos mo?",
-    setAside: "Nakatabing ipon",
-    setAsideHint: "Ang nasa mga account na ito na ayaw mong galawin.",
-    submit: "Ipakita ang number",
-    edit: "Sahod at ipon",
-    editIntro: "Dito nakabase ang Pwede pa ngayon.",
-    editLink: "Palitan ang sahod o ipon",
-    save: "I-save",
-    names: { Cash: "Cash", GCash: "GCash", Bangko: "Bangko" },
+    day1: "First day",
+    day2: "Second day",
+    day: "Payday",
+    lastDay: "Last day",
+    until: "Until when should your money last?",
+    money: "How much do you have now?",
+    moneyHint: "Only the money you spend from. Leave blank what you don't have.",
+    pick: "Which ones do you spend from?",
+    setAside: "Savings set aside",
+    setAsideHint: "Money in these accounts that you don't want to touch.",
+    submit: "Show my number",
+    edit: "Payday and savings",
+    editIntro: "Safe to spend is based on this.",
+    editLink: "Change payday or savings",
+    save: "Save",
+    names: { Cash: "Cash", GCash: "GCash", Bank: "Bank" },
   },
 
   kaya: {
-    title: "Kaya ba?",
-    label: "Ano ang gusto mong bilhin, at magkano?",
-    placeholder: "2500 sapatos",
-    from: (account: string) => `Ibabawas sa ${account}.`,
+    title: "Can I afford it?",
+    label: "What do you want to buy, and how much is it?",
+    placeholder: "2500 shoes",
+    from: (account: string) => `This comes out of ${account}.`,
     answer(k: KayaBa, until: string | null = null): string {
+      const perDay = formatPeso(Math.floor("perDay" in k ? k.perDay : 0));
       switch (k.answer) {
         case "today":
-          return `Kaya. May ${formatPeso(k.leftToday)} ka pa para sa ngayon.`;
+          return `Yes. You still have ${formatPeso(k.leftToday)} for today.`;
         case "yes":
-          return `Kaya, pero ${formatPeso(Math.floor(k.perDay))} a day ka na lang ${hanggang(until)}.`;
+          return `Yes, but you'll have ${perDay} a day ${untilThen(until)}.`;
         case "tight":
           return k.perDay >= 1
-            ? `Kaya, pero dikit. ${formatPeso(Math.floor(k.perDay))} a day ka na lang ${hanggang(until)}.`
-            : `Kaya, pero wala nang matitira ${hanggang(until)}.`;
+            ? `Yes, but it's tight. You'll have ${perDay} a day ${untilThen(until)}.`
+            : `Yes, but nothing will be left ${untilThen(until)}.`;
         default:
-          return `Di pa kaya. Kulang ng ${formatPeso(k.missing)}.`;
+          return `Not yet. You are ${formatPeso(k.missing)} short.`;
       }
     },
-    buy: "Binili ko na",
-    goal: "Gawing goal",
-    thing: "Bibilhin",
+    buy: "I bought it",
+    goal: "Make it a goal",
+    thing: "Something to buy",
   },
 
   peligro(p: Peligro, end: string, until: string | null = null): string {
-    const sahod = formatShortDate(end);
-    const need = until ? `Kailangang umabot ${hanggang(until)}.` : `Sahod mo ${sahod}.`;
+    const payday = formatShortDate(end);
+    const need = until ? `It needs to last ${untilThen(until)}.` : `Payday is ${payday}.`;
     switch (p.status) {
       case "safe":
-        return `Sa takbo mo ngayon, aabot ka ${hanggang(until)}.`;
+        return `At this pace, your money lasts ${untilThen(until)}.`;
       case "watch":
       case "danger":
         return p.pace === null
-          ? `Kulang ang pera para sa bills sa ${formatShortDate(p.runsOut)}. ${need}`
-          : `Sa takbo mo ngayon, mauubos ang pera mo sa ${formatShortDate(p.runsOut)}. ${need}`;
+          ? `There is not enough for your bills on ${formatShortDate(p.runsOut)}. ${need}`
+          : `At this pace, your money runs out on ${formatShortDate(p.runsOut)}. ${need}`;
       case "out":
-        return `Wala nang pwedeng galawin hanggang ${until ? formatShortDate(until) : sahod}.`;
+        return `There is nothing left to spend until ${until ? formatShortDate(until) : payday}.`;
       default:
-        return "Kulang pa ang listahan para masabi kung aabot ka. Isang linggo pa.";
+        return "There are not enough entries yet to tell if your money will last. Give it a week.";
     }
   },
 
@@ -142,15 +144,15 @@ export const copy = {
   },
 
   math: {
-    open: "Paano nakuha?",
+    open: "How we got this",
     lines(p: PwedePa, until: string | null = null): { label: string; value: string }[] {
       return [
-        { label: "Pera mo ngayon", value: formatPeso(p.money) },
+        { label: "Your money now", value: formatPeso(p.money) },
         ...(p.billsTotal > 0
-          ? [{ label: until ? `Bills ${hanggang(until)}` : "Bills bago sahod", value: `-${formatPeso(p.billsTotal)}` }]
+          ? [{ label: until ? `Bills ${untilThen(until)}` : "Bills before payday", value: `-${formatPeso(p.billsTotal)}` }]
           : []),
         ...(p.setAside > 0
-          ? [{ label: "Nakatabing ipon", value: `-${formatPeso(p.setAside)}` }]
+          ? [{ label: "Savings set aside", value: `-${formatPeso(p.setAside)}` }]
           : []),
         // Already short, so there is nothing to divide.
         ...(p.status === "short" ? [] : copy.math.share(p)),
@@ -159,262 +161,271 @@ export const copy = {
     share(p: PwedePa): { label: string; value: string }[] {
       return [
         ...(p.spentToday > 0
-          ? [{ label: "Idagdag pabalik ang gastos ngayon", value: `+${formatPeso(p.spentToday)}` }]
+          ? [{ label: "Add back what you spent today", value: `+${formatPeso(p.spentToday)}` }]
           : []),
-        { label: `Hatiin sa ${araw(p.daysLeft)}`, value: formatPeso(p.perDay) },
+        { label: `Divided by ${inDays(p.daysLeft)}`, value: formatPeso(p.perDay) },
         ...(p.spentToday > 0
-          ? [{ label: "Gastos ngayon", value: `-${formatPeso(p.spentToday)}` }]
+          ? [{ label: "Spent today", value: `-${formatPeso(p.spentToday)}` }]
           : []),
       ];
     },
     total(p: PwedePa): { label: string; value: string } {
-      if (p.status === "short") return { label: "Kulang", value: formatPeso(p.shortBy) };
+      if (p.status === "short") return { label: "Short by", value: formatPeso(p.shortBy) };
       if (p.status === "done-today" && p.overBy > 0) {
-        return { label: "Lampas sa para sa ngayon", value: formatPeso(p.overBy) };
+        return { label: "Over today's share", value: formatPeso(p.overBy) };
       }
-      return { label: "Pwede pa ngayon", value: formatPeso(p.today) };
+      return { label: "Safe to spend today", value: formatPeso(p.today) };
     },
   },
 
   add: {
-    label: "Magdagdag ng gastos o pasok",
+    label: "Quick add",
     placeholder: "140 milktea gcash",
-    save: "Ilista",
-    noAmount: "Lagyan ng presyo, gaya ng 140 milktea.",
-    unsure: (amount: number) => `Tama ba ang ${formatPeso(amount)}?`,
-    transfer: "Mukhang lipat ng pera ito, hindi gastos.",
-    expense: "Gastos",
-    income: "Pasok",
-    flip: (now: string) => `${now}. Pindutin para palitan.`,
+    save: "Add",
+    noAmount: "Add a price, like 140 milktea.",
+    unsure: (amount: number) => `Is ${formatPeso(amount)} right?`,
+    transfer: "This looks like a transfer, not spending.",
+    expense: "Expense",
+    income: "Income",
+    flip: (now: string) => `${now}. Tap to change.`,
     account: "Account",
-    noAccount: "Walang account ito, kaya hindi gagalaw ang number.",
+    noAccount: "No account is linked, so your number won't change.",
     notCounted: (account: string) =>
-      `Hindi kasama ang ${account} sa panggastos mo, kaya hindi gagalaw ang number.`,
-    wait: "Saglit lang, kinukuha pa ang accounts mo.",
-    noAccounts: "Hindi makuha ang accounts mo. Tingnan ang internet, tapos subukan ulit.",
-    failed: (title: string, amount: number) => `Hindi na-save: ${title}, ${formatPeso(amount)}.`,
-    retry: "Ulitin",
-    drop: "Huwag na",
-    full: "Buong form",
-    noTitle: { expense: "Gastos", income: "Pasok" },
-    saved: (title: string, amount: number) => `Nailista: ${title}, ${formatPeso(amount)}.`,
-    undo: "Ibalik",
-    undone: "Ibinalik.",
+      `${account} is not money you spend from, so your number won't change.`,
+    wait: "One moment, your accounts are still loading.",
+    noAccounts: "Couldn't load your accounts. Check your internet, then try again.",
+    failed: (title: string, amount: number) => `Not saved: ${title}, ${formatPeso(amount)}.`,
+    retry: "Try again",
+    drop: "Discard",
+    full: "Full form",
+    noTitle: { expense: "Expense", income: "Income" },
+    saved: (title: string, amount: number) => `Added: ${title}, ${formatPeso(amount)}.`,
+    undo: "Undo",
+    undone: "Undone.",
   },
 
   list: {
-    title: "Listahan",
-    recent: "Huling nilista",
-    all: "Buong listahan",
-    search: "Hanapin",
-    spent: (amount: number) => (amount > 0 ? `${formatPeso(amount)} gastos` : "Walang gastos"),
-    none: "Walang tumugma. Subukan ang ibang salita.",
-    empty: "Wala pang nakalista. I-type sa ibaba ang una, gaya ng 65 kape.",
-    more: "Ipakita pa",
-    clear: "Alisin ang filter",
-    select: "Pumili",
-    add: "Buong form",
-    type: "Uri",
-    category: "Kategorya",
+    title: "Transactions",
+    intro: "Every peso in and out.",
+    recent: "Recent transactions",
+    all: "View all",
+    search: "Search transactions",
+    none: "Nothing matches. Try a different search or filter.",
+    empty: "No transactions yet. Type your first one below, like 65 coffee.",
+    range: (first: number, last: number, all: number) => `${first} to ${last} of ${all}`,
+    previous: "Previous page",
+    next: "Next page",
+    more: "Show more",
+    clear: "Clear filters",
+    select: "Select",
+    type: "Type",
+    category: "Category",
     account: "Account",
   },
 
   route: {
-    payday: "Sahod",
-    paydayOn: (date: string) => `Sahod ${formatShortDate(date)}`,
-    until: (date: string) => `Hanggang ${formatShortDate(date)}`,
-    outOn: (date: string) => `Ubos sa ${formatShortDate(date)}`,
-    outLong: "Ubos ang pera",
-    gap: araw,
-    calendar: (until: string | null) => `Mula ngayon ${hanggang(until)}`,
+    payday: "Payday",
+    paydayOn: (date: string) => `Payday ${formatShortDate(date)}`,
+    until: (date: string) => `Until ${formatShortDate(date)}`,
+    outOn: (date: string) => `Runs out ${formatShortDate(date)}`,
+    calendar: (until: string | null) => `From today ${untilThen(until)}`,
+    outLong: "Money runs out",
+  },
+
+  day(date: string, today: string, yesterday: string): string {
+    if (date === today) return "Today";
+    if (date === yesterday) return "Yesterday";
+    return `${WEEKDAYS[weekdayOf(date)]}, ${formatShortDate(date)}`;
   },
 
   /** How far a due date is. */
   due(date: string, today: string): string {
     const days = daysUntil(date, today);
-    if (days === 0) return "Ngayon";
-    if (days === 1) return "Bukas";
-    if (days < 0) return `Lampas na ng ${araw(-days)}`;
-    return `${araw(days)} pa`;
+    if (days === 0) return "Today";
+    if (days === 1) return "Tomorrow";
+    if (days < 0) return `${inDays(-days)} late`;
+    return `In ${inDays(days)}`;
   },
 
   offline: {
-    none: "Walang signal. Huling nakuha ang nakikita mo. Puwede ka pa ring maglista.",
+    none: "No signal. You're seeing the last saved copy. You can still add entries.",
     waiting: (n: number) =>
-      `${n} entry ang hindi pa naipapadala. Nakatago dito sa phone, kusang ipapadala pag may signal.`,
+      `${entries(n)} Kept on this device, and sent by itself once there is signal.`,
     notKept: (n: number) =>
-      `${n} entry ang hindi pa naipapadala. Hindi ito maitago ng browser na ito, kaya huwag munang isara ang Trackr.`,
-    old: "Hindi makuha ang bago ngayon. Huling nakuha ang nakikita mo.",
-    unsent: "Hindi pa naipapadala",
-    send: "Ipadala",
+      `${entries(n)} This browser can't keep it, so don't close Trackr yet.`,
+    old: "Couldn't get the latest. You're seeing the last saved copy.",
+    unsent: "Not sent yet",
+    send: "Send now",
   },
 
   form: {
-    required: "Kailangan ito.",
-    amount: "Maglagay ng halagang higit sa 0.",
-    tooBig: "Masyadong malaki ang halaga.",
-    tooLong: (max: number) => `Hanggang ${max} letra lang.`,
-    date: "Pumili ng petsa.",
-    account: "Pumili ng account.",
-    sameAccount: "Pumili ng ibang account.",
-    fee: "0 o higit pa.",
-    onlyLeft: (left: number) => `${formatPeso(left)} na lang ang natitira.`,
-    cancel: "Huwag na",
-    saving: "Sine-save...",
+    required: "This is required.",
+    amount: "Enter an amount greater than 0.",
+    tooBig: "That amount is too large.",
+    tooLong: (max: number) => `Keep it under ${max + 1} characters.`,
+    date: "Pick a date.",
+    day: "Pick a day.",
+    otherDay: "Pick a different day.",
+    fromToday: "Pick a date from today on.",
+    unreadable: "Enter a valid amount.",
+    atLeastOne: "Enter at least one.",
+    account: "Pick an account.",
+    sameAccount: "Pick a different account.",
+    fee: "Enter 0 or more.",
+    onlyLeft: (left: number) => `Only ${formatPeso(left)} is left.`,
+    cancel: "Cancel",
+    saving: "Saving...",
   },
 
   bills: {
     title: "Bills",
-    add: "Dagdag bill",
-    edit: "Ayusin ang bill",
-    intro: "Itatabi ng Pwede pa ang pera para rito bago ang sahod.",
-    empty: "Wala pang bill. Ilagay ang renta, kuryente, o internet para hindi ito magalaw.",
-    late: "Lampas na",
-    soon: "Bago ang sahod",
-    later: "Pagkatapos ng sahod",
-    after: "Pagkatapos nito",
-    next: "Susunod",
-    name: "Pangalan",
-    amount: "Halaga (₱)",
-    due: "Susunod na bayaran",
-    repeat: "Gaano kadalas?",
-    repeats: { weekly: "Linggo-linggo", monthly: "Buwan-buwan", yearly: "Taon-taon" },
-    from: "Saan binabayaran?",
-    noAccount: "Walang account",
-    paid: "Bayad na",
-    payTitle: (title: string) => `Bayad na ang ${title}?`,
-    payIntro: "Ililista ito bilang gastos, isang beses lang.",
-    payDate: "Kailan binayaran?",
-    done: (title: string) => `Bayad na ang ${title}.`,
-    already: (title: string) => `Nailista na ang bayad sa ${title}.`,
-    calendar: "Ilagay sa calendar",
-    calendarHint: "Buksan ang file para magpaalala ang phone mo isang araw bago ang bayaran.",
-    save: "I-save",
-    said: { added: "Nailista ang bill.", updated: "Na-save ang bill.", deleted: "Nabura ang bill." },
+    subtitle: "What's due, and when.",
+    add: "Add bill",
+    edit: "Edit bill",
+    intro: "Trackr sets this money aside before payday.",
+    empty: "No bills yet. Add your rent, electricity or internet so you don't spend that money.",
+    late: "Overdue",
+    soon: "Before payday",
+    later: "After payday",
+    after: "After that",
+    next: "Coming up",
+    name: "Bill name",
+    amount: "Amount (₱)",
+    due: "Next due date",
+    repeat: "How often?",
+    repeats: { weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" },
+    from: "Paid from",
+    noAccount: "No account",
+    paid: "Mark paid",
+    payTitle: (title: string) => `Mark ${title} as paid?`,
+    payIntro: "This is added as an expense, only once.",
+    payDate: "When did you pay?",
+    done: (title: string) => `${title} is paid.`,
+    already: (title: string) => `The payment for ${title} is already saved.`,
+    calendar: "Add to calendar",
+    calendarHint: "Open the file and your phone will remind you a day before each bill.",
+    save: "Save",
+    said: { added: "Bill added.", updated: "Bill saved.", deleted: "Bill deleted." },
   },
 
   utang: {
-    title: "Utang",
-    toMe: "May utang sa iyo",
-    iOwe: "Utang mo",
-    add: "Dagdag utang",
-    edit: "Ayusin ang utang",
-    intro: "Hindi ito binibilang na gastos o pasok.",
-    empty: "Walang utang. Sana all.",
-    who: "Sino?",
-    which: "Sino ang may utang?",
-    ways: { owed_to_me: "Siya sa akin", i_owe: "Ako sa kanya" },
-    amount: "Magkano? (₱)",
-    date: "Kailan?",
-    due: "Kailan ibabalik? (kung may usapan)",
-    note: "Para saan? (kung gusto mo)",
-    from: "Saan galing ang pera?",
-    into: "Saan pumasok ang pera?",
-    noAccount: "Ilista lang, huwag galawin ang balance",
-    left: (amount: number) => `natitira sa ${formatPeso(amount)}`,
-    since: (date: string, today: string) => `Mula ${dateNear(date, today)}`,
-    pay: "May bayad",
-    payBack: "Nagbayad ako",
-    payTitle: (person: string) => `Bayad ni ${person}`,
-    payMine: (person: string) => `Bayad mo kay ${person}`,
-    payIntro: (left: number) => `${formatPeso(left)} pa ang natitira. Puwedeng paunti-unti.`,
-    settled: "Bayad na lahat",
-    history: "Mga bayad",
-    removePayment: (amount: number) => `Burahin ang bayad na ${formatPeso(amount)}`,
-    singil: "Singilin",
-    singilIntro: "Ikaw ang magpapadala. Walang ipinapadala ang Trackr.",
-    tones: { mahinhin: "Mahinhin", normal: "Normal", birthday: "Uy, birthday mo pala" },
-    message: "Ang mensahe",
-    copy: "Kopyahin",
-    copied: "Nakopya.",
-    copyFailed: "Hindi makopya. Piliin ang text at kopyahin.",
-    share: "I-share",
-    said: { added: "Nailista ang utang.", updated: "Na-save ang utang.", deleted: "Nabura ang utang." },
-    paymentSaid: { added: "Nailista ang bayad.", updated: "Na-save ang bayad.", deleted: "Nabura ang bayad." },
+    title: "Debts",
+    subtitle: "Who owes whom. Not counted as income or spending.",
+    toMe: "Owed to you",
+    iOwe: "You owe",
+    add: "Add debt",
+    edit: "Edit debt",
+    intro: "This is not counted as income or spending.",
+    empty: "No debts. Nice.",
+    who: "Who?",
+    which: "Who owes whom?",
+    ways: { owed_to_me: "They owe me", i_owe: "I owe them" },
+    amount: "How much? (₱)",
+    date: "When?",
+    due: "When will it be paid back? (optional)",
+    note: "What for? (optional)",
+    from: "Which account did it come from?",
+    into: "Which account did it go to?",
+    noAccount: "Just list it, don't change a balance",
+    left: (amount: number) => `left of ${formatPeso(amount)}`,
+    since: (date: string, today: string) => `Since ${dateNear(date, today)}`,
+    pay: "Got paid",
+    payBack: "I paid",
+    payTitle: (person: string) => `Payment from ${person}`,
+    payMine: (person: string) => `Payment to ${person}`,
+    payIntro: (left: number) => `${formatPeso(left)} is left. You can pay in parts.`,
+    settled: "All paid",
+    history: "Payments",
+    removePayment: (amount: number) => `Delete the ${formatPeso(amount)} payment`,
+    singil: "Remind",
+    singilIntro: "You send it yourself. Trackr never sends anything.",
+    tones: { mahinhin: "Gentle", normal: "Normal", birthday: "Oh, it's your birthday" },
+    message: "Message",
+    copy: "Copy",
+    copied: "Copied.",
+    copyFailed: "Couldn't copy. Select the text and copy it.",
+    share: "Share",
+    said: { added: "Debt added.", updated: "Debt saved.", deleted: "Debt deleted." },
+    paymentSaid: { added: "Payment added.", updated: "Payment saved.", deleted: "Payment deleted." },
   },
 
   insights: {
-    title: "Saan napunta?",
-    spent: "Lahat ng gastos",
-    previous: "Nakaraang buwan",
-    next: "Susunod na buwan",
+    title: "Insights",
+    subtitle: "Where your money went.",
+    spent: "Total spent",
+    previous: "Previous month",
+    next: "Next month",
     /** The current month is compared up to the same day of the month before. */
     compare(total: number, before: number, last: string, current: boolean): string {
-      const when = current ? `hanggang sa parehong araw noong ${last}` : `noong ${last}`;
-      if (before === 0) return `Walang nakalistang gastos ${when}.`;
+      const when = current ? `at this point in ${last}` : `in ${last}`;
+      if (before === 0) return `No spending was listed ${when}.`;
       const gap = Math.abs(Math.round((total - before) * 100) / 100);
-      if (gap === 0) return `Kapareho ${when}.`;
-      return `${total > before ? "Mas mataas" : "Mas mababa"} ng ${formatPeso(gap)} kaysa ${when}.`;
+      if (gap === 0) return `The same as ${when}.`;
+      return `${formatPeso(gap)} ${total > before ? "more" : "less"} than ${when}.`;
     },
     lastMonth: (before: number, current: boolean) =>
-      `${formatPeso(before)} ${current ? "sa parehong araw " : ""}noong isang buwan`,
-    months: "Buwan-buwan",
+      `${formatPeso(before)} ${current ? "at this point " : ""}last month`,
+    months: "Month by month",
     inOut: (income: number, expenses: number) =>
-      `${formatPeso(income)} pasok, ${formatPeso(expenses)} gastos`,
-    left: "Natira",
-    short: "Lampas",
-    empty: "Wala pang nakalista. Magdagdag muna ng gastos sa ibaba.",
-    demo: "Sa sariling account, may AI din na babasa ng buwan mo. Kabuuan lang ng bawat kategorya ang nakikita nito.",
+      `${formatPeso(income)} in, ${formatPeso(expenses)} out`,
+    left: "Left",
+    short: "Over",
+    empty: "Nothing here yet. Add an expense below first.",
+    demo: "With your own account, AI can also read your month. It only sees the total of each category.",
   },
 
   resibo: {
-    title: "Resibo ng buwan",
-    intro: "Picture na puwedeng i-save o ipakita. Hindi ito ipinapadala ng Trackr.",
-    open: "Gawing resibo",
-    show: "Ipakita ang halaga",
-    showHint: "Nakatago ito. Percent lang ang lalabas.",
-    save: "I-save",
-    share: "I-share",
-    failed: "Hindi nagawa ang picture. Subukan ulit.",
+    title: "Monthly receipt",
+    intro: "A picture you can save or show. Trackr doesn't send it anywhere.",
+    open: "Make a receipt",
+    show: "Show amounts",
+    showHint: "Hidden for now. Only percents are shown.",
+    save: "Save",
+    share: "Share",
+    failed: "Couldn't make the picture. Try again.",
     total: "Total",
-    soFar: (from: string, to: string) => `${from} hanggang ${to}`,
-    times: (n: number) => (n === 1 ? "isang beses" : `${n} beses`),
-    count: (n: number) => `${n === 1 ? "Isang" : n} beses naglabas ng pera`,
-    busiest: (day: number) => `Pinakamaraming bili tuwing ${WEEKDAYS[day]}`,
+    soFar: (from: string, to: string) => `${from} to ${to}`,
+    times: (n: number) => (n === 1 ? "once" : `${n} times`),
+    count: (n: number) => `You paid for something ${n === 1 ? "once" : `${n} times`}`,
+    busiest: (day: number) => `You buy the most on ${WEEKDAYS[day]}s`,
     /** Two names for each category. They take turns every month. */
     items: {
-      Food: ["Busog, salamat", "Kain muna bago lahat"],
-      Transport: ["Lakad sana, kaso init", "Bayad po, makikiabot"],
-      Shopping: ["Deserve ko 'to", "Tiningnan lang dapat"],
-      Bills: ["Adulting fee", "Ilaw ng tahanan, literal"],
-      Health: ["Alaga sa sarili", "Katawan muna"],
-      Entertainment: ["Pangtanggal ng pagod", "Konting saya naman"],
-      Other: ["Kung ano-ano", "Basta, meron"],
+      Food: ["Full, thank you", "Eat first, budget later"],
+      Transport: ["Would walk, too hot", "Are we there yet"],
+      Shopping: ["I deserve this", "Was just looking"],
+      Bills: ["Adulting fee", "Keeping the lights on"],
+      Health: ["Taking care of me", "Body comes first"],
+      Entertainment: ["Cure for a long week", "A little fun"],
+      Other: ["This and that", "Don't ask"],
     },
-    thanks: ["Salamat po, naitawid mo ulit!", "Balik po kayo sa sahod."],
+    thanks: ["Thank you, you made it again!", "Come back on payday."],
     /** When the money is out. */
-    plainThanks: ["Salamat."],
-    fine: "Hindi ito opisyal na resibo.",
+    plainThanks: ["Thank you."],
+    fine: "This is not an official receipt.",
     made: "trackr.leyanne.com",
   },
 
   lipat: {
-    title: "Lipat pera",
-    intro: "Hindi ito gastos o pasok. Ang fee lang ang gastos.",
-    from: "Galing sa",
-    to: "Papunta sa",
-    pick: "Pumili",
-    amount: "Magkano? (₱)",
-    fee: "Fee (₱, kung meron)",
-    date: "Kailan?",
-    submit: "Ilipat",
-    history: "Mga lipat",
-    said: { added: "Nailipat na.", updated: "Na-save ang lipat.", deleted: "Nabura ang lipat." },
-    line: (from: string, to: string) => `${from} papuntang ${to}`,
-    gone: "nabura nang account",
+    title: "Transfer",
+    intro: "This is not income or spending. Only the fee is.",
+    from: "From",
+    to: "To",
+    pick: "Pick one",
+    amount: "How much? (₱)",
+    fee: "Fee (₱, if any)",
+    date: "When?",
+    submit: "Move money",
+    history: "Transfers",
+    said: { added: "Money moved.", updated: "Transfer saved.", deleted: "Transfer deleted." },
+    line: (from: string, to: string) => `${from} to ${to}`,
+    gone: "a deleted account",
     withFee: (fee: number) => `${formatPeso(fee)} fee`,
   },
 
-  day(date: string, today: string, yesterday: string): string {
-    if (date === today) return "Ngayon";
-    if (date === yesterday) return "Kahapon";
-    return `${WEEKDAYS[weekdayOf(date)]}, ${formatShortDate(date)}`;
-  },
-
   demo: {
-    mood: "Sitwasyon",
-    join: "Gumawa ng sariling account",
-    note: "Gawa-gawa ang data dito. Mawawala pag ni-refresh.",
-    moods: { ayos: "Ayos", ingat: "Ingat", peligro: "Peligro", kulang: "Kulang" },
+    mood: "Situation",
+    join: "Create your own account",
+    note: "This is made-up data. It's gone when you refresh.",
+    moods: { ayos: "Doing fine", ingat: "Careful", peligro: "In danger", kulang: "Short" },
   },
 };

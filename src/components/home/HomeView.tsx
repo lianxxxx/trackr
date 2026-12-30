@@ -3,7 +3,6 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { TbWallet } from "react-icons/tb";
 import PayBillModal from "@/components/bills/PayBillModal";
 import StatsCards from "@/components/dashboard/StatsCards";
 import EntryRow from "@/components/home/EntryRow";
@@ -71,26 +70,15 @@ export default function HomeView() {
         title={`Welcome back, ${displayName}!`}
         description="Here's where your money went."
       />
-      <div className={s.top3}>
-        <section lang="fil" className={s.hero}>
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-sm">{copy.pwede.label}</h2>
-            <span
-              aria-hidden
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20"
-            >
-              <TbWallet size={18} />
-            </span>
-          </div>
-          <strong className={s.number}>{formatPeso(Math.floor(pwede.today))}</strong>
-          <p className={s.lead}>{lead}</p>
-          <p className={s.rest}>{rest}</p>
-          {pwede.paydayToday && !paid && <p className={s.notice}>{copy.paydayToday}</p>}
-        </section>
-        <StatsCards transactions={transactions} today={today} />
-      </div>
-      <div lang="fil" className={s.pair}>
+      <StatsCards transactions={transactions} accounts={accounts} today={today} />
+      <div className={s.pair}>
         <div className={s.side}>
+          <section className={s.card}>
+            <h2 className={s.h2}>{copy.pwede.label}</h2>
+            <strong className={s.number}>{formatPeso(Math.floor(pwede.today))}</strong>
+            <p className={s.lead}>{lead}</p>
+            <p className={s.rest}>{rest}</p>
+            {pwede.paydayToday && !paid && <p className={s.notice}>{copy.paydayToday}</p>}
           <Days
             days={days}
             until={until}
@@ -99,6 +87,7 @@ export default function HomeView() {
             today={today}
             onPay={(id) => setPaying(bills.find((b) => b.id === id) ?? null)}
           />
+          </section>
           <KayaBa pwede={pwede} accounts={accounts} transactions={transactions} today={today} until={until} />
         </div>
         <div className={s.side}>
@@ -117,7 +106,7 @@ export default function HomeView() {
         <IncomeExpenseChart transactions={transactions} />
         <SpendingBreakdown transactions={transactions} />
       </div>
-      <section lang="fil" className={s.card}>
+      <section className={s.card}>
         <div className={s.cardTop}>
           <h2 className={s.h2}>{copy.list.recent}</h2>
           {transactions.length > 0 && (
@@ -230,7 +219,7 @@ function Days({
     ].map((e) => ({ ...e, date: day.date })),
   );
   return (
-    <section className={s.card} aria-label={copy.route.calendar(until)}>
+    <div role="group" aria-label={copy.route.calendar(until)}>
       <div
         aria-hidden
         className={s.days}
@@ -283,6 +272,6 @@ function Days({
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }

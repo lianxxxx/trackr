@@ -28,7 +28,7 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
   | One letter in search | not measured | 3.3 s | 0.2 s |
 
   The causes: a new number formatter was made for every amount, entries were loaded 1,000 at a time one after the other, and the form checker brought its errors in 50 languages. Part of the change in the first row that loads data is that the made-up database now zips its answers, like the real one does.
-- **The old look is back.** After seeing v2, Lian asked for the design of the live Trackr again, with all the new features kept. The landing page and its pictures come straight from `main`, plus a link to the demo. This replaces the look from steps 2 and 6.
+- **The old look is back.** After seeing v2, Lian asked for the design of the live Trackr again, with all the new features kept. The landing page and its pictures come straight from `main`, plus a link to the demo. All words are English again, the old menu names and the paged transactions list are back, and "Safe to spend today" sits under the three old cards. This replaces the look from steps 2 and 6.
 
 ## Now
 

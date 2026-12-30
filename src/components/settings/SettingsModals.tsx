@@ -177,7 +177,7 @@ export function DeleteAccountModal({ onClose }: Props) {
       onSubmit={handleSubmit}
     >
       <p className="text-sm text-soft">
-        Your login, transactions, accounts, bills, utang, transfers, goals,
+        Your login, transactions, accounts, bills, debts, transfers, goals,
         payday and insights will all be deleted. Use both exports first if you
         want a copy.
       </p>

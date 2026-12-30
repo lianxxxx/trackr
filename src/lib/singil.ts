@@ -14,14 +14,14 @@ export function singilMessage(
   today: string = todayISO(),
 ): string {
   const { person, paid, date } = loan;
-  const money = `${paid > 0 ? "natitirang " : ""}${formatPeso(loan.left)}`;
+  const money = `${paid > 0 ? "remaining " : ""}${formatPeso(loan.left)}`;
   const since = dateNear(date, today);
   switch (tone) {
     case "mahinhin":
-      return `Hi ${person}, kumusta? Pasensya na sa abala. Kapag kaya mo na, baka pwede nang maibalik ang ${money} mula noong ${since}. Walang pressure, salamat!`;
+      return `Hi ${person}, how are you? Sorry to bother you. When you can, could you pay back the ${money} from ${since}? No pressure, thank you!`;
     case "normal":
-      return `Hi ${person}! Paalala lang tungkol sa ${money} mula noong ${since}. Kailan mo kaya maibabalik? Salamat!`;
+      return `Hi ${person}! Just a reminder about the ${money} from ${since}. When do you think you can pay it back? Thanks!`;
     case "birthday":
-      return `Uy ${person}, birthday mo pala! Hindi pa? Sige, advance na lang. Naalala ko tuloy ang ${money} mula noong ${since}. Pwede mo nang ibalik kapag may pang-cake na tayo. 😄`;
+      return `Hey ${person}, happy birthday! Not yet? Then it's an early one. It reminded me of the ${money} from ${since}. You can pay it back once we have cake money. 😄`;
   }
 }

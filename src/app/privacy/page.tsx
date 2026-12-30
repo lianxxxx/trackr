@@ -14,10 +14,10 @@ const sections = [
     id: "keep",
     title: "What Trackr keeps",
     body: [
-      "Your name, your email, and what you type in: transactions, accounts, goals, bills, utang, transfers between your accounts, your payday, and the AI insights you generate.",
+      "Your name, your email, and what you type in: transactions, accounts, goals, bills, debts, transfers between your accounts, your payday, and the AI insights you generate.",
       "Your password is stored only as a scrambled hash. Nobody can read it, including me.",
       "Trackr never asks for a bank login, a card number, or an e-wallet PIN. Please don't type those into notes.",
-      "Utang can include someone else's name. A nickname is enough. Only your login can see it in the app. When you tap Singilin, Trackr writes the message and you decide where to send it. Trackr never contacts anyone.",
+      "A debt can include someone else's name. A nickname is enough. Only your login can see it in the app. When you tap Remind, Trackr writes the message and you decide where to send it. Trackr never contacts anyone.",
     ],
   },
   {
@@ -33,7 +33,7 @@ const sections = [
     title: "What the AI sees",
     body: [
       "Nothing, until you tap Generate. Then Trackr sends your income and expense totals per category, for this month and last month, to a few free AI models through OpenRouter.",
-      "Your name, email, transaction titles, notes, account balances, bills and the names in your utang are not sent. If you make your own category, its name is part of the totals.",
+      "Your name, email, transaction titles, notes, account balances, bills and the names in your debts are not sent. If you make your own category, its name is part of the totals.",
       "Free AI models may keep or learn from what they receive. If you'd rather not share even the totals, skip Insights. Everything else works without it.",
     ],
   },
@@ -50,7 +50,7 @@ const sections = [
     id: "delete",
     title: "Taking it back",
     body: [
-      "In Settings you can export your transactions, bills, utang and transfers as CSV files, or delete your account. Deleting removes your login and everything you saved right away. Database backups may hold a copy for a short time after.",
+      "In Settings you can export your transactions, bills, debts and transfers as CSV files, or delete your account. Deleting removes your login and everything you saved right away. Database backups may hold a copy for a short time after.",
     ],
   },
 ];

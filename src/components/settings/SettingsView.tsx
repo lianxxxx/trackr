@@ -109,7 +109,7 @@ export default function SettingsView() {
   const planCount = bills.length + transfers.length + loans.length;
   const exportPlans = () =>
     downloadCsv(
-      `trackr-bills-utang-transfers-${todayISO()}.csv`,
+      `trackr-bills-debts-transfers-${todayISO()}.csv`,
       planRows({ bills, transfers, loans, accounts }),
     );
 
@@ -217,7 +217,7 @@ export default function SettingsView() {
               <TbDownload size={18} />
             </IconTile>
             <RowText
-              title="Export bills, utang and transfers"
+              title="Export bills, debts and transfers"
               detail="A CSV file with all three"
             />
           </button>

@@ -51,7 +51,7 @@ export default function WhereItWent({
   );
 
   return (
-    <div lang="fil" className={`${s.page} ${s.two}`}>
+    <div className={`${s.page} ${s.two}`}>
       <section className={s.card}>
         <div className="-mx-2 flex items-center justify-between">
           {step(-1, t.previous, month <= monthKey(oldest))}

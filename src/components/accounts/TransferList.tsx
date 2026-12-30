@@ -28,7 +28,7 @@ export default function TransferList({ accounts }: { accounts: Account[] }) {
   const line = (x: Transfer) => t.line(name(x.fromAccount), name(x.toAccount));
 
   return (
-    <section lang="fil" className={`${s.card} mt-6`}>
+    <section className={`${s.card} mt-6`}>
       <h2 className={s.h2}>{t.history}</h2>
       <ul className={s.rows}>
         {transfers.slice(0, wanted).map((x) => (

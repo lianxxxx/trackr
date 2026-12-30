@@ -48,7 +48,7 @@ describe("the receipt", () => {
     ];
     const now = resibo(list, "2027-01", today, { ...quiet, amounts: true })!;
     expect(now.total).toBe("₱100");
-    expect(now.period).toBe("Jan 1 hanggang Jan 20");
+    expect(now.period).toBe("Jan 1 to Jan 20");
     expect(resibo(list, "2026-12", today, quiet)!.period).toBe("Dec 2026");
     expect(resibo(list, "2026-11", today, quiet)).toBeNull();
   });
@@ -56,6 +56,6 @@ describe("the receipt", () => {
   it("makes no jokes when the money is out", () => {
     const plain = resibo([entry({})], "2027-01", today, { amounts: false, jokes: false })!;
     expect(plain.items[0].name).toBe("Food");
-    expect(plain.thanks).toEqual(["Salamat."]);
+    expect(plain.thanks).toEqual(["Thank you."]);
   });
 });

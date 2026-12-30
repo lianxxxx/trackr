@@ -31,7 +31,7 @@ const t = copy.setup;
 const STARTERS = [
   { name: t.names.Cash, type: "cash" },
   { name: t.names.GCash, type: "ewallet" },
-  { name: t.names.Bangko, type: "bank" },
+  { name: t.names.Bank, type: "bank" },
 ] as const;
 
 interface Props {
@@ -224,7 +224,7 @@ function AccountFields({ values, errors, update, clearError, own }: Form) {
 export function MoneySetupCard({ reason, ...props }: Props & { reason: Setup["setup"] }) {
   const form = useMoneySetup(props);
   return (
-    <div lang="fil" data-setup className="mx-auto max-w-2xl">
+    <div data-setup className="mx-auto max-w-2xl">
       <h1 className="font-serif text-4xl leading-tight text-balance">
         {t.title[reason]}
       </h1>

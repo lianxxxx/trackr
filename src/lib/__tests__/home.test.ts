@@ -58,7 +58,7 @@ describe("bills on the home screen", () => {
 });
 
 describe("someone without a fixed payday", () => {
-  it("never hears about a sahod, only the date they picked", () => {
+  it("never hears about a payday, only the date they picked", () => {
     const until = "2027-01-08";
     for (const balance of [0, 1100, 40000]) {
       const home = homeFrom({
@@ -75,7 +75,7 @@ describe("someone without a fixed payday", () => {
         ...copy.math.lines(home.pwede, until).map((l) => l.label),
         copy.kaya.answer(kayaBa(300, home.pwede)!, until),
       ].join(" ");
-      expect(words).not.toMatch(/sahod|Jan 9/i);
+      expect(words).not.toMatch(/payday|sahod|Jan 9/i);
       expect(words).toContain("Jan 8");
     }
   });

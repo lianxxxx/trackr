@@ -5,7 +5,7 @@ The Trackr people already know: flat white cards with a thin line, one blue, lot
 ## Rules
 
 1. **Flat and quiet.** A card is white with a thin border. No thick edges, no pressed-in shadows, no gradients. Only things that float (popups, the quick add bar on a laptop, messages) have a shadow.
-2. **One solid blue card per page**, for the number that matters most: what you can still spend, the total balance, what people owe you.
+2. **One solid blue card per page**, for the number that matters most: the total balance, or what people owe you.
 3. **One blue and slate.** Blue is for that card, main buttons, links, icons and income. Red is only for running out of money, money owed, errors and deleting. Income and spending are never green and red.
 4. **Icons sit in a light blue tile** (`IconTile`).
 5. **Color never works alone.** A warning always has words.
@@ -38,12 +38,12 @@ The Trackr people already know: flat white cards with a thin line, one blue, lot
 
 - Phone first, at 390px. Quick add and the icon bar stay at the bottom, in reach of a thumb. Settings is at the top.
 - From 768px: sidebar on the left, quick add floats at the bottom.
-- From 1024px: home has three cards in a row, then two columns.
+- From 1024px: home has three cards in a row, then two columns. The order is the one people know: total balance, income, expenses, then what is safe to spend, the charts, and the latest entries.
 - Breakpoints in the app frame are in `em`, so big text falls back to the phone layout.
 
 ## Words
 
-Everything on screen is in `src/lib/copy.ts`. Short, warm, Taglish where it is clearer. No jokes on errors, on delete, or when money is out.
+Most words are in `src/lib/copy.ts`. Short, plain English. Quick add still understands Taglish, like `50 jeep kahapon`. No jokes on errors, on delete, or when money is out.
 
 ## In popups
 

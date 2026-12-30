@@ -15,7 +15,7 @@ test("five entries made offline arrive once each, also when the connection drops
   await setUp(page);
   await context.setOffline(true);
   for (const line of FIVE) await type(page, line);
-  await expect(page.getByText(/5 entry ang hindi pa naipapadala/)).toBeVisible();
+  await expect(page.getByText(/5 entries have not been sent yet/)).toBeVisible();
   await expect(number(page)).toContainText("40");
 
   // The third one arrives but its answer is lost, then two tries get nowhere.
@@ -28,11 +28,11 @@ test("five entries made offline arrive once each, also when the connection drops
     return route.fallback();
   });
   await context.setOffline(false);
-  await expect(page.getByText(/3 entry ang hindi pa naipapadala/)).toBeVisible();
-  const send = page.getByRole("button", { name: "Ipadala" });
+  await expect(page.getByText(/3 entries have not been sent yet/)).toBeVisible();
+  const send = page.getByRole("button", { name: "Send now" });
   await expect(async () => {
     if (await send.isVisible()) await send.click({ timeout: 1000 });
-    await expect(page.getByText(/hindi pa naipapadala/i)).toHaveCount(0, { timeout: 1500 });
+    await expect(page.getByText(/not (been )?sent yet/i)).toHaveCount(0, { timeout: 1500 });
   }).toPass();
   expect(posts).toBeGreaterThan(5);
 
@@ -52,23 +52,23 @@ test("an unsent entry survives closing the app, and its undo works without signa
     route.request().method() === "GET" ? route.fallback() : route.abort(),
   );
   await type(page, "30 kape");
-  await expect(entry(page, "Kape")).toContainText("Hindi pa naipapadala");
+  await expect(entry(page, "Kape")).toContainText("Not sent yet");
   await page.reload();
   await expect(number(page)).toContainText("70");
-  await expect(entry(page, "Kape")).toContainText("Hindi pa naipapadala");
+  await expect(entry(page, "Kape")).toContainText("Not sent yet");
   await type(page, "20 taho");
   await expect(number(page)).toContainText("50");
-  await page.getByRole("button", { name: "Ibalik" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
   await expect(number(page)).toContainText("70");
 
   // The same person in a second tab sends it. The first one must not send it again.
   const other = await context.newPage();
   await other.goto("/transactions");
   await expect(entry(other, "Kape")).toHaveCount(1);
-  await expect(other.getByText(/hindi pa naipapadala/i)).toHaveCount(0);
+  await expect(other.getByText(/not (been )?sent yet/i)).toHaveCount(0);
   await page.unroute("**/rest/v1/transactions*");
-  await page.getByRole("button", { name: "Ipadala" }).click();
-  await expect(page.getByText(/hindi pa naipapadala/i)).toHaveCount(0);
+  await page.getByRole("button", { name: "Send now" }).click();
+  await expect(page.getByText(/not (been )?sent yet/i)).toHaveCount(0);
   await expect(number(page)).toContainText("70");
   await expect(entry(page, "Kape")).toHaveCount(1);
   await expect(entry(page, "Taho")).toHaveCount(0);
@@ -78,7 +78,7 @@ test("logging out clears the money data, also without signal", async ({ page, co
   await setUp(page);
   await context.setOffline(true);
   await type(page, "30 kape");
-  await expect(page.getByText(/1 entry ang hindi pa/)).toBeVisible();
+  await expect(page.getByText(/1 entry has not been sent yet/)).toBeVisible();
   const kept = () =>
     page.evaluate(
       () =>
@@ -108,7 +108,7 @@ test("logging out clears the money data, also without signal", async ({ page, co
     await context.setOffline(true);
   }
   await button.click();
-  await expect(page.getByText(/1 entry has not been sent yet/)).toBeVisible();
+  await expect(page.getByRole("dialog").getByText(/1 entry has not been sent yet/)).toBeVisible();
   await page.getByRole("dialog").getByRole("button", { name: "Log out" }).click();
   await expect.poll(kept).toBe(0);
   await context.setOffline(false);
@@ -144,7 +144,7 @@ test("logging out in one tab warns about the other one, and logs it out too", as
     localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), expires_at: 1000 }));
   });
   await type(page, "30 kape");
-  await expect(page.getByText(/1 entry ang hindi pa/)).toBeVisible();
+  await expect(page.getByText(/1 entry has not been sent yet/)).toBeVisible();
   await button.click();
   await expect(other.getByText(/1 entry has not been sent yet/)).toBeVisible();
   await other.getByRole("dialog").getByRole("button", { name: "Log out" }).click();
@@ -224,7 +224,7 @@ test("a storage that never answers does not stop the app, and it says what it ca
   await expect(number(page)).toContainText("100");
   await page.route("**/rest/v1/transactions*", (route) => (route.request().method() === "POST" ? route.abort() : route.fallback()));
   await type(page, "30 kape");
-  await expect(page.getByText(/huwag munang isara ang Trackr/)).toBeVisible();
+  await expect(page.getByText(/don't close Trackr yet/)).toBeVisible();
 });
 
 test("a refused entry does not stop other pages from loading", async ({ page }) => {
@@ -239,7 +239,7 @@ test("a refused entry does not stop other pages from loading", async ({ page }) 
   );
   await page.goto("/bills");
   await type(page, "30 kape");
-  await expect(page.getByText(/Wala pang bill/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/No bills yet/)).toBeVisible({ timeout: 10_000 });
 });
 
 test("says when the numbers are old, also when the phone thinks it has signal", async ({ page }) => {
@@ -248,7 +248,7 @@ test("says when the numbers are old, also when the phone thinks it has signal", 
   await page.route("**/rest/v1/**", (route) => route.abort());
   await page.reload();
   await expect(number(page)).toContainText("100");
-  await expect(page.getByText(/Hindi makuha ang bago/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Couldn't get the latest/)).toBeVisible({ timeout: 20_000 });
 });
 
 test.describe("with the pages kept on the phone", () => {
@@ -273,23 +273,23 @@ test.describe("with the pages kept on the phone", () => {
     const cold = await context.newPage();
     await cold.goto("/dashboard");
     await expect(number(cold)).toContainText("70");
-    await expect(cold.getByText(/Walang signal/)).toBeVisible();
+    await expect(cold.getByText(/No signal/)).toBeVisible();
     await type(cold, "20 taho");
     await expect(number(cold)).toContainText("50");
-    await cold.getByRole("link", { name: "Listahan", exact: true }).filter({ visible: true }).click();
+    await cold.getByRole("link", { name: "Transactions", exact: true }).filter({ visible: true }).click();
     await expect(cold).toHaveURL(/transactions/);
-    await expect(cold.getByRole("heading", { name: "Listahan" })).toBeVisible();
-    await expect(entry(cold, "Taho")).toContainText("Hindi pa naipapadala");
+    await expect(cold.getByRole("heading", { name: "Transactions" })).toBeVisible();
+    await expect(entry(cold, "Taho")).toContainText("Not sent yet");
     if (process.env.SHOTS) await cold.screenshot({ path: `${process.env.SHOTS}/off-${test.info().project.name}.png` });
     for (const path of ["/bills", "/utang", "/account", "/goals", "/insights", "/settings"]) {
       await cold.goto(path);
       await expect(cold.locator("main h1")).toBeVisible();
-      await expect(cold.locator("main").getByText(/couldn't load your (bills|utang|accounts|goals)/i)).toHaveCount(0);
+      await expect(cold.locator("main").getByText(/couldn't load your (bills|debts|accounts|goals)/i)).toHaveCount(0);
     }
 
     await context.setOffline(false);
     await cold.goto("/dashboard");
-    await expect(cold.getByText(/hindi pa naipapadala/i)).toHaveCount(0, { timeout: 15_000 });
+    await expect(cold.getByText(/not (been )?sent yet/i)).toHaveCount(0, { timeout: 15_000 });
     await expect(number(cold)).toContainText("50");
   });
 });

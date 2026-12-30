@@ -18,7 +18,7 @@ import type { Account } from "@/lib/types";
 
 const t = copy.bills;
 
-/** "Bayad na": records the expense and moves the bill to its next date. */
+/** "Mark paid": records the expense and moves the bill to its next date. */
 export default function PayBillModal({
   bill,
   accounts,

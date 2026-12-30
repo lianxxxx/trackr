@@ -42,23 +42,22 @@ export const transactionSchema = z.object({
   accountId: z.string().nullish(),
 });
 
-// Bills, utang and transfers are in Taglish, like their screens.
 const t = copy.form;
-const filText = (max: number) =>
+const shortText = (max: number) =>
   z.string().trim().min(1, t.required).max(max, t.tooLong(max));
-const filNote = z.string().trim().max(LIMITS.note, t.tooLong(LIMITS.note));
-const filAmount = positiveAmount(t.amount, t.tooBig);
+const shortNote = z.string().trim().max(LIMITS.note, t.tooLong(LIMITS.note));
+const anyAmount = positiveAmount(t.amount, t.tooBig);
 
 export const billSchema = z.object({
-  title: filText(LIMITS.title),
-  amount: filAmount,
+  title: shortText(LIMITS.title),
+  amount: anyAmount,
   repeat: z.enum(["weekly", "monthly", "yearly"]),
   dueDate: date(t.date),
   accountId: z.string().nullable(),
 });
 
 export const payBillSchema = z.object({
-  amount: filAmount,
+  amount: anyAmount,
   date: date(t.date),
   accountId: z.string().nullable(),
 });
@@ -67,13 +66,13 @@ export const transferSchema = z
   .object({
     fromAccount: z.string().min(1, t.account),
     toAccount: z.string().min(1, t.account),
-    amount: filAmount,
+    amount: anyAmount,
     fee: z
       .string()
       .transform((raw) => (raw.trim() === "" ? 0 : Number(raw)))
       .refine((n) => n >= 0 && n <= MAX_AMOUNT, t.fee),
     date: date(t.date),
-    note: filNote,
+    note: shortNote,
   })
   .refine((v) => v.fromAccount !== v.toAccount, {
     path: ["toAccount"],
@@ -81,19 +80,19 @@ export const transferSchema = z
   });
 
 export const loanSchema = z.object({
-  person: filText(LIMITS.name),
+  person: shortText(LIMITS.name),
   direction: z.enum(["owed_to_me", "i_owe"]),
-  amount: filAmount,
+  amount: anyAmount,
   date: date(t.date),
   dueDate: z.literal("").or(date(t.date)),
-  note: filNote,
+  note: shortNote,
   accountId: z.string().nullable(),
 });
 
 /** A payment can't be more than what is left. */
 export const loanPaymentSchema = (left: number) =>
   z.object({
-    amount: filAmount.refine(
+    amount: anyAmount.refine(
       (n) => !(n > left),
       t.onlyLeft(left),
     ),
@@ -133,7 +132,7 @@ const wholeNumber = (min: number, max: number, message: string) =>
     .string()
     .transform(toNumber)
     .refine((n) => Number.isInteger(n) && n >= min && n <= max, message);
-const payDay = wholeNumber(1, 31, "Pumili ng araw.");
+const payDay = wholeNumber(1, 31, t.day);
 
 /** When the next pay comes. The form keeps every field, only one kind counts. */
 export const scheduleSchema = z.discriminatedUnion("kind", [
@@ -141,7 +140,7 @@ export const scheduleSchema = z.discriminatedUnion("kind", [
     .object({ kind: z.literal("twice-monthly"), day1: payDay, day2: payDay })
     .refine((s) => s.day1 !== s.day2, {
       path: ["day2"],
-      message: "Pumili ng ibang araw.",
+      message: t.otherDay,
     })
     .transform((s): PaySchedule => ({ kind: s.kind, days: [s.day1, s.day2] })),
   z
@@ -150,15 +149,15 @@ export const scheduleSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("weekly"),
-      weekday: wholeNumber(0, 6, "Pumili ng araw."),
+      weekday: wholeNumber(0, 6, t.day),
     })
     .transform((s): PaySchedule => ({ kind: s.kind, weekday: s.weekday })),
   z
     .object({
       kind: z.literal("until"),
-      until: date("Pumili ng petsa.").refine(
+      until: date(t.date).refine(
         (d) => d >= todayISO(),
-        "Pumili ng petsa mula ngayon.",
+        t.fromToday,
       ),
     })
     .transform((s): PaySchedule => ({ kind: s.kind, date: s.until })),
@@ -167,14 +166,14 @@ export const scheduleSchema = z.discriminatedUnion("kind", [
 const optionalAmount = z
   .string()
   .transform((raw) => (raw.trim() === "" ? null : Number(raw)))
-  .refine((n) => n === null || !Number.isNaN(n), "Hindi mabasa ang halaga.")
-  .refine((n) => n === null || Math.abs(n) <= MAX_AMOUNT, "Masyadong malaki.");
+  .refine((n) => n === null || !Number.isNaN(n), t.unreadable)
+  .refine((n) => n === null || Math.abs(n) <= MAX_AMOUNT, t.tooBig);
 
 /** The first time setup, also used to change the payday later. */
 export const moneySetupSchema = z
   .object({
     schedule: scheduleSchema,
-    setAside: optionalAmount.refine((n) => n === null || n >= 0, "0 o mas mataas."),
+    setAside: optionalAmount.refine((n) => n === null || n >= 0, t.fee),
     /** Accounts to make, for someone who has none yet. */
     balances: z.record(z.string(), optionalAmount),
     /** Accounts to spend from, for someone who has some. */
@@ -182,7 +181,7 @@ export const moneySetupSchema = z
   })
   .refine(
     (f) => f.picked.length > 0 || Object.values(f.balances).some((n) => n !== null),
-    { path: ["accounts"], message: "Maglagay ng kahit isa." },
+    { path: ["accounts"], message: t.atLeastOne },
   );
 
 const email = z

@@ -2,6 +2,7 @@ import { transactionIcon } from "@/components/ui/categoryIcons";
 import IconTile from "@/components/ui/IconTile";
 import { useEntry } from "@/context/EntryContext";
 import { copy } from "@/lib/copy";
+import { formatDate } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import type { Transaction } from "@/lib/types";
 import s from "./money.module.css";
@@ -27,7 +28,7 @@ export default function EntryRow({
       <span className={s.entryText}>
         <span className={s.entryTitle}>{t.title}</span>
         <span className={s.entryMeta}>
-          {[t.category, account, t.note].filter(Boolean).join(" · ")}
+          {[t.category, formatDate(t.date), account, t.note].filter(Boolean).join(" · ")}
         </span>
         {waiting.some((item) => item.id === t.id) && (
           <span className={s.unsent}>{copy.offline.unsent}</span>

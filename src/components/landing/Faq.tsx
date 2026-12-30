@@ -7,7 +7,7 @@ const faqs = [
   },
   {
     q: "How does it get the number?",
-    a: "It takes the money in the accounts you spend from, sets aside bills due before your next sahod and any savings you marked, then divides the rest by the days left. The full computation is one tap away.",
+    a: "It takes the money in the accounts you spend from, sets aside bills due before your next payday and any savings you marked, then divides the rest by the days left. The full computation is one tap away.",
   },
   {
     q: "What if I don't have a fixed payday?",
@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     q: "What does the AI see?",
-    a: "Nothing, until you tap Generate. Then it gets your totals per category for this month and last month. No names, titles, notes or utang.",
+    a: "Nothing, until you tap Generate. Then it gets your totals per category for this month and last month. No names, titles, notes or debts.",
   },
   {
     q: "What currency does it use?",

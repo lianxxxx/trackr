@@ -28,9 +28,9 @@ describe("utang", () => {
     expect(new Set(messages).size).toBe(3);
     for (const message of messages) {
       expect(message).toContain("Bea");
-      expect(message).toContain("natitirang ₱300.30");
+      expect(message).toContain("remaining ₱300.30");
       expect(message).toContain("Jan 4");
-      expect(message).not.toMatch(/pulis|kaso|demanda|ipapahiya|huling|kung hindi|utangero|mahiya|post/i);
+      expect(message).not.toMatch(/pulis|kaso|demanda|ipapahiya|huling|kung hindi|utangero|mahiya|post|police|case|sue|shame|tell everyone|last warning|or else/i);
     }
   });
 });

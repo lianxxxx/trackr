@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TbCalendarDown } from "react-icons/tb";
+import { TbCalendarDown, TbPlus } from "react-icons/tb";
 import BillModal from "@/components/bills/BillModal";
 import PayBillModal from "@/components/bills/PayBillModal";
 import s from "@/components/home/money.module.css";
@@ -9,6 +9,7 @@ import ActionMenu from "@/components/ui/ActionMenu";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ErrorFallback from "@/components/ui/ErrorFallback";
+import PageHeader from "@/components/ui/PageHeader";
 import PageSkeleton from "@/components/ui/PageSkeleton";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useBills, type BillInput } from "@/hooks/useBills";
@@ -57,11 +58,13 @@ export default function BillsView() {
   ].filter((g) => g.bills.length > 0);
 
   return (
-    <div lang="fil" className={s.list}>
-      <div className={s.listTop}>
-        <h1 className={s.listTitle}>{t.title}</h1>
-        <Button onClick={() => setForm({ editing: null })}>{t.add}</Button>
-      </div>
+    <div className={s.list}>
+      <PageHeader title={t.title} description={t.subtitle}>
+        <Button onClick={() => setForm({ editing: null })}>
+          <TbPlus size={18} aria-hidden />
+          {t.add}
+        </Button>
+      </PageHeader>
       {bills.length === 0 && <p className={s.card}>{t.empty}</p>}
       {groups.map((group) => (
         <section key={group.title} className={s.card}>
