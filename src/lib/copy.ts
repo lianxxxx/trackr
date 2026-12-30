@@ -138,8 +138,6 @@ export const copy = {
   },
 
   demo: {
-    title: "Mga itsura ng Trackr",
-    looks: "Itsura",
     mood: "Sitwasyon",
     light: "Light",
     dark: "Dark",

@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test";
 
-const LOOKS = ["trackr", "kalendaryo", "byahe", "kwaderno"];
 const WIDTHS = [320, 360, 390, 430, 768, 899, 900, 1024, 1280, 1440, 1920];
 
 const SIZES = [
@@ -13,8 +12,7 @@ const SIZES = [
 const bigNumber = async (page: Page) =>
   Number((await page.locator("main strong").first().innerText()).replace(/[^\d]/g, ""));
 
-for (const look of LOOKS) {
-  test.describe(look, () => {
+test.describe("demo", () => {
     // Demo mode has no backend, not even our own.
     const calls: string[] = [];
     test.beforeEach(({ page }) => {
@@ -26,7 +24,7 @@ for (const look of LOOKS) {
     test.afterEach(() => expect(calls).toEqual([]));
 
     test("adding a coffee lowers the number, undo puts it back", async ({ page }) => {
-      await page.goto(`/demo/${look}`);
+      await page.goto("/demo");
       const input = page.getByLabel("Magdagdag ng gastos o pasok");
       await expect(input).toBeVisible();
       const before = await bigNumber(page);
@@ -44,7 +42,7 @@ for (const look of LOOKS) {
     });
 
     test("a double tap saves once, and undo takes back only the last one", async ({ page }) => {
-      await page.goto(`/demo/${look}`);
+      await page.goto("/demo");
       const input = page.getByLabel("Magdagdag ng gastos o pasok");
       await expect(input).toBeVisible();
       const before = await bigNumber(page);
@@ -61,7 +59,7 @@ for (const look of LOOKS) {
     });
 
     test("saves to the account that was picked", async ({ page }) => {
-      await page.goto(`/demo/${look}/listahan`);
+      await page.goto("/demo/listahan");
       const input = page.getByLabel("Magdagdag ng gastos o pasok");
       await input.fill("50 turon gcash");
       await page.getByLabel("Account").selectOption({ label: "Cash" });
@@ -75,7 +73,7 @@ for (const look of LOOKS) {
     });
 
     test("one tap turns spending into income", async ({ page }) => {
-      await page.goto(`/demo/${look}`);
+      await page.goto("/demo");
       const input = page.getByLabel("Magdagdag ng gastos o pasok");
       await input.fill("500 benta");
       await page.getByRole("button", { name: /^Gastos/ }).click();
@@ -87,7 +85,7 @@ for (const look of LOOKS) {
     });
 
     test("a line with no price says what to fix and keeps the text", async ({ page }) => {
-      await page.goto(`/demo/${look}`);
+      await page.goto("/demo");
       const input = page.getByLabel("Magdagdag ng gastos o pasok");
       await input.fill("milktea");
       await input.press("Enter");
@@ -96,7 +94,7 @@ for (const look of LOOKS) {
     });
 
     test("every situation has words, and short money shows 0", async ({ page }) => {
-      await page.goto(`/demo/${look}`);
+      await page.goto("/demo");
       const mood = page.getByLabel("Sitwasyon");
       await expect(page.getByText("aabot ka hanggang sahod")).toBeVisible();
       await mood.selectOption("peligro");
@@ -107,7 +105,7 @@ for (const look of LOOKS) {
     });
 
     test("keyboard focus is never behind the quick add", async ({ page }) => {
-      await page.goto(`/demo/${look}`);
+      await page.goto("/demo");
       await page.getByLabel("Sitwasyon").focus();
       for (let i = 0; i < 8; i++) {
         await page.keyboard.press("Tab");
@@ -122,7 +120,7 @@ for (const look of LOOKS) {
     });
 
     test("the list can be searched", async ({ page }) => {
-      await page.goto(`/demo/${look}/listahan`);
+      await page.goto("/demo/listahan");
       await page.getByLabel("Hanapin").fill("sapatos");
       await expect(page.locator("main").getByText("Sapatos")).toHaveCount(1);
       await page.getByLabel("Hanapin").fill("zzz");
@@ -135,7 +133,7 @@ for (const look of LOOKS) {
 
     test("fits every width", async ({ page }, info) => {
       test.skip(!info.project.name.endsWith("light"), "Sizes are the same in the dark.");
-      for (const path of [`/demo/${look}`, `/demo/${look}/listahan`]) {
+      for (const path of ["/demo", "/demo/listahan"]) {
         await page.goto(path);
         const input = page.getByLabel("Magdagdag ng gastos o pasok");
         await input.fill("1,234,567.89 napakahabangpangalanngbinilikonanaman gcash");
@@ -168,5 +166,4 @@ for (const look of LOOKS) {
         }
       }
     });
-  });
-}
+});
