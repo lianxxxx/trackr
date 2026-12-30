@@ -74,7 +74,7 @@ export default function ActionMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         popoverTarget={id}
-        className={`p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors cursor-pointer ${focusRing}`}
+        className={`p-2 rounded-lg hover:bg-well text-soft transition-colors cursor-pointer ${focusRing}`}
       >
         <TbDots size={16} />
       </button>
@@ -92,13 +92,13 @@ export default function ActionMenu({
           if (isOpen) menuRef.current?.querySelector("button")?.focus({ preventScroll: true });
         }}
         style={{ width: WIDTH }}
-        className="fixed inset-auto m-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg"
+        className="fixed inset-auto m-0 overflow-hidden rounded-xl border border-rule bg-face shadow-lg"
       >
         <button
           type="button"
           role="menuitem"
           onClick={choose(onEdit)}
-          className={`${item} text-slate-700 dark:text-slate-200 hover:bg-slate-100 focus:bg-slate-100 dark:hover:bg-slate-700 dark:focus:bg-slate-700`}
+          className={`${item} text-ink hover:bg-well focus:bg-well`}
         >
           <TbPencil size={15} aria-hidden />
           Edit
@@ -107,7 +107,7 @@ export default function ActionMenu({
           type="button"
           role="menuitem"
           onClick={choose(onDelete)}
-          className={`${item} text-red-500 dark:text-red-400 hover:bg-red-50 focus:bg-red-50 dark:hover:bg-red-500/10 dark:focus:bg-red-500/10`}
+          className={`${item} text-bad hover:bg-red-50 focus:bg-red-50 dark:hover:bg-red-500/10 dark:focus:bg-red-500/10`}
         >
           <TbTrash size={15} aria-hidden />
           Delete

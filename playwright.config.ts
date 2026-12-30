@@ -29,10 +29,17 @@ export default defineConfig({
     { name: "laptop-light", use: { ...laptop, storageState: theme("light") } },
     { name: "laptop-dark", use: { ...laptop, storageState: theme("dark") } },
   ],
-  webServer: {
-    command: `npx next start -p ${PORT}`,
-    url: baseURL,
-    // Never reuse a server we did not start: it could be using real keys.
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: `npx next start -p ${PORT}`,
+      url: baseURL,
+      // Never reuse a server we did not start: it could be using real keys.
+      reuseExistingServer: false,
+    },
+    {
+      command: "node e2e/fake-supabase.mjs",
+      url: "http://127.0.0.1:54321/ready",
+      reuseExistingServer: false,
+    },
+  ],
 });

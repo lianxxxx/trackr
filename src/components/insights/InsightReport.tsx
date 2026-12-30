@@ -9,7 +9,7 @@ import IconTile from "@/components/ui/IconTile";
 import type { InsightData } from "@/lib/insights";
 import { card } from "@/lib/styles";
 
-const bodyText = "text-sm text-slate-600 dark:text-slate-300 leading-relaxed";
+const bodyText = "text-sm text-soft leading-relaxed";
 
 function Section({
   icon,

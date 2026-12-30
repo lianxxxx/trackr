@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import ToastContainer from "@/components/ui/Toast";
+import { newId } from "@/lib/id";
 import type { Toast } from "@/lib/types";
 
 interface ToastContextValue {
@@ -24,7 +25,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const showToast = useCallback((type: Toast["type"], message: string) => {
-    const id = crypto.randomUUID();
+    const id = newId();
     setToasts((prev) => [...prev.slice(-2), { id, type, message }]);
   }, []);
 

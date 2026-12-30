@@ -98,14 +98,14 @@ export default function FeatureShowcase() {
       >
         A look <em className="text-blue-400">inside.</em>
       </h2>
-      <p className="text-sm font-light text-slate-500 dark:text-slate-400 leading-relaxed max-w-md mx-auto mb-10 text-center">
+      <p className="text-sm font-light text-soft leading-relaxed max-w-md mx-auto mb-10 text-center">
         The screens you&apos;ll use every day.
       </p>
       <ul className="flex gap-4 lg:gap-6 overflow-x-auto snap-x snap-mandatory pb-4 [scrollbar-width:thin]">
         {features.map((f) => (
           <li
             key={f.title}
-            className="w-[85%] sm:w-[380px] shrink-0 snap-start rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4"
+            className="w-[85%] sm:w-[380px] shrink-0 snap-start rounded-3xl border border-rule bg-face p-3 sm:p-4"
           >
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-50 dark:bg-slate-800/50">
               <span className="absolute top-3 left-3 z-30 inline-flex -rotate-3 rounded-full bg-blue-400 px-3 py-1 text-xs font-medium text-white whitespace-nowrap">
@@ -130,7 +130,7 @@ export default function FeatureShowcase() {
               >
                 {f.title}
               </h3>
-              <p className="text-sm font-light text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-sm font-light text-soft leading-relaxed">
                 {f.body}
               </p>
             </div>

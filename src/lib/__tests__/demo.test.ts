@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { copy } from "@/lib/copy";
 import { addDays } from "@/lib/dates";
-import { demoData, MOODS, moveBalance, type Mood } from "@/lib/demo";
-import { groupByDay, homeFrom } from "@/lib/home";
+import { moveBalance } from "@/lib/balances";
+import { demoData, MOODS, type Mood } from "@/lib/demo";
+import { groupByDay, homeFrom, type Home } from "@/lib/home";
 
 const EXPECTED: Record<Mood, string> = {
   ayos: "safe",
@@ -11,11 +12,18 @@ const EXPECTED: Record<Mood, string> = {
   kulang: "out",
 };
 
+const demoHome = (mood: Mood, today: string): Home => {
+  const data = demoData(mood, today);
+  const home = homeFrom({ ...data, settings: data, today });
+  if (home.setup) throw new Error("The demo is set up.");
+  return home;
+};
+
 describe("demo data", () => {
   it.each(MOODS)("shows the %s mood on every day of the year", (mood) => {
     for (let i = 0; i < 366; i++) {
       const today = addDays("2027-06-15", i);
-      const home = homeFrom({ ...demoData(mood, today), today });
+      const home = demoHome(mood, today);
       expect(home.tone, today).toBe(EXPECTED[mood]);
       expect(home.pwede.daysLeft).toBe(11);
       if (mood !== "kulang") expect(home.pwede.today).toBeGreaterThan(0);
@@ -24,7 +32,7 @@ describe("demo data", () => {
 
   it("explains a shortfall without dividing it", () => {
     const today = "2027-01-04";
-    const { pwede } = homeFrom({ ...demoData("kulang", today), today });
+    const { pwede } = demoHome("kulang", today);
     if (pwede.status !== "short") throw new Error("kulang should be short");
     expect(copy.math.lines(pwede).map((l) => l.label)).toEqual([
       "Pera mo ngayon",

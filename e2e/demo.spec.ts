@@ -27,6 +27,7 @@ test.describe("demo", () => {
       await page.goto("/demo");
       const input = page.getByLabel("Magdagdag ng gastos o pasok");
       await expect(input).toBeVisible();
+      await expect(page.locator("main strong").first()).toBeVisible();
       const before = await bigNumber(page);
       const row = page.locator("main li:visible").getByText("Turon");
       await expect(row).toHaveCount(0);
@@ -34,9 +35,9 @@ test.describe("demo", () => {
       await input.press("Enter");
       await expect(input).toHaveValue("");
       await expect(row).toHaveCount(1);
-      expect(await bigNumber(page)).toBe(before - 100);
+      await expect.poll(() => bigNumber(page)).toBe(before - 100);
       await page.getByRole("button", { name: "Ibalik" }).click();
-      expect(await bigNumber(page)).toBe(before);
+      await expect.poll(() => bigNumber(page)).toBe(before);
       await expect(row).toHaveCount(0);
       await expect(input).toBeFocused();
     });
@@ -45,24 +46,25 @@ test.describe("demo", () => {
       await page.goto("/demo");
       const input = page.getByLabel("Magdagdag ng gastos o pasok");
       await expect(input).toBeVisible();
+      await expect(page.locator("main strong").first()).toBeVisible();
       const before = await bigNumber(page);
       const save = page.getByRole("button", { name: "Ilista" });
       await input.fill("50 turon");
       await save.dblclick();
-      expect(await bigNumber(page)).toBe(before - 50);
+      await expect.poll(() => bigNumber(page)).toBe(before - 50);
       await expect(page.getByRole("alert").filter({ hasText: "presyo" })).toHaveCount(0);
       await input.fill("30 taho");
       await input.press("Enter");
-      expect(await bigNumber(page)).toBe(before - 80);
+      await expect.poll(() => bigNumber(page)).toBe(before - 80);
       await page.getByRole("button", { name: "Ibalik" }).click();
-      expect(await bigNumber(page)).toBe(before - 50);
+      await expect.poll(() => bigNumber(page)).toBe(before - 50);
     });
 
     test("saves to the account that was picked", async ({ page }) => {
-      await page.goto("/demo/listahan");
+      await page.goto("/demo/transactions");
       const input = page.getByLabel("Magdagdag ng gastos o pasok");
       await input.fill("50 turon gcash");
-      await page.getByLabel("Account").selectOption({ label: "Cash" });
+      await page.getByLabel("Account", { exact: true }).selectOption({ label: "Cash" });
       await input.press("Enter");
       const row = page.locator("main li").filter({ hasText: "Turon" });
       await expect(row).toContainText("Cash");
@@ -78,10 +80,11 @@ test.describe("demo", () => {
       await input.fill("500 benta");
       await page.getByRole("button", { name: /^Gastos/ }).click();
       await expect(page.getByRole("button", { name: /^Pasok/ })).toBeVisible();
+      await expect(page.locator("main strong").first()).toBeVisible();
       const before = await bigNumber(page);
       await input.press("Enter");
       await expect(page.locator("main").getByText("+₱500")).toBeVisible();
-      expect(await bigNumber(page)).toBeGreaterThan(before);
+      await expect.poll(() => bigNumber(page)).toBeGreaterThan(before);
     });
 
     test("a line with no price says what to fix and keeps the text", async ({ page }) => {
@@ -100,7 +103,7 @@ test.describe("demo", () => {
       await mood.selectOption("peligro");
       await expect(page.getByText(/mauubos ang pera mo/)).toBeVisible();
       await mood.selectOption("kulang");
-      expect(await bigNumber(page)).toBe(0);
+      await expect.poll(() => bigNumber(page)).toBe(0);
       await expect(page.getByText(/^Kulang ng ₱/).first()).toBeVisible();
     });
 
@@ -111,7 +114,7 @@ test.describe("demo", () => {
         await page.keyboard.press("Tab");
         const covered = await page.evaluate(() => {
           const el = document.activeElement!;
-          const bar = document.querySelector("form")!.parentElement!.parentElement!;
+          const bar = document.querySelector("input[name=quick-add]")!.closest("form")!.parentElement!.parentElement!;
           if (!el.closest("main") || bar.contains(el)) return false;
           return el.getBoundingClientRect().bottom > bar.getBoundingClientRect().top;
         });
@@ -120,7 +123,7 @@ test.describe("demo", () => {
     });
 
     test("the list can be searched", async ({ page }) => {
-      await page.goto("/demo/listahan");
+      await page.goto("/demo/transactions");
       await page.getByLabel("Hanapin").fill("sapatos");
       await expect(page.locator("main").getByText("Sapatos")).toHaveCount(1);
       await page.getByLabel("Hanapin").fill("zzz");
@@ -133,7 +136,7 @@ test.describe("demo", () => {
 
     test("fits every width", async ({ page }, info) => {
       test.skip(!info.project.name.endsWith("light"), "Sizes are the same in the dark.");
-      for (const path of ["/demo", "/demo/listahan"]) {
+      for (const path of ["/demo", "/demo/transactions", "/demo/account", "/demo/goals"]) {
         await page.goto(path);
         const input = page.getByLabel("Magdagdag ng gastos o pasok");
         await input.fill("1,234,567.89 napakahabangpangalanngbinilikonanaman gcash");
@@ -144,7 +147,7 @@ test.describe("demo", () => {
           }, text);
           const problems = await page.evaluate(() => {
             const found: string[] = [];
-            const bar = document.querySelector("form")!.getBoundingClientRect();
+            const bar = document.querySelector("input[name=quick-add]")!.closest("form")!.getBoundingClientRect();
             if (bar.top < 0 || bar.bottom > window.innerHeight) found.push("quick add is off screen");
             const wide = document.documentElement.scrollWidth - window.innerWidth;
             if (wide > 0) found.push(`page is ${wide}px too wide`);
@@ -166,4 +169,58 @@ test.describe("demo", () => {
         }
       }
     });
+
+    test("kaya ba answers, and one tap turns it into spending or a goal", async ({ page }) => {
+      await page.goto("/demo");
+      const price = page.getByLabel(/Ano ang gusto mong bilhin/);
+      const answer = page.getByRole("status").filter({ hasText: /aya/ });
+      await price.fill("50 ice cream");
+      await expect(answer).toHaveText(/^Kaya\. May ₱[\d,.]+ ka pa para sa ngayon\.$/);
+      await price.fill("1500 sapatos");
+      await expect(answer).toHaveText(/^Kaya, pero .*₱[\d,.]+ a day ka na lang hanggang sahod\.$/);
+      await price.fill("90000 laptop");
+      await expect(answer).toHaveText(/^Di pa kaya\. Kulang ng ₱[\d,.]+\.$/);
+      await page.getByRole("button", { name: "Gawing goal" }).click();
+      const form = page.getByRole("dialog");
+      await expect(form.getByLabel("Goal title")).toHaveValue("Laptop");
+      await expect(form.getByLabel(/Target amount/)).toHaveValue("90,000");
+      await form.getByRole("button", { name: "Add" }).click();
+      await expect(form).toHaveCount(0);
+      const before = await bigNumber(page);
+      await price.fill("50 ice cream");
+      await page.getByRole("button", { name: "Binili ko na" }).click();
+      await expect.poll(() => bigNumber(page)).toBe(before - 50);
+      await page.getByRole("button", { name: "Ibalik" }).click();
+      await expect.poll(() => bigNumber(page)).toBe(before);
+    });
+
+    test("an entry can be edited and deleted", async ({ page }) => {
+      await page.goto("/demo/transactions");
+      const input = page.getByLabel("Magdagdag ng gastos o pasok");
+      await input.fill("50 turon");
+      await input.press("Enter");
+      const row = page.locator("main li").filter({ hasText: "Turon" });
+      await row.getByRole("button", { name: "Actions for Turon" }).click();
+      await page.getByRole("menuitem", { name: "Edit" }).click();
+      await page.getByRole("dialog").getByLabel("Amount (₱)").fill("65");
+      await page.getByRole("button", { name: "Save changes" }).click();
+      await expect(row).toContainText("₱65");
+      await row.getByRole("button", { name: "Actions for Turon" }).click();
+      await page.getByRole("menuitem", { name: "Delete" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+      await expect(row).toHaveCount(0);
+    });
+});
+
+test("the demo never talks to the database, even with an old login saved", async ({ page }) => {
+  await page.addInitScript(() => {
+    const session = { access_token: "a.b.c", refresh_token: "x", expires_at: 1, token_type: "bearer", user: { id: "1" } };
+    localStorage.setItem("sb-127-auth-token", JSON.stringify(session));
+  });
+  const calls: string[] = [];
+  page.on("request", (r) => r.url().includes(":54321") && calls.push(r.url()));
+  await page.goto("/demo");
+  await expect(page.locator("main strong").first()).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(calls).toEqual([]);
 });

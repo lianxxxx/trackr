@@ -7,7 +7,7 @@ export default function InsightsSkeleton() {
   return (
     <div className="space-y-4">
       {/* Score + summary skeleton */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+      <div className="bg-face rounded-2xl border border-rule p-5">
         <div className="flex flex-col sm:flex-row items-center gap-6">
           {/* Circle skeleton */}
           <Skeleton circle width={130} height={130} />
@@ -26,7 +26,7 @@ export default function InsightsSkeleton() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3"
+            className="bg-face rounded-2xl border border-rule p-5 space-y-3"
           >
             <Skeleton height={16} width={150} />
             <Skeleton height={14} />

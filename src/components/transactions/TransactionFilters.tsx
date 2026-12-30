@@ -1,3 +1,4 @@
+import { copy } from "@/lib/copy";
 import { TbSearch } from "react-icons/tb";
 import type { Account, Transaction } from "@/lib/types";
 
@@ -15,22 +16,18 @@ export const NO_FILTERS: Filters = {
   account: "",
 };
 
+/** The dropdowns. The search is done by groupByDay. */
 export function applyFilters(transactions: Transaction[], f: Filters) {
-  const search = f.search.trim().toLowerCase();
   return transactions.filter(
     (t) =>
       (!f.type || t.type === f.type) &&
       (!f.category || t.category === f.category) &&
-      (!f.account || t.accountId === f.account) &&
-      (!search ||
-        [t.title, t.category, t.note].some((text) =>
-          text.toLowerCase().includes(search),
-        )),
+      (!f.account || t.accountId === f.account),
   );
 }
 
 const control =
-  "rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base sm:text-sm py-2 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400";
+  "min-h-11 rounded-full bg-well text-base text-ink shadow-dent outline-link outline-offset-3 focus-visible:outline-3";
 
 export default function TransactionFilters({
   filters,
@@ -45,43 +42,43 @@ export default function TransactionFilters({
 }) {
   const set = (changes: Partial<Filters>) =>
     onChange({ ...filters, ...changes });
-  const select = `${control} px-3 min-w-0 flex-1 lg:flex-none lg:max-w-44 cursor-pointer`;
+  const select = `${control} px-3 min-w-24 flex-1 lg:flex-none lg:max-w-44 cursor-pointer`;
 
   return (
-    <search className="flex flex-col lg:flex-row gap-2 mb-4">
+    <search className="flex flex-col lg:flex-row gap-2">
       <div className="relative flex-1">
         <TbSearch
           size={16}
           aria-hidden
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400"
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-soft"
         />
         <input
           type="search"
-          aria-label="Search transactions"
-          placeholder="Search title, category or note"
+          aria-label={copy.list.search}
+          placeholder={copy.list.search}
           value={filters.search}
           onChange={(e) => set({ search: e.target.value })}
-          className={`${control} w-full pl-10 pr-4 placeholder:text-slate-500 dark:placeholder:text-slate-400`}
+          className={`${control} w-full pl-10 pr-4 placeholder:text-soft placeholder:opacity-100`}
         />
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <select
-          aria-label="Type"
+          aria-label={copy.list.type}
           value={filters.type}
           onChange={(e) => set({ type: e.target.value })}
           className={select}
         >
-          <option value="">Type</option>
-          <option value="expense">Expenses</option>
-          <option value="income">Income</option>
+          <option value="">{copy.list.type}</option>
+          <option value="expense">{copy.add.expense}</option>
+          <option value="income">{copy.add.income}</option>
         </select>
         <select
-          aria-label="Category"
+          aria-label={copy.list.category}
           value={filters.category}
           onChange={(e) => set({ category: e.target.value })}
           className={select}
         >
-          <option value="">Category</option>
+          <option value="">{copy.list.category}</option>
           {categories.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -90,12 +87,12 @@ export default function TransactionFilters({
         </select>
         {accounts.length > 0 && (
           <select
-            aria-label="Account"
+            aria-label={`${copy.list.account} filter`}
             value={filters.account}
             onChange={(e) => set({ account: e.target.value })}
             className={select}
           >
-            <option value="">Account</option>
+            <option value="">{copy.list.account}</option>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}

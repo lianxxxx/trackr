@@ -11,17 +11,18 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 - **Step 1, the math.** Pwede pa, peligro, paydays, bills, kaya ba and quick add as plain functions. 152 tests. Three review rounds: the reviewer compared over 100,000 random payday, bill and money cases with a separate version and found no differences.
 - **Step 2, the look.** Lian tried three new looks, did not want flat ones, and picked a version based on the current Trackr with depth. The others are deleted. The rules are in `DESIGN.md`.
 - **Step 3, the database.** One new file, `supabase/migrations/20261230000000_money_plans.sql`, and one to undo it in `supabase/undo/`. Tested on an empty database and on one with rows, run twice, with what the live app sends, and with one user trying to reach another's rows. A fresh reviewer found no way across users and no wrong balance. Its fixes are in, with tests.
+- **Step 4, the real app.** Home, quick add, kaya ba and the list run on the real data and on the demo with the same code. A made-up Supabase that runs the real migrations is used in the browser tests. A fresh reviewer found 12 things, mostly with slow or lost internet. All are fixed with tests, except the old dashboard charts, which are decided in step 6.
 
 ## Now
 
-- Step 4, Pwede pa, Peligro, Quick add and Kaya ba in the real app.
+- Step 5, Bills, Utang and Lipat pera.
 
 ## Later
 
 - Step 5: when a bill was already paid for that date, the database refuses a second payment (error 23505). Show that in plain words.
 - Step 5: the export must include bills, utang and transfers.
 
-- A tab left open past midnight keeps yesterday's date in the demo. Fix in step 4.
+- Step 6: the old dashboard charts have no page now. Move what is useful to Insights, delete the rest.
 - Not tried yet: a real phone keyboard, Safari, and a real screen reader.
 
 ## Known limits of the database

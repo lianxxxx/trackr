@@ -22,7 +22,7 @@ export default function GoalsSkeleton() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6"
+            className="bg-face rounded-2xl border border-rule p-6"
           >
             {/* Card header: icon + title + badge + menu */}
             <div className="flex items-start justify-between mb-4">

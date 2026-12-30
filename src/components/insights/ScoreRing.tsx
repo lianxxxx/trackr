@@ -34,7 +34,7 @@ export default function ScoreRing({
         </svg>
         <p className="absolute flex flex-col items-center">
           <span className="text-3xl font-semibold">{score}</span>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-soft">
             /100
           </span>
         </p>

@@ -1,5 +1,5 @@
-import MoneyApp from "@/components/home/MoneyApp";
+import HomeView from "@/components/home/HomeView";
 
-export default function DemoPage() {
-  return <MoneyApp view="home" base="/demo" />;
+export default function Page() {
+  return <HomeView />;
 }

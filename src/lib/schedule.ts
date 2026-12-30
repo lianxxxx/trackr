@@ -55,6 +55,8 @@ export interface Bill {
   dueDate: string;
   /** The day of the month it was set to, so the 31st survives February. */
   dueDay: number;
+  /** Where it is usually paid from. */
+  accountId?: string | null;
 }
 
 /** The due date after the current one. */

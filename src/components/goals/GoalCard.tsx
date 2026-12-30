@@ -41,10 +41,10 @@ export default function GoalCard({
       } ${
         select.isSelected(goal.id)
           ? "bg-blue-50/60 dark:bg-blue-500/5 border-blue-200 dark:border-blue-500/30"
-          : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800"
+          : "bg-face border-rule"
       }`}
     >
-      <div className="flex items-center gap-3 mb-5">
+      <div className="flex flex-wrap items-center gap-3 mb-5">
         {select.selecting && (
           <SelectCircle
             checked={select.isSelected(goal.id)}
@@ -53,9 +53,9 @@ export default function GoalCard({
           />
         )}
         <IconTile size="lg">{goalIcon(goal.category)}</IconTile>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold truncate">{goal.title}</p>
-          <p className={`text-xs truncate ${muted}`}>
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <p className="text-sm font-semibold wrap-anywhere">{goal.title}</p>
+          <p className={`text-xs wrap-anywhere ${muted}`}>
             <span className="capitalize">{goal.category}</span> ·{" "}
             {formatDate(goal.deadline)}
           </p>
@@ -84,7 +84,7 @@ export default function GoalCard({
         aria-valuenow={progress}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="w-full h-2 mb-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"
+        className="w-full h-2 mb-3 bg-well rounded-full overflow-hidden"
       >
         <div
           className="h-full rounded-full bg-blue-500 transition-all"

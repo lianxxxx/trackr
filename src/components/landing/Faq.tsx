@@ -40,7 +40,7 @@ export default function Faq() {
         >
           Before you <em className="text-blue-400">sign up.</em>
         </h2>
-        <p className="text-sm font-light text-slate-500 dark:text-slate-400 leading-relaxed max-w-md mx-auto mb-10 text-center">
+        <p className="text-sm font-light text-soft leading-relaxed max-w-md mx-auto mb-10 text-center">
           Quick answers to what people usually ask first.
         </p>
 
@@ -48,16 +48,16 @@ export default function Faq() {
           {faqs.map(({ q, a }) => (
             <details
               key={q}
-              className="group rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-950/70 px-5 sm:px-6"
+              className="group rounded-3xl border border-rule bg-white/70 dark:bg-slate-950/70 px-5 sm:px-6"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium text-slate-900 dark:text-slate-50 rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium text-ink rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 [&::-webkit-details-marker]:hidden">
                 {q}
                 <IoChevronDown
                   aria-hidden
                   className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180"
                 />
               </summary>
-              <p className="pb-4 pr-9 text-sm font-light text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="pb-4 pr-9 text-sm font-light text-soft leading-relaxed">
                 {a}
               </p>
             </details>

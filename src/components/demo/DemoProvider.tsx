@@ -1,26 +1,19 @@
 "use client";
 
+import type { User } from "@supabase/supabase-js";
+import { useRouter } from "next/navigation";
 import { createContext, useContext, useMemo, useState } from "react";
 import TrackrLoader from "@/components/ui/TrackrLoader";
+import { AuthContext } from "@/context/AuthContext";
+import { StoreContext } from "@/context/StoreContext";
 import { useMounted } from "@/hooks/useMounted";
 import { todayISO } from "@/lib/dates";
-import { demoData, moveBalance, type MoneyData, type Mood } from "@/lib/demo";
-import { homeFrom, type Home } from "@/lib/home";
-import type { Transaction } from "@/lib/types";
-
-export type NewEntry = Omit<Transaction, "id">;
+import { demoData, type Mood } from "@/lib/demo";
+import { createDemoStore } from "@/lib/demoStore";
 
 interface DemoValue {
-  data: MoneyData;
-  home: Home;
-  today: string;
   mood: Mood;
   setMood: (mood: Mood) => void;
-  add: (entry: NewEntry) => void;
-  /** The entry that can still be undone. */
-  lastAdded: Transaction | null;
-  undo: () => void;
-  forgetLast: () => void;
 }
 
 const DemoContext = createContext<DemoValue | null>(null);
@@ -32,52 +25,38 @@ export default function DemoProvider({ children }: { children: React.ReactNode }
   return <DemoState>{children}</DemoState>;
 }
 
-function DemoState({ children }: { children: React.ReactNode }) {
-  const [today] = useState(() => todayISO());
-  const [mood, setMood] = useState<Mood>("ayos");
-  const [data, setData] = useState(() => demoData("ayos", today));
-  const [lastAdded, setLastAdded] = useState<Transaction | null>(null);
+const start = (mood: Mood, run: number) => ({
+  mood,
+  run,
+  store: createDemoStore(demoData(mood, todayISO())),
+});
 
-  const value = useMemo<DemoValue>(
+function DemoState({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const [{ mood, run, store }, setState] = useState(() => start("ayos", 0));
+
+  // Saved results are kept per user, so each situation is its own made-up user.
+  const auth = useMemo(
     () => ({
-      data,
-      home: homeFrom({ ...data, today }),
-      today,
-      mood,
-      setMood: (next) => {
-        setMood(next);
-        setData(demoData(next, today));
-        setLastAdded(null);
-      },
-      add: (entry) => {
-        const added = { ...entry, id: `mine-${data.transactions.length}` };
-        setData((prev) => ({
-          ...prev,
-          accounts: moveBalance(prev.accounts, added, 1),
-          transactions: [added, ...prev.transactions],
-        }));
-        setLastAdded(added);
-      },
-      lastAdded,
-      undo: () => {
-        if (!lastAdded) return;
-        setData((prev) => {
-          // Two quick taps must not move the balance twice.
-          if (!prev.transactions.some((t) => t.id === lastAdded.id)) return prev;
-          return {
-            ...prev,
-            accounts: moveBalance(prev.accounts, lastAdded, -1),
-            transactions: prev.transactions.filter((t) => t.id !== lastAdded.id),
-          };
-        });
-        setLastAdded(null);
-      },
-      forgetLast: () => setLastAdded(null),
+      user: { id: `demo-${run}`, email: "demo@example.com" } as User,
+      displayName: "Demo",
+      logout: async () => router.push("/"),
     }),
-    [data, today, mood, lastAdded],
+    [run, router],
+  );
+  const data = useMemo(() => ({ store, demo: true }), [store]);
+  const value = useMemo(
+    () => ({ mood, setMood: (next: Mood) => setState(start(next, run + 1)) }),
+    [mood, run],
   );
 
-  return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
+  return (
+    <DemoContext.Provider value={value}>
+      <AuthContext.Provider value={auth}>
+        <StoreContext.Provider value={data}>{children}</StoreContext.Provider>
+      </AuthContext.Provider>
+    </DemoContext.Provider>
+  );
 }
 
 export function useDemo(): DemoValue {

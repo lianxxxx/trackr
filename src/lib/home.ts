@@ -1,10 +1,9 @@
 import { addDays } from "@/lib/dates";
-import type { MoneyData } from "@/lib/demo";
 import { formatPeso, sumPesos } from "@/lib/money";
 import { peligro, type Peligro } from "@/lib/peligro";
 import { pwedePa, type PwedePa } from "@/lib/pwedePa";
-import type { DueBill } from "@/lib/schedule";
-import type { Transaction } from "@/lib/types";
+import type { Bill, DueBill } from "@/lib/schedule";
+import type { Account, MoneySettings, Transaction } from "@/lib/types";
 
 /** How worried the screen should look. It always comes with words too. */
 export type Tone = "safe" | "watch" | "danger" | "out";
@@ -17,25 +16,44 @@ export interface HomeDay {
   bills: DueBill[];
 }
 
+export interface HomeData {
+  accounts: Account[];
+  transactions: Transaction[];
+  bills: Bill[];
+  settings: MoneySettings | null;
+  today: string;
+}
+
+/** What is still missing: a payday, an account, or a new "until" date. */
+export type Setup = { setup: "payday" | "accounts" | "date" };
+
 export interface Home {
+  setup?: undefined;
   pwede: PwedePa;
   peligro: Peligro;
   tone: Tone;
-  /** Today up to and including payday. */
+  /** The last day the money must cover, when there is no fixed payday. */
+  until: string | null;
+  /** Today up to and including payday, or up to the "until" date. */
   days: HomeDay[];
 }
 
 /** Everything the home screen shows, from the same data and the same math. */
-export function homeFrom(data: MoneyData & { today: string }): Home {
-  const pwede = pwedePa(data);
-  if (pwede.status === "needs-setup") throw new Error("The demo is set up.");
-  const { accounts, today } = data;
+export function homeFrom(data: HomeData): Home | Setup {
+  const { accounts, today, settings } = data;
+  if (!settings) return { setup: "payday" };
+  const pwede = pwedePa({
+    ...data,
+    ...settings,
+    spendingIds: accounts.filter((a) => a.forSpending !== false).map((a) => a.id),
+  });
+  if (pwede.status === "needs-setup") return { setup: pwede.reason };
   const credit = new Set(
     accounts.filter((a) => a.type === "credit").map((a) => a.id),
   );
   const danger = peligro({
     money: pwede.money,
-    setAside: data.setAside,
+    setAside: settings.setAside,
     bills: data.bills,
     expenses: data.transactions.filter(
       (t) => t.type === "expense" && !credit.has(t.accountId ?? ""),
@@ -51,8 +69,9 @@ export function homeFrom(data: MoneyData & { today: string }): Home {
     tone = danger.status;
   }
 
+  const until = settings.schedule.kind === "until" ? settings.schedule.date : null;
   const runsOut = "runsOut" in danger ? danger.runsOut : null;
-  const days = Array.from({ length: pwede.daysLeft + 1 }, (_, i) => {
+  const days = Array.from({ length: pwede.daysLeft + (until ? 0 : 1) }, (_, i) => {
     const date = addDays(today, i);
     return {
       date,
@@ -65,7 +84,7 @@ export function homeFrom(data: MoneyData & { today: string }): Home {
       ),
     };
   });
-  return { pwede, peligro: danger, tone, days };
+  return { pwede, peligro: danger, tone, until, days };
 }
 
 export interface DayGroup {
@@ -77,7 +96,7 @@ export interface DayGroup {
 /** Entries by day, newest day first, keeping only those that match the search. */
 export function groupByDay(
   entries: Transaction[],
-  accounts: MoneyData["accounts"],
+  accounts: Account[],
   search = "",
 ): DayGroup[] {
   const names = new Map(accounts.map((a) => [a.id, a.name]));
@@ -86,7 +105,7 @@ export function groupByDay(
   for (const t of entries) {
     const account = names.get(t.accountId ?? "") ?? "";
     const text =
-      `${t.title} ${t.category} ${account} ${t.amount} ${formatPeso(t.amount)}`.toLowerCase();
+      `${t.title} ${t.category} ${account} ${t.note} ${t.amount} ${formatPeso(t.amount)}`.toLowerCase();
     if (!words.every((w) => text.includes(w))) continue;
     const day = groups.get(t.date);
     if (day) day.push(t);

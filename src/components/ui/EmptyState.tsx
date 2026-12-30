@@ -17,7 +17,7 @@ export default function EmptyState({
       <span aria-hidden className="text-slate-300 dark:text-slate-600">
         {icon}
       </span>
-      <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+      <p className="text-sm font-medium text-ink">
         {title}
       </p>
       {description && <p className={`text-xs ${muted}`}>{description}</p>}

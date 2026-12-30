@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
+  TbCalendarDollar,
   TbChevronRight,
   TbCurrencyPeso,
   TbDownload,
@@ -13,6 +14,7 @@ import {
   TbTrash,
   TbUser,
 } from "react-icons/tb";
+import { MoneySetupModal } from "@/components/home/MoneySetup";
 import {
   DeleteAccountModal,
   NameModal,
@@ -24,7 +26,9 @@ import PageHeader from "@/components/ui/PageHeader";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import { useAccounts } from "@/hooks/useAccounts";
+import { useMoneySettings } from "@/hooks/useMoneySettings";
 import { useTransactions } from "@/hooks/useTransactions";
+import { copy } from "@/lib/copy";
 import { downloadCsv } from "@/lib/csv";
 import { todayISO } from "@/lib/dates";
 import { card, muted } from "@/lib/styles";
@@ -39,7 +43,7 @@ function Group({
   return (
     <section className={`${card} overflow-hidden`}>
       <h2 className="font-serif text-lg px-5 pt-4 pb-1">{title}</h2>
-      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+      <div className="divide-y divide-rule">
         {children}
       </div>
     </section>
@@ -48,9 +52,9 @@ function Group({
 
 const rowLayout = "flex items-center gap-3 w-full px-5 py-4 text-left";
 const rowAction = `${rowLayout} cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400 disabled:opacity-50 disabled:cursor-not-allowed`;
-const rowHover = "hover:bg-slate-50 dark:hover:bg-slate-800/50";
+const rowHover = "hover:bg-well/50";
 const rowDanger =
-  "text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10";
+  "text-bad hover:bg-red-50 dark:hover:bg-red-500/10";
 
 function RowText({ title, detail }: { title: string; detail?: string }) {
   return (
@@ -71,8 +75,9 @@ export default function SettingsView() {
   const { user, displayName, logout } = useAuth();
   const { transactions, loading } = useTransactions();
   const { accounts, ...accountsQuery } = useAccounts();
+  const money = useMoneySettings();
   const [open, setOpen] = useState<
-    "name" | "password" | "logout" | "delete" | null
+    "money" | "name" | "password" | "logout" | "delete" | null
   >(null);
   const close = () => setOpen(null);
 
@@ -115,6 +120,26 @@ export default function SettingsView() {
               <TbLock size={18} />
             </IconTile>
             <RowText title="Change password" />
+            {chevron}
+          </button>
+        </Group>
+
+        <Group title="Your money">
+          <button
+            type="button"
+            disabled={
+              money.loading || money.failed || accountsQuery.loading || accountsQuery.failed
+            }
+            onClick={() => setOpen("money")}
+            className={`${rowAction} ${rowHover}`}
+          >
+            <IconTile>
+              <TbCalendarDollar size={18} />
+            </IconTile>
+            <RowText
+              title={copy.setup.edit}
+              detail="Your payday, savings set aside, and spending accounts"
+            />
             {chevron}
           </button>
         </Group>
@@ -194,6 +219,13 @@ export default function SettingsView() {
         </Group>
       </div>
 
+      {open === "money" && (
+        <MoneySetupModal
+          settings={money.settings}
+          accounts={accounts}
+          onClose={close}
+        />
+      )}
       {open === "name" && <NameModal onClose={close} />}
       {open === "password" && <PasswordModal onClose={close} />}
       {open === "delete" && <DeleteAccountModal onClose={close} />}

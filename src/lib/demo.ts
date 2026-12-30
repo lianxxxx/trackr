@@ -1,7 +1,6 @@
 import { addDays } from "@/lib/dates";
-import { sumPesos } from "@/lib/money";
-import type { Bill, PaySchedule } from "@/lib/schedule";
-import type { Account, Transaction } from "@/lib/types";
+import type { Bill } from "@/lib/schedule";
+import type { Account, Goal, MoneySettings, Transaction } from "@/lib/types";
 
 // Made-up data for /demo. It is built around today, so the demo always shows a
 // payday 11 days away. It never leaves the browser.
@@ -9,13 +8,11 @@ import type { Account, Transaction } from "@/lib/types";
 export const MOODS = ["ayos", "ingat", "peligro", "kulang"] as const;
 export type Mood = (typeof MOODS)[number];
 
-export interface MoneyData {
+export interface MoneyData extends MoneySettings {
   accounts: Account[];
-  spendingIds: string[];
   transactions: Transaction[];
   bills: Bill[];
-  setAside: number;
-  schedule: PaySchedule;
+  goals: Goal[];
 }
 
 const DAYS_TO_PAYDAY = 11;
@@ -78,8 +75,25 @@ export function demoData(mood: Mood, today: string): MoneyData {
       { id: "cash", name: "Cash", type: "cash", balance: cash },
       { id: "card", name: "Credit card", type: "credit", balance: -3200 },
     ],
-    spendingIds: ["gcash", "bpi", "cash"],
     transactions,
+    goals: [
+      {
+        id: "baguio",
+        title: "Baguio kasama ang barkada",
+        category: "travel",
+        targetAmount: 8000,
+        currentAmount: 3500,
+        deadline: addDays(today, 75),
+      },
+      {
+        id: "emergency",
+        title: "Emergency fund",
+        category: "emergency",
+        targetAmount: 30000,
+        currentAmount: 12000,
+        deadline: addDays(today, 240),
+      },
+    ],
     // Peligro has no bills, so it can still show a small number above 0.
     bills:
       mood === "peligro"
@@ -91,18 +105,4 @@ export function demoData(mood: Mood, today: string): MoneyData {
       day: Number(addDays(today, DAYS_TO_PAYDAY).slice(8)),
     },
   };
-}
-
-/** Does what the database trigger does: 1 applies an entry, -1 undoes it. */
-export function moveBalance(
-  accounts: Account[],
-  entry: Pick<Transaction, "type" | "amount" | "accountId">,
-  direction: 1 | -1,
-): Account[] {
-  const change = (entry.type === "income" ? 1 : -1) * direction * entry.amount;
-  return accounts.map((a) =>
-    a.id === entry.accountId
-      ? { ...a, balance: sumPesos([a.balance, change]) }
-      : a,
-  );
 }

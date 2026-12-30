@@ -2,18 +2,15 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
+import { useEntry } from "@/context/EntryContext";
+import { useStore } from "@/context/StoreContext";
 import { useToast } from "@/context/ToastContext";
-import { fetchAll } from "@/lib/fetchAll";
-import { supabase } from "@/lib/supabase";
+import { newId } from "@/lib/id";
+import { rows, type Row, type Table } from "@/lib/rows";
 
-type Row = Record<string, unknown>;
-
-interface Config<T, Input> {
-  table: "transactions" | "accounts" | "goals";
+interface Config {
+  table: Table;
   noun: { one: string; many: string };
-  orderBy: string;
-  fromRow: (row: Row) => T;
-  toRow: (input: Partial<Input>) => Row;
   sort?: (rows: Row[]) => Row[];
 }
 
@@ -24,25 +21,24 @@ const EMPTY: never[] = [];
  * moving between pages is instant. add, edit and remove throw when they fail:
  * the open form or dialog shows the message and keeps what was typed.
  */
-export function useCollection<T, Input>(config: Config<T, Input>) {
-  const { table, noun, orderBy, fromRow, toRow, sort } = config;
+export function useCollection<T extends { id: string }>(config: Config) {
+  const { table, noun, sort } = config;
   const { user } = useAuth();
+  const { store } = useStore();
   const { showToast } = useToast();
+  // A quick entry may still be on its way, and it can't be changed before that.
+  const { settled } = useEntry();
   const queryClient = useQueryClient();
+  const { fromRow, toRow } = rows[table] as unknown as {
+    fromRow: (row: Row) => T;
+    toRow: (item: Partial<T>) => Row;
+  };
 
   const query = useQuery({
     queryKey: [table, user.id],
     queryFn: async () => {
-      const rows = await fetchAll((from, to) =>
-        supabase
-          .from(table)
-          .select("*")
-          .eq("user_id", user.id)
-          .order(orderBy, { ascending: false })
-          .order("id")
-          .range(from, to),
-      );
-      return (sort ? sort(rows) : rows).map(fromRow);
+      const list = await store.list(table);
+      return (sort ? sort(list) : list).map(fromRow);
     },
   });
 
@@ -53,35 +49,21 @@ export function useCollection<T, Input>(config: Config<T, Input>) {
     showToast("success", message);
   };
 
-  const add = async (input: Input) => {
-    const { error } = await supabase
-      .from(table)
-      .insert({ ...toRow(input), user_id: user.id });
-    if (error) throw error;
+  const add = async (input: Omit<T, "id">) => {
+    await store.insert(table, [toRow({ ...input, id: newId() } as T)]);
     await done(`${noun.one} added.`);
   };
 
-  const edit = async (id: string, input: Partial<Input>) => {
-    const { error } = await supabase
-      .from(table)
-      .update(toRow(input))
-      .eq("id", id)
-      .eq("user_id", user.id);
-    if (error) throw error;
+  const edit = async (id: string, input: Partial<Omit<T, "id">>) => {
+    await settled();
+    await store.update(table, id, toRow(input as Partial<T>));
     await done(`${noun.one} updated.`);
   };
 
   const remove = async (ids: string[]) => {
     if (ids.length === 0) return;
-    // Ids travel in the URL, so send them in batches to keep it short.
-    for (let i = 0; i < ids.length; i += 100) {
-      const { error } = await supabase
-        .from(table)
-        .delete()
-        .in("id", ids.slice(i, i + 100))
-        .eq("user_id", user.id);
-      if (error) throw error;
-    }
+    await settled();
+    await store.remove(table, ids);
     await done(
       ids.length === 1
         ? `${noun.one} deleted.`
