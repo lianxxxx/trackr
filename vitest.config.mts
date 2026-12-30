@@ -3,5 +3,5 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
-  test: { include: ["src/**/*.test.ts"], env: { TZ: "Asia/Manila" } },
+  test: { include: ["src/**/*.test.ts", "supabase/tests/*.test.ts"], env: { TZ: "Asia/Manila" } },
 });
