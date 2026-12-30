@@ -19,7 +19,7 @@ export default function DemoBar({ look, view }: { look: LookName; view: View }) 
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 bg-neutral-900 px-3 py-2 font-sans text-[13px] text-white">
-      <nav aria-label={copy.demo.looks} className="flex gap-1">
+      <nav aria-label={copy.demo.looks} className="flex flex-wrap justify-center gap-1">
         {LOOKS.map((l) => (
           <Link
             key={l.name}
