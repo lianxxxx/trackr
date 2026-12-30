@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test";
 
-const LOOKS = ["kalendaryo", "byahe", "kwaderno"];
+const LOOKS = ["trackr", "kalendaryo", "byahe", "kwaderno"];
 const WIDTHS = [320, 360, 390, 430, 768, 899, 900, 1024, 1280, 1440, 1920];
 
 const SIZES = [

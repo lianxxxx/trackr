@@ -3,9 +3,10 @@ import type { LookName } from "@/lib/looks";
 import Byahe from "./Byahe";
 import Kalendaryo from "./Kalendaryo";
 import Kwaderno from "./Kwaderno";
+import Lalim from "./Lalim";
 import type { View } from "./parts";
 
-const VIEWS = { kalendaryo: Kalendaryo, byahe: Byahe, kwaderno: Kwaderno };
+const VIEWS = { trackr: Lalim, kalendaryo: Kalendaryo, byahe: Byahe, kwaderno: Kwaderno };
 
 export default function LookPage({ look, view }: { look: LookName; view: View }) {
   const Look = VIEWS[look];

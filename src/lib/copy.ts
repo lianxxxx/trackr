@@ -125,6 +125,7 @@ export const copy = {
     payday: "Sahod",
     paydayOn: (date: string) => `Sahod ${formatShortDate(date)}`,
     out: "Ubos",
+    outOn: (date: string) => `Ubos sa ${formatShortDate(date)}`,
     outLong: "Ubos ang pera",
     gap: araw,
     calendar: "Mula ngayon hanggang sahod",
@@ -137,7 +138,7 @@ export const copy = {
   },
 
   demo: {
-    title: "Tatlong itsura ng Trackr",
+    title: "Mga itsura ng Trackr",
     looks: "Itsura",
     mood: "Sitwasyon",
     light: "Light",
