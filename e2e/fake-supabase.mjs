@@ -3,6 +3,7 @@
 // real ones. It only understands the few requests this app makes.
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
+import { gzipSync } from "node:zlib";
 import { newDb } from "../supabase/tests/db.ts";
 
 const PORT = 54321;
@@ -111,11 +112,13 @@ createServer(async (req, res) => {
   const send = (status, data) => {
     res.writeHead(status, {
       "content-type": "application/json",
+      ...(data !== null && status !== 204 && { "content-encoding": "gzip" }),
       "access-control-allow-origin": "*",
       "access-control-allow-methods": "*",
       "access-control-allow-headers": req.headers["access-control-request-headers"] ?? "*",
     });
-    res.end(data === null || status === 204 ? undefined : JSON.stringify(data));
+    // The real one also sends its answers zipped.
+    res.end(data === null || status === 204 ? undefined : gzipSync(JSON.stringify(data)));
   };
   if (req.method === "OPTIONS") return send(200, {});
   const url = new URL(req.url, `http://127.0.0.1:${PORT}`);

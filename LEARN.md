@@ -237,3 +237,32 @@ Mga natutunan sa bawat step ng Trackr v2. Sabihin ang "quiz me" para sa mga tano
 1. Tatlong pantay na gastos ay 33% bawat isa, 99% lang ang total. Kaya ibinibigay ang kulang sa may pinakamalaking sobra: 34, 33, 33.
 2. Nakaka-stress na iyon. Ang biro ay para sa magaan na araw, hindi para sa may problema.
 3. Ang una ay may tamang sagot, kaya may test. Ang pangalawa ay itsura, kaya tinitingnan ng mata.
+
+## Step 9: Mas mabilis
+
+**Ano ang ginawa:** Sinukat muna ang app na may 5,000 entries sa mabagal na phone at signal. Saka inayos ang tatlong pinakamabagal.
+
+**3 importanteng file**
+
+- `src/lib/money.ts`: isang beses na lang ginagawa ang formatter ng piso, hindi bawat halaga.
+- `src/lib/fetchAll.ts`: sabay-sabay na hinihingi ang mga susunod na pahina ng entries.
+- `src/lib/zod.ts`: iniwan ang mga error message sa 50 wika na hindi natin gamit.
+
+**Pinakamahirap na desisyon:** Hanggang saan? Puwede pang gawing virtual list ang Listahan, pero dagdag na package at komplikasyon iyon. Mula 3.3 segundo, 0.2 na lang ang bawat letra sa search, kaya tama na muna.
+
+**Ano ang puwedeng masira**
+
+- Kapag may gumamit ulit ng `toLocaleString` sa loob ng mahabang listahan, babagal ulit.
+- Kapag in-import ang zod bilang `{ z }`, babalik ang 50 wika.
+
+**3 tanong**
+
+1. Bakit sukat muna bago ayos?
+2. Bakit mabagal ang `toLocaleString` sa loob ng loop?
+3. Bakit ang unang pahina ng entries ay hinihintay muna bago hingin ang iba?
+
+**Mga sagot**
+
+1. Madalas mali ang hula. Akala natin ang bigat ng code, pero ang pinakamabagal pala ay ang pag-format ng piso.
+2. Gumagawa ito ng bagong formatter tuwing tatawagin. 5,000 beses iyon sa bawat letra na tina-type mo.
+3. Karamihan ay wala pang 1,000 entries. Kung hihingi agad ng lima, apat ang sayang.

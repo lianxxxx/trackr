@@ -17,10 +17,21 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 - **Step 6, the whole app in the new look.** Old charts are gone, with `recharts` and `react-loading-skeleton`. Every page is opened at 14 sizes, with text at 200%, and the contrast of all text is measured in light and dark.
 - **Step 7, without signal.** Trackr installs, opens and shows the last numbers without signal, also when the login ran out meanwhile. Entries wait on the phone and are sent later. Tested with 5 entries made offline, a lost answer and a connection that drops in the middle: each arrives once. Logging out clears the device, also offline.
 - **Step 8, Buwanang resibo.** A month becomes a store receipt picture, made on the phone and sent nowhere. Percents by default; amounts only when turned on, and off again every time. No titles, notes, accounts or typed categories, because those can hold a name. No jokes when the money is out.
+- **Step 9, faster.** Measured on a phone screen with the computer slowed 4 times and slow 4G, with 5,000 entries and a made-up database on the same computer:
+
+  | | Live version | v2 before | v2 now |
+  | --- | --- | --- | --- |
+  | Landing page | 1.6 s, 227 KB of code | 1.9 s, 171 KB | 1.4 s, 171 KB |
+  | Home, first time | 6.2 s, 393 KB of code | 15.4 s, 383 KB | 6.0 s, 326 KB |
+  | Home, next time | not measured | not measured | 1.5 s |
+  | Open the list | not measured | 7.6 s | 0.8 s |
+  | One letter in search | not measured | 3.3 s | 0.2 s |
+
+  The causes: a new number formatter was made for every amount, entries were loaded 1,000 at a time one after the other, and the form checker brought its errors in 50 languages. Part of the change in the first row that loads data is that the made-up database now zips its answers, like the real one does.
 
 ## Now
 
-- Step 9, faster.
+- Last review, then one pull request from `dev` to `main`.
 
 ## Later
 

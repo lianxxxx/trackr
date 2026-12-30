@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TbLock, TbTrash, TbUser } from "react-icons/tb";
-import { z } from "@/lib/zod";
+import * as z from "@/lib/zod";
 import { PasswordField, TextField } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
 import { useAuth } from "@/context/AuthContext";

@@ -1,14 +1,20 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { TbLogout } from "react-icons/tb";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useAuth } from "@/context/AuthContext";
-import { useEntry } from "@/context/EntryContext";
+import { useStore } from "@/context/StoreContext";
 
 export default function LogoutDialog({ onClose }: { onClose: () => void }) {
   const { logout } = useAuth();
-  const { waiting } = useEntry();
-  const n = waiting.length;
+  const { outbox } = useStore();
+  // Asked from the device, because another tab can have unsent entries too.
+  const [n, setN] = useState<number | null>(null);
+  useEffect(() => {
+    void outbox.all().then((items) => setN(items.length));
+  }, [outbox]);
+  if (n === null) return null;
   return (
     <ConfirmDialog
       title="Log out?"

@@ -117,6 +117,107 @@ test("logging out clears the money data, also without signal", async ({ page, co
   expect(await kept()).toBe(0);
 });
 
+test("an entry typed while another is still sending is safe too", async ({ page }) => {
+  await setUp(page);
+  // Nothing answers, like on one bar of signal.
+  await page.route("**/rest/v1/transactions*", (route) => (route.request().method() === "POST" ? undefined : route.fallback()));
+  await type(page, "30 kape");
+  await type(page, "20 taho");
+  await expect(number(page)).toContainText("50");
+  await page.waitForTimeout(500);
+  const again = await page.context().newPage();
+  await page.close();
+  await again.goto("/transactions");
+  for (const name of ["Kape", "Taho"]) await expect(entry(again, name)).toHaveCount(1);
+});
+
+test("logging out in one tab warns about the other one, and logs it out too", async ({ page, context }) => {
+  await setUp(page);
+  const other = await context.newPage();
+  await other.goto("/settings");
+  const button = other.locator("main").getByRole("button", { name: "Log out" });
+  await expect(button).toBeVisible();
+  await context.setOffline(true);
+  // An old login, which can't be renewed without signal.
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.endsWith("-auth-token"))!;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), expires_at: 1000 }));
+  });
+  await type(page, "30 kape");
+  await expect(page.getByText(/1 entry ang hindi pa/)).toBeVisible();
+  await button.click();
+  await expect(other.getByText(/1 entry has not been sent yet/)).toBeVisible();
+  await other.getByRole("dialog").getByRole("button", { name: "Log out" }).click();
+  await expect(number(page)).toHaveCount(0, { timeout: 3000 });
+});
+
+test("someone else logging out here does not delete your unsent entries", async ({ page }) => {
+  await setUp(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const request = indexedDB.open("trackr");
+        request.onsuccess = () => {
+          const tx = request.result.transaction("outbox", "readwrite");
+          tx.objectStore("outbox").put({ id: "theirs", userId: "someone-else", entry: {} });
+          tx.oncomplete = () => (request.result.close(), resolve());
+        };
+      }),
+  );
+  await openMore(page, "Settings");
+  await page.locator("main").getByRole("button", { name: "Log out" }).click();
+  await expect(page.getByText(/cleared from this device/)).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL(/login/);
+  const left = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const request = indexedDB.open("trackr");
+        request.onsuccess = () => {
+          const all = request.result.transaction("outbox").objectStore("outbox").getAllKeys();
+          all.onsuccess = () => (request.result.close(), resolve(all.result));
+        };
+      }),
+  );
+  expect(left).toEqual(["theirs"]);
+});
+
+test("a storage that never answers does not stop the app, and it says what it can't keep", async ({ page }) => {
+  await setUp(page);
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => ({}) as IDBOpenDBRequest;
+  });
+  await page.reload();
+  await expect(number(page)).toContainText("100");
+  await page.route("**/rest/v1/transactions*", (route) => (route.request().method() === "POST" ? route.abort() : route.fallback()));
+  await type(page, "30 kape");
+  await expect(page.getByText(/huwag munang isara ang Trackr/)).toBeVisible();
+});
+
+test("a refused entry does not stop other pages from loading", async ({ page }) => {
+  await setUp(page);
+  await keepNothing(page);
+  await page.route("**/rest/v1/bills*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.fallback();
+  });
+  await page.route("**/rest/v1/transactions*", (route) =>
+    route.request().method() === "POST" ? route.fulfill({ status: 400, json: { code: "23514", message: "no" } }) : route.fallback(),
+  );
+  await page.goto("/bills");
+  await type(page, "30 kape");
+  await expect(page.getByText(/Wala pang bill/)).toBeVisible({ timeout: 10_000 });
+});
+
+test("says when the numbers are old, also when the phone thinks it has signal", async ({ page }) => {
+  await setUp(page);
+  await page.waitForTimeout(700);
+  await page.route("**/rest/v1/**", (route) => route.abort());
+  await page.reload();
+  await expect(number(page)).toContainText("100");
+  await expect(page.getByText(/Hindi makuha ang bago/)).toBeVisible({ timeout: 20_000 });
+});
+
 test.describe("with the pages kept on the phone", () => {
   test.use({ serviceWorkers: "allow" });
 

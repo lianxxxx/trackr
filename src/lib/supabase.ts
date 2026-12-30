@@ -19,7 +19,7 @@ export const openedFromResetLink =
   window.location.hash.includes("type=recovery");
 
 /** The same name the client picks by itself, so nobody is logged out by this. */
-const LOGIN_KEY = `sb-${new URL(url).hostname.split(".")[0]}-auth-token`;
+export const LOGIN_KEY = `sb-${new URL(url).hostname.split(".")[0]}-auth-token`;
 
 /** On a weak signal a request can hang for minutes. Give up and say so. */
 const REQUEST_MS = 20_000;
@@ -49,7 +49,7 @@ export function storedUser(): User | null {
   }
 }
 
-/** For logging out without signal, when the server can't be told. */
+/** Logs out this device, also when the server can't be told. */
 export const forgetLogin = () => localStorage.removeItem(LOGIN_KEY);
 
 /** Server only: a client that acts as the signed-in user, so RLS applies. */

@@ -248,6 +248,9 @@ export const copy = {
     none: "Walang signal. Huling nakuha ang nakikita mo. Puwede ka pa ring maglista.",
     waiting: (n: number) =>
       `${n} entry ang hindi pa naipapadala. Nakatago dito sa phone, kusang ipapadala pag may signal.`,
+    notKept: (n: number) =>
+      `${n} entry ang hindi pa naipapadala. Hindi ito maitago ng browser na ito, kaya huwag munang isara ang Trackr.`,
+    old: "Hindi makuha ang bago ngayon. Huling nakuha ang nakikita mo.",
     unsent: "Hindi pa naipapadala",
     send: "Ipadala",
   },

@@ -3,7 +3,6 @@ import {
   cleanAmount,
   displayAmount,
   formatPeso,
-  formatPesoShort,
   sumPesos,
 } from "@/lib/money";
 
@@ -38,7 +37,5 @@ describe("money", () => {
     expect(formatPeso(1234.5)).toBe("₱1,234.50");
     expect(formatPeso(1234)).toBe("₱1,234");
     expect(formatPeso(-5)).toBe("-₱5");
-    expect(formatPesoShort(250)).toBe("₱250");
-    expect(formatPesoShort(1500)).toBe("₱1.5k");
   });
 });

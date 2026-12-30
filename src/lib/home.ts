@@ -110,11 +110,14 @@ export function groupByDay(
   const names = new Map(accounts.map((a) => [a.id, a.name]));
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   const groups = new Map<string, Transaction[]>();
-  for (const t of entries) {
+  const matches = (t: Transaction) => {
     const account = names.get(t.accountId ?? "") ?? "";
     const text =
       `${t.title} ${t.category} ${account} ${t.note} ${t.amount} ${formatPeso(t.amount)}`.toLowerCase();
-    if (!words.every((w) => text.includes(w))) continue;
+    return words.every((w) => text.includes(w));
+  };
+  for (const t of entries) {
+    if (words.length > 0 && !matches(t)) continue;
     const day = groups.get(t.date);
     if (day) day.push(t);
     else groups.set(t.date, [t]);

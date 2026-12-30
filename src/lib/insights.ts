@@ -1,4 +1,4 @@
-import { z } from "@/lib/zod";
+import * as z from "@/lib/zod";
 import { monthKey, monthLabel, shiftMonth } from "@/lib/dates";
 import { inMonth, spendingByCategory, totals } from "@/lib/stats";
 import type { Transaction } from "@/lib/types";

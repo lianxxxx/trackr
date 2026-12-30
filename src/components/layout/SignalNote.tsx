@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useSyncExternalStore } from "react";
 import s from "@/components/home/money.module.css";
 import { useEntry } from "@/context/EntryContext";
 import { useStore } from "@/context/StoreContext";
@@ -18,14 +19,25 @@ function watch(tell: () => void) {
 /** Says when there is no signal, and what has not been sent because of it. */
 export default function SignalNote() {
   const { demo } = useStore();
-  const { waiting, sendNow } = useEntry();
+  const { waiting, kept, sendNow } = useEntry();
+  const cache = useQueryClient().getQueryCache();
+  // The phone can think it has signal while nothing gets through.
+  const old = useSyncExternalStore(
+    useCallback((tell) => cache.subscribe(tell), [cache]),
+    () => cache.getAll().some(({ state }) => state.status === "error" && state.data !== undefined),
+    () => false,
+  );
   const online = useSyncExternalStore(watch, () => navigator.onLine, () => true);
   const text =
     waiting.length > 0
-      ? copy.offline.waiting(waiting.length)
-      : online || demo
+      ? copy.offline[kept ? "waiting" : "notKept"](waiting.length)
+      : demo
         ? ""
-        : copy.offline.none;
+        : !online
+          ? copy.offline.none
+          : old
+            ? copy.offline.old
+            : "";
   return (
     <div lang="fil" className={text ? s.saved : undefined}>
       <p role="status">{text}</p>

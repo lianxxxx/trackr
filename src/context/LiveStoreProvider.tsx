@@ -10,9 +10,8 @@ import { liveStore } from "@/lib/liveStore";
 
 /** AI text is not kept: it can be asked for again. */
 const NOT_KEPT = ["insights"];
-/** Opening must never hang on the phone's storage. */
-const OPEN_MS = 1500;
-const SAVE_MS = 400;
+/** Short, so closing the app right after a change still keeps it. */
+const SAVE_MS = 100;
 
 /** The real data, with a copy on this device for when there is no signal. */
 export function LiveStoreProvider({ children }: { children: React.ReactNode }) {
@@ -42,8 +41,7 @@ export function LiveStoreProvider({ children }: { children: React.ReactNode }) {
         .map(({ queryKey, state }): Kept => [queryKey, state.data]);
       if (kept.length > 0) void saveKept(user.id, kept).catch(() => {});
     };
-    const late = new Promise<undefined>((resolve) => setTimeout(resolve, OPEN_MS));
-    void Promise.race([loadKept(user.id), late])
+    void loadKept(user.id)
       .catch(() => undefined)
       .then((kept) => {
         if (gone) return;

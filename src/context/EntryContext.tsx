@@ -38,6 +38,8 @@ interface EntryValue {
   forgetFailed: () => void;
   /** Entries on this phone that could not be sent yet. */
   waiting: Unsent[];
+  /** False when this browser can't keep them after it closes. */
+  kept: boolean;
   sendNow: () => void;
   /** Resolves once every entry so far is in the database. Throws without signal. */
   settled: () => Promise<void>;
@@ -66,7 +68,9 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
   const [unsent, setUnsent] = useState<Unsent[]>([]);
   // A normal send takes a moment. Only say "not sent" after one did not work.
   const [stuck, setStuck] = useState(false);
+  const [kept, setKept] = useState(true);
   const [count, setCount] = useState(0);
+  const puts = useRef<Promise<unknown>>(Promise.resolve());
   // Changes go one after the other, so an undo never overtakes its entry.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -106,26 +110,31 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
   /** Sends everything that waits, oldest first. */
   const flush = useCallback(() => {
     const run = async () => {
-      let sent = false;
+      let changed = false;
       let noSignal = !navigator.onLine;
       // On a weak signal, or while an old login is renewed, one try can take half
       // a minute. Say that it is waiting before that.
       const slow = setTimeout(() => setStuck(true), SLOW_MS);
       await alone(async () => {
         if (noSignal) return;
-        for (const item of (await outbox.all()).filter((i) => !i.refused)) {
+        for (const item of await outbox.all()) {
+          if (item.refused) {
+            // Another tab was told no. This one may still show it.
+            show(item.entry, -1);
+            continue;
+          }
           try {
             await send(item);
             await outbox.drop(item);
-            sent = true;
+            changed = true;
           } catch (error) {
             if (!wasRefused(error)) {
               noSignal = true;
               return;
             }
             show(item.entry, item.undo ? 1 : -1);
-            await outbox.drop(item);
-            if (!item.undo) await outbox.put({ ...item, refused: true });
+            await outbox.drop(item, item.undo ? undefined : { ...item, refused: true });
+            changed = true;
             setLastAdded((last) => (last?.id === item.id ? null : last));
             showToast("error", `${item.entry.title}: ${friendlyError(error)}`);
           }
@@ -134,7 +143,7 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
       setStuck(noSignal);
       setUnsent(await outbox.all());
       // Not awaited: loading waits for this queue.
-      if (sent && !noSignal) void queryClient.invalidateQueries();
+      if (changed && !noSignal) void queryClient.invalidateQueries();
     };
     queue.current = queue.current.then(run).catch(() => setStuck(true));
     return queue.current;
@@ -142,19 +151,28 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
 
   const change = useCallback(
     (item: Unsent) => {
-      queue.current = queue.current
-        // Kept on this phone before anything else, so closing the app is safe.
-        .then(() => outbox.put(item))
-        .then(async () => setUnsent(await outbox.all()));
+      // Kept on this phone right away, not after what is being sent now: that can
+      // take long, and closing the app must be safe.
+      puts.current = puts.current.then(async () => {
+        if (!(await outbox.put(item))) setKept(false);
+        setUnsent(await outbox.all());
+      });
       // A reload that started before this would bring back the old numbers.
       // Stopping it also resets the data, so show the entry only after that.
-      const shown = queryClient
-        .cancelQueries()
-        .then(() => show(item.entry, item.undo ? -1 : 1));
-      queue.current = Promise.all([queue.current, shown]);
+      const keys = [["transactions", user.id], ["accounts", user.id]];
+      const shown = Promise.all(
+        keys.map((queryKey) => queryClient.cancelQueries({ queryKey })),
+      ).then(() => show(item.entry, item.undo ? -1 : 1));
+      queue.current = Promise.all([queue.current, puts.current, shown]);
       void flush();
+      // Stopped before the first answer: load it again, or it would wait forever.
+      void shown.then(() => {
+        for (const queryKey of keys) {
+          if (!queryClient.getQueryData(queryKey)) void queryClient.invalidateQueries({ queryKey });
+        }
+      });
     },
-    [flush, outbox, queryClient, show],
+    [flush, outbox, queryClient, show, user.id],
   );
 
   const save = useCallback(
@@ -229,9 +247,9 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       add, lastAdded, undo, forgetLast, failed, retry, forgetFailed,
-      waiting, sendNow: () => void flush(), settled, count,
+      waiting, kept, sendNow: () => void flush(), settled, count,
     }),
-    [add, lastAdded, undo, forgetLast, failed, retry, forgetFailed, waiting, flush, settled, count],
+    [add, lastAdded, undo, forgetLast, failed, retry, forgetFailed, waiting, kept, flush, settled, count],
   );
   return <EntryContext.Provider value={value}>{children}</EntryContext.Provider>;
 }

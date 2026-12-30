@@ -1,4 +1,4 @@
-import { z } from "@/lib/zod";
+import * as z from "@/lib/zod";
 import { copy } from "@/lib/copy";
 import { isValidISODate, todayISO } from "@/lib/dates";
 import { MAX_AMOUNT } from "@/lib/money";

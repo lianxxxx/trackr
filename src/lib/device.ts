@@ -7,6 +7,9 @@ import { storedUser } from "@/lib/supabase";
 /** One saved query: its key and its data. */
 export type Kept = [key: readonly unknown[], data: unknown];
 
+/** A broken storage may never answer. The app must still open without it. */
+const OPEN_MS = 1500;
+
 let opened: Promise<IDBDatabase> | undefined;
 
 function open(): Promise<IDBDatabase> {
@@ -19,11 +22,16 @@ function open(): Promise<IDBDatabase> {
     request.onsuccess = () => {
       // The browser can close it, for example when the user clears site data.
       request.result.onclose = () => (opened = undefined);
+      // Also when it answers after the time was up.
+      opened = Promise.resolve(request.result);
       resolve(request.result);
     };
-    request.onerror = () => reject(request.error);
+    request.onerror = () => {
+      opened = undefined;
+      reject(request.error);
+    };
+    setTimeout(() => reject(new Error("Storage does not answer")), OPEN_MS);
   });
-  opened.catch(() => (opened = undefined));
   return opened;
 }
 
@@ -55,7 +63,17 @@ export async function saveKept(userId: string, kept: Kept[]) {
 }
 
 export const clearKept = () => on<void>("data", (store) => store.clear());
-export const clearOutbox = () => on<void>("outbox", (store) => store.clear());
+/** Only your own: someone else's unsent entries wait until they log in again. */
+export const clearOutbox = (userId: string) =>
+  on<void>("outbox", (store) => {
+    const request = store.openCursor();
+    request.onsuccess = () => {
+      const row = request.result;
+      if (!row) return;
+      if ((row.value as Unsent).userId === userId) row.delete();
+      row.continue();
+    };
+  });
 
 export function deviceOutbox(userId: string): Outbox {
   // Some private windows have no storage. Entries still work while it is open.
@@ -69,13 +87,15 @@ export function deviceOutbox(userId: string): Outbox {
       return [...saved.filter((item) => item.userId === userId), ...(await spare.all())];
     },
     put: (item) =>
-      on<void>("outbox", (store) => store.put(item)).catch(() => spare.put(item)),
-    drop: async (item) => {
-      await spare.drop(item);
+      on<void>("outbox", (store) => store.put(item)).then(() => true, () => spare.put(item)),
+    drop: async (item, instead) => {
+      await spare.drop(item, instead);
       await on<void>("outbox", (store) => {
         const request = store.get(item.id);
         request.onsuccess = () => {
-          if (sameStep(request.result, item)) store.delete(item.id);
+          if (!sameStep(request.result, item)) return;
+          if (instead) store.put(instead);
+          else store.delete(item.id);
         };
       }).catch(() => {});
     },

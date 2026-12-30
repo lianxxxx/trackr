@@ -46,8 +46,12 @@ async function dropOld() {
   await self.clients.claim();
 }
 
+/** A full or broken storage must not stop the app from loading. */
+const keptFile = (key) =>
+  caches.open(CACHE).then((cache) => cache.match(key)).catch(() => undefined);
+
 async function page(request, pathname) {
-  const kept = await (await caches.open(CACHE)).match(pathname);
+  const kept = await keptFile(pathname);
   const fresh = fetch(request);
   if (!kept) return fresh;
   const slow = new Promise((resolve) => setTimeout(() => resolve(kept), WAIT_MS));
@@ -56,11 +60,13 @@ async function page(request, pathname) {
 
 /** These have a hash in their name, so a kept one is never old. */
 async function file(request) {
-  const cache = await caches.open(CACHE);
-  const kept = await cache.match(request);
+  const kept = await keptFile(request);
   if (kept) return kept;
   const response = await fetch(request);
-  if (response.ok) await cache.put(request, response.clone());
+  if (response.ok) {
+    const copy = response.clone();
+    void caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+  }
   return response;
 }
 

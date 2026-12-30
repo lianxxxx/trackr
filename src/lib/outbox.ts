@@ -14,9 +14,13 @@ export interface Unsent {
 /** Where unsent entries wait. In the app it survives closing the browser. */
 export interface Outbox {
   all(): Promise<Unsent[]>;
-  put(item: Unsent): Promise<void>;
-  /** Takes it out, unless it became something else meanwhile, like an undo. */
-  drop(item: Unsent): Promise<void>;
+  /** False when it is only kept until this page closes. */
+  put(item: Unsent): Promise<boolean>;
+  /**
+   * Takes it out, or puts `instead` in its place, unless it became something else
+   * meanwhile, like an undo.
+   */
+  drop(item: Unsent, instead?: Unsent): Promise<void>;
 }
 
 export const sameStep = (a: Unsent | undefined, b: Unsent) =>
@@ -26,9 +30,14 @@ export function memoryOutbox(): Outbox {
   const items = new Map<string, Unsent>();
   return {
     all: async () => [...items.values()],
-    put: async (item) => void items.set(item.id, item),
-    drop: async (item) => {
-      if (sameStep(items.get(item.id), item)) items.delete(item.id);
+    put: async (item) => {
+      items.set(item.id, item);
+      return false;
+    },
+    drop: async (item, instead) => {
+      if (!sameStep(items.get(item.id), item)) return;
+      if (instead) items.set(item.id, instead);
+      else items.delete(item.id);
     },
   };
 }

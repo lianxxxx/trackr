@@ -16,6 +16,7 @@ describe("unsent entries", () => {
     await outbox.put(item);
     await outbox.put({ ...item, undo: true });
     await outbox.drop(item);
+    await outbox.drop(item, { ...item, refused: true });
     expect(await outbox.all()).toEqual([{ ...item, undo: true }]);
     await outbox.drop({ ...item, undo: true });
     expect(await outbox.all()).toEqual([]);
