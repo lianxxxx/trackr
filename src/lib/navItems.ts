@@ -21,12 +21,18 @@ export const mainItems: NavItem[] = [
   { label: copy.nav.utang, href: "/utang", icon: PiHandCoins },
 ];
 
+/** In the sidebar's foot, and at the top on a phone. The demo has no login, so it has none. */
+export const settingsPage: NavItem = {
+  label: copy.nav.settings,
+  href: "/settings",
+  icon: LuSettings,
+};
+
 /** On a phone these are one tap further, under "Iba pa". */
 export const moreItems: NavItem[] = [
   { label: copy.nav.accounts, href: "/account", icon: PiWallet },
   { label: copy.nav.goals, href: "/goals", icon: GoGoal },
   { label: copy.nav.insights, href: "/insights", icon: LuSparkles },
-  { label: copy.nav.settings, href: "/settings", icon: LuSettings },
 ];
 
 export const morePage: NavItem = {

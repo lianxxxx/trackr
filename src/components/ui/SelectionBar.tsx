@@ -22,7 +22,7 @@ export default function SelectionBar({
       <div
         role="toolbar"
         aria-label="Selected items"
-        className="pointer-events-auto flex w-full max-w-lg flex-wrap items-center justify-between gap-2 rounded-2xl sm:rounded-full bg-face p-2 pl-4 shadow-raise"
+        className="pointer-events-auto flex w-full max-w-lg flex-wrap items-center justify-between gap-2 rounded-2xl sm:rounded-full border border-rule bg-face p-2 pl-4 shadow-lg"
       >
         <p aria-live="polite" className="text-sm font-medium tabular-nums">
           {count} selected

@@ -1,5 +1,6 @@
 import ActionMenu from "@/components/ui/ActionMenu";
 import { goalIcon } from "@/components/ui/categoryIcons";
+import IconTile from "@/components/ui/IconTile";
 import SelectCircle from "@/components/ui/SelectCircle";
 import type { useBulkSelect } from "@/hooks/useBulkSelect";
 import { daysUntil, formatDate, isValidISODate } from "@/lib/dates";
@@ -37,7 +38,7 @@ export default function GoalCard({
       {...select.itemProps(goal.id)}
       className={`${card} p-5 sm:p-6 select-none ${
         select.selecting ? "cursor-pointer" : ""
-      } ${select.isSelected(goal.id) ? "outline-3 -outline-offset-3 outline-link" : ""}`}
+      } ${select.isSelected(goal.id) ? "border-link! bg-tint" : ""}`}
     >
       <div className="flex flex-wrap items-center gap-3 mb-5">
         {select.selecting && (
@@ -47,11 +48,9 @@ export default function GoalCard({
             label={`Select ${goal.title}`}
           />
         )}
-        <span aria-hidden className="text-soft">
-          {goalIcon(goal.category)}
-        </span>
+        <IconTile size="lg">{goalIcon(goal.category)}</IconTile>
         <div className="min-w-0 flex-[1_1_8rem]">
-          <h2 className="font-serif text-xl leading-snug wrap-anywhere">{goal.title}</h2>
+          <h2 className="font-semibold wrap-anywhere">{goal.title}</h2>
           <p className={`text-sm wrap-anywhere ${muted}`}>
             <span className="capitalize">{goal.category}</span> ·{" "}
             {isComplete ? "Done 🎉" : timeLeft(goal.deadline)}
@@ -63,7 +62,7 @@ export default function GoalCard({
       </div>
 
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 tabular-nums">
-        <span className="text-2xl font-bold">{formatPeso(goal.currentAmount)}</span>
+        <span className="text-xl font-semibold">{formatPeso(goal.currentAmount)}</span>
         <span className={muted}>of {formatPeso(goal.targetAmount)}</span>
       </div>
       <div
@@ -72,10 +71,10 @@ export default function GoalCard({
         aria-valuenow={progress}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-5 w-full rounded-full bg-well p-0.5 shadow-dent"
+        className="h-2 w-full overflow-hidden rounded-full bg-well"
       >
         <div
-          className="h-full min-w-4 rounded-full bg-brand shadow-[inset_0_1.5px_0_var(--lit-blue)] transition-[width]"
+          className="h-full rounded-full bg-brand transition-[width]"
           style={{ width: `${progress}%` }}
         />
       </div>

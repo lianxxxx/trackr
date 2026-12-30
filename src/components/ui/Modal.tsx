@@ -65,8 +65,8 @@ export default function Modal({
       }}
       className={`m-auto bg-face text-ink shadow-2xl border-rule ${
         fullOnPhone
-          ? "w-full h-full max-w-none max-h-none sm:h-fit sm:max-w-md sm:max-h-[90dvh] sm:rounded-3xl"
-          : "w-[calc(100%-2rem)] max-w-sm max-h-[90dvh] rounded-3xl"
+          ? "w-full h-full max-w-none max-h-none sm:h-fit sm:max-w-md sm:max-h-[90dvh] sm:rounded-2xl sm:border"
+          : "w-[calc(100%-2rem)] max-w-sm max-h-[90dvh] rounded-2xl border"
       }`}
     >
       <div className="flex max-h-[inherit] h-full flex-col">

@@ -1,12 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useState } from "react";
+import { TbWallet } from "react-icons/tb";
 import PayBillModal from "@/components/bills/PayBillModal";
+import StatsCards from "@/components/dashboard/StatsCards";
 import EntryRow from "@/components/home/EntryRow";
 import KayaBa from "@/components/home/KayaBa";
 import { MoneySetupCard, MoneySetupModal } from "@/components/home/MoneySetup";
 import ErrorFallback from "@/components/ui/ErrorFallback";
+import PageHeader from "@/components/ui/PageHeader";
+import { useAuth } from "@/context/AuthContext";
 import { useAppHref } from "@/context/StoreContext";
 import { useHome } from "@/hooks/useHome";
 import { copy } from "@/lib/copy";
@@ -15,10 +20,26 @@ import { SOON_DAYS, type HomeDay } from "@/lib/home";
 import { formatPeso } from "@/lib/money";
 import type { PwedePa } from "@/lib/pwedePa";
 import type { Bill, DueBill } from "@/lib/schedule";
+import { card } from "@/lib/styles";
 import s from "./money.module.css";
+
+const ChartSkeleton = () => <div className={`${card} h-90 animate-pulse`} />;
+// Without signal a chart that was never opened can't load. The rest still works.
+const noChart = () => ({ default: () => null });
+
+// Charts are heavy, so they load after the numbers.
+const IncomeExpenseChart = dynamic(
+  () => import("@/components/dashboard/IncomeExpenseChart").catch(noChart),
+  { ssr: false, loading: ChartSkeleton },
+);
+const SpendingBreakdown = dynamic(
+  () => import("@/components/dashboard/SpendingBreakdown").catch(noChart),
+  { ssr: false, loading: ChartSkeleton },
+);
 
 export default function HomeView() {
   const { home, today, failed, retry, accounts, transactions, bills, settings } = useHome();
+  const { displayName } = useAuth();
   const to = useAppHref();
   const [editing, setEditing] = useState(false);
   const [paying, setPaying] = useState<Bill | null>(null);
@@ -45,61 +66,80 @@ export default function HomeView() {
   );
 
   return (
-    <div lang="fil" className={s.home} data-tone={home.tone}>
-      <div className={s.stack}>
-        <section className={s.hero}>
-          <h1 className={s.label}>{copy.pwede.label}</h1>
-          <div className={s.numberBox}>
-            <HeroNumber amount={pwede.today} />
+    <div className={s.home} data-tone={home.tone}>
+      <PageHeader
+        title={`Welcome back, ${displayName}!`}
+        description="Here's where your money went."
+      />
+      <div className={s.top3}>
+        <section lang="fil" className={s.hero}>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-sm">{copy.pwede.label}</h2>
+            <span
+              aria-hidden
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20"
+            >
+              <TbWallet size={18} />
+            </span>
           </div>
+          <strong className={s.number}>{formatPeso(Math.floor(pwede.today))}</strong>
           <p className={s.lead}>{lead}</p>
           <p className={s.rest}>{rest}</p>
           {pwede.paydayToday && !paid && <p className={s.notice}>{copy.paydayToday}</p>}
         </section>
-        <Days
-          days={days}
-          until={until}
-          nextBills={nextBills}
-          out={home.tone === "out"}
-          today={today}
-          onPay={(id) => setPaying(bills.find((b) => b.id === id) ?? null)}
-        />
+        <StatsCards transactions={transactions} today={today} />
       </div>
-      <div className={s.side}>
-        <KayaBa pwede={pwede} accounts={accounts} transactions={transactions} today={today} until={until} />
-        <details className={`${s.card} ${s.details}`}>
-          <summary>{copy.math.open}</summary>
-          {steps}
-        </details>
-        {/* On a laptop there is room to always show the math. */}
-        <section className={`${s.card} ${s.solution}`}>
-          <h2 className={s.h2}>{copy.math.open}</h2>
-          {steps}
-        </section>
-        <section className={s.card}>
-          <div className={s.cardTop}>
-            <h2 className={s.h2}>{copy.list.recent}</h2>
-            {transactions.length > 0 && (
-              <Link href={to("/transactions")} className={s.link}>
-                {copy.list.all}
-              </Link>
-            )}
-          </div>
-          {transactions.length === 0 ? (
-            <p className="mt-1 text-soft">{copy.list.empty}</p>
-          ) : (
-            <ul className={s.entries}>
-              {transactions.slice(0, 5).map((t) => (
-                <EntryRow
-                  key={t.id}
-                  entry={t}
-                  account={accounts.find((a) => a.id === t.accountId)?.name}
-                />
-              ))}
-            </ul>
+      <div lang="fil" className={s.pair}>
+        <div className={s.side}>
+          <Days
+            days={days}
+            until={until}
+            nextBills={nextBills}
+            out={home.tone === "out"}
+            today={today}
+            onPay={(id) => setPaying(bills.find((b) => b.id === id) ?? null)}
+          />
+          <KayaBa pwede={pwede} accounts={accounts} transactions={transactions} today={today} until={until} />
+        </div>
+        <div className={s.side}>
+          <details className={`${s.card} ${s.details}`}>
+            <summary>{copy.math.open}</summary>
+            {steps}
+          </details>
+          {/* On a laptop there is room to always show the math. */}
+          <section className={`${s.card} ${s.solution}`}>
+            <h2 className={s.h2}>{copy.math.open}</h2>
+            {steps}
+          </section>
+        </div>
+      </div>
+      <div className={s.pair}>
+        <IncomeExpenseChart transactions={transactions} />
+        <SpendingBreakdown transactions={transactions} />
+      </div>
+      <section lang="fil" className={s.card}>
+        <div className={s.cardTop}>
+          <h2 className={s.h2}>{copy.list.recent}</h2>
+          {transactions.length > 0 && (
+            <Link href={to("/transactions")} className={s.link}>
+              {copy.list.all}
+            </Link>
           )}
-        </section>
-      </div>
+        </div>
+        {transactions.length === 0 ? (
+          <p className="mt-1 text-soft">{copy.list.empty}</p>
+        ) : (
+          <ul className={s.entries}>
+            {transactions.slice(0, 5).map((t) => (
+              <EntryRow
+                key={t.id}
+                entry={t}
+                account={accounts.find((a) => a.id === t.accountId)?.name}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
       {paying && (
         <PayBillModal bill={paying} accounts={accounts} onClose={() => setPaying(null)} />
       )}
@@ -118,26 +158,10 @@ function HomeSkeleton() {
   return (
     <div role="status" className={`${s.home} animate-pulse`}>
       <span className="sr-only">Loading</span>
-      <div className="h-96 rounded-3xl bg-well" />
-      <div className="h-64 rounded-3xl bg-well" />
+      <div className="h-10 w-64 max-w-full rounded-xl bg-well" />
+      <div className="h-44 rounded-2xl bg-well" />
+      <div className="h-80 rounded-2xl bg-well" />
     </div>
-  );
-}
-
-/** DM Serif has no peso sign, so the bars are drawn on its P. */
-function HeroNumber({ amount }: { amount: number }) {
-  const digits = Math.floor(amount).toLocaleString("en-PH");
-  return (
-    <strong
-      className={s.number}
-      style={{ "--len": digits.length + 1.3 } as React.CSSProperties}
-    >
-      <span className="sr-only">₱</span>
-      <span aria-hidden className={s.peso}>
-        P
-      </span>
-      {digits}
-    </strong>
   );
 }
 
@@ -159,7 +183,7 @@ function MathSteps({ pwede, until }: { pwede: PwedePa; until: string | null }) {
   );
 }
 
-/** One bar per day until payday: raised while there is money, sunken after. */
+/** One bar per day until payday: blue while there is money, empty after. */
 function Days({
   days,
   until,
@@ -206,7 +230,7 @@ function Days({
     ].map((e) => ({ ...e, date: day.date })),
   );
   return (
-    <section className={s.tray} aria-label={copy.route.calendar(until)}>
+    <section className={s.card} aria-label={copy.route.calendar(until)}>
       <div
         aria-hidden
         className={s.days}

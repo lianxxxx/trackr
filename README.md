@@ -59,7 +59,6 @@ src/
 ├── hooks/                 # Data hooks and form helpers
 └── lib/                   # Money, dates, stats, validation, and their tests
 e2e/                       # Browser tests, on a made-up Supabase
-scripts/screens.mjs        # Takes the landing page pictures from the demo
 supabase/migrations/       # Database tables, security rules, balance updates
 supabase/undo/             # Takes a migration back
 ```
@@ -100,7 +99,6 @@ npm run build
 npm run test:browser
 ```
 
-If the look of the app changes, run `npm run screens` to retake the landing page pictures.
 
 Run new database files before you deploy the code that needs them.
 

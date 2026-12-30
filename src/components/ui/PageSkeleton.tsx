@@ -4,8 +4,8 @@ export default function PageSkeleton() {
     <div role="status" className="grid animate-pulse gap-5">
       <span className="sr-only">Loading</span>
       <div className="h-12 w-48 rounded-2xl bg-well" />
-      <div className="h-40 rounded-3xl bg-well" />
-      <div className="h-64 rounded-3xl bg-well" />
+      <div className="h-40 rounded-2xl bg-well" />
+      <div className="h-64 rounded-2xl bg-well" />
     </div>
   );
 }

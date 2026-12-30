@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { FaUserCircle } from "react-icons/fa";
 import { LuPanelLeftOpen } from "react-icons/lu";
 import { TbLogout } from "react-icons/tb";
 import QuickAdd from "@/components/home/QuickAdd";
@@ -15,17 +16,16 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import { EntryProvider } from "@/context/EntryContext";
 import { useAppHref, useStore } from "@/context/StoreContext";
-import { useMoreItems } from "@/hooks/useMoreItems";
 import { useSidebarCollapsed } from "@/hooks/useSidebarCollapsed";
 import { copy } from "@/lib/copy";
-import { mainItems, moreItems, morePage, type NavItem } from "@/lib/navItems";
+import { mainItems, moreItems, morePage, settingsPage, type NavItem } from "@/lib/navItems";
 
 /** The frame of every page: brand, navigation, and quick add in thumb reach. */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { collapsed, toggle } = useSidebarCollapsed();
-  const { user } = useAuth();
+  const { user, displayName } = useAuth();
+  const pathname = usePathname();
   const { demo } = useStore();
-  const more = useMoreItems();
   const [confirmLogout, setConfirmLogout] = useState(false);
 
   return (
@@ -40,15 +40,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <aside className={s.sidebar}>
           <Brand />
           <Nav
-            items={[...mainItems, ...more]}
+            items={[...mainItems, ...moreItems]}
             className={s.sideNav}
           />
           <div className={s.sideFoot}>
-            {!collapsed && (
-              <div className="mb-2 px-3">
-                <ThemeToggle />
-              </div>
-            )}
             <button
               type="button"
               onClick={toggle}
@@ -63,8 +58,20 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <span className={s.text}>{copy.nav.collapse}</span>
             </button>
             {!demo && (
+              <Link
+                href={settingsPage.href}
+                aria-label={settingsPage.label}
+                title={settingsPage.label}
+                aria-current={pathname === settingsPage.href ? "page" : undefined}
+              >
+                <settingsPage.icon size={18} aria-hidden />
+                <span className={s.text}>{settingsPage.label}</span>
+              </Link>
+            )}
+            {!demo && (
               <button
                 type="button"
+                data-out
                 onClick={() => setConfirmLogout(true)}
                 aria-label="Log out"
               >
@@ -72,12 +79,38 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <span className={s.text}>Log out</span>
               </button>
             )}
+            <div className={`${s.who} flex items-center gap-3 px-3 pt-2`}>
+              <FaUserCircle size={28} aria-hidden className="shrink-0 text-slate-400" />
+              {!collapsed && (
+                <>
+                  <p className="min-w-0 flex-1 text-sm font-medium text-soft wrap-anywhere">
+                    {displayName}
+                  </p>
+                  <ThemeToggle />
+                </>
+              )}
+            </div>
           </div>
         </aside>
         <div className="min-w-0">
           <header className={s.top}>
-            <Brand />
-            <ThemeToggle />
+            <div className="flex min-w-0 items-center gap-2.5">
+              <TrackrMark className="h-5 w-auto shrink-0 text-blue-400" />
+              <p className="min-w-0 font-serif text-lg wrap-anywhere">Hi, {displayName}!</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <ThemeToggle />
+              {!demo && (
+                <Link
+                  href={settingsPage.href}
+                  aria-label={settingsPage.label}
+                  aria-current={pathname === settingsPage.href ? "page" : undefined}
+                  className={`rounded-full p-2.5 ${pathname === settingsPage.href ? "text-link" : "text-soft"}`}
+                >
+                  <settingsPage.icon size={20} aria-hidden />
+                </Link>
+              )}
+            </div>
           </header>
           <main id="content" tabIndex={-1} className={`${s.main} outline-none`}>
             {children}

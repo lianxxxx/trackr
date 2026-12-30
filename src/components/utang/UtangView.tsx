@@ -104,7 +104,7 @@ export default function UtangView() {
           <summary className={`min-h-6 w-fit cursor-pointer text-soft ${focusRing}`}>
             {t.history} ({loan.payments.length})
           </summary>
-          <ul className="mt-1 rounded-2xl bg-well px-4 py-1 shadow-dent">
+          <ul className="mt-1 rounded-xl bg-well px-4 py-1">
             {loan.payments.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center gap-x-3 py-1.5">
                 <span>{formatShortDate(p.date)}</span>

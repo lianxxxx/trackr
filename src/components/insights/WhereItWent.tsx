@@ -72,7 +72,7 @@ export default function WhereItWent({
                 <span className="font-medium wrap-anywhere">{c.name}</span>
                 <span className="font-bold tabular-nums">{formatPeso(c.value)}</span>
               </div>
-              <div aria-hidden className="mt-1.5 h-3.5 rounded-full bg-well shadow-dent">
+              <div aria-hidden className="mt-1.5 h-2 rounded-full bg-well">
                 <div
                   className="h-full min-w-3.5 rounded-full bg-brand"
                   style={{ width: `${(c.value / most) * 100}%` }}

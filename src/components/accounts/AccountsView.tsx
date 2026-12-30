@@ -11,6 +11,7 @@ import { accountIcons } from "@/components/ui/categoryIcons";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorFallback from "@/components/ui/ErrorFallback";
+import IconTile from "@/components/ui/IconTile";
 import PageHeader from "@/components/ui/PageHeader";
 import PageSkeleton from "@/components/ui/PageSkeleton";
 import SelectCircle from "@/components/ui/SelectCircle";
@@ -61,9 +62,9 @@ export default function AccountsView() {
         </Button>
       </PageHeader>
 
-      <div className="mb-7 rounded-3xl bg-brand p-6 text-white shadow-key">
+      <div className="mb-6 rounded-2xl bg-brand p-6 text-white">
         <h2 className="text-sm mb-1">Total balance</h2>
-        <p className="text-[min(2.5rem,11vw)] leading-tight font-bold tabular-nums wrap-anywhere">
+        <p className="text-[min(2.5rem,11vw)] leading-tight font-semibold tracking-tight tabular-nums wrap-anywhere">
           {formatPeso(sumPesos(accounts.map((a) => a.balance)))}
         </p>
         <p className="text-sm mt-2">
@@ -86,10 +87,10 @@ export default function AccountsView() {
                 select.clear();
                 setFilter(type);
               }}
-              className={`text-sm font-medium min-h-9 px-4 rounded-full cursor-pointer ${focusRing} ${
+              className={`text-sm font-medium min-h-9 px-3.5 rounded-full border cursor-pointer transition-colors ${focusRing} ${
                 filter === type
-                  ? "bg-brand text-white shadow-dent"
-                  : "bg-face text-soft shadow-key-plain"
+                  ? "border-brand bg-brand text-white"
+                  : "border-rule bg-face text-soft hover:bg-well"
               }`}
             >
               {type ? ACCOUNT_TYPES[type].short : "All"}
@@ -117,7 +118,7 @@ export default function AccountsView() {
               {...select.itemProps(account.id)}
               className={`${card} p-5 flex flex-wrap items-center gap-3 select-none ${
                 select.selecting ? "cursor-pointer" : ""
-              } ${select.isSelected(account.id) ? "outline-3 -outline-offset-3 outline-link" : ""}`}
+              } ${select.isSelected(account.id) ? "border-link! bg-tint" : ""}`}
             >
               {select.selecting && (
                 <SelectCircle
@@ -126,17 +127,15 @@ export default function AccountsView() {
                   label={`Select ${account.name}`}
                 />
               )}
-              <span aria-hidden className="text-soft">
-                {accountIcons[account.type]}
-              </span>
+              <IconTile size="lg">{accountIcons[account.type]}</IconTile>
               <div className="min-w-0 flex-[1_1_8rem]">
-                <p className="text-lg font-semibold wrap-anywhere">{account.name}</p>
+                <p className="font-semibold wrap-anywhere">{account.name}</p>
                 <p className={`text-sm ${muted}`}>
                   {ACCOUNT_TYPES[account.type]?.label}
                 </p>
               </div>
               <p
-                className={`ml-auto text-lg font-bold tabular-nums whitespace-nowrap ${
+                className={`ml-auto font-semibold tabular-nums whitespace-nowrap ${
                   account.balance < 0 ? "text-bad" : ""
                 }`}
               >

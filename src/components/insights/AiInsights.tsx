@@ -46,7 +46,7 @@ export default function AiInsights({ hasTransactions }: { hasTransactions: boole
       <FormError message={generate.error?.message} />
 
       {generate.isPending || history.isPending ? (
-        <div role="status" className="h-48 animate-pulse rounded-3xl bg-well">
+        <div role="status" className="h-48 animate-pulse rounded-2xl bg-well">
           <span className="sr-only">Loading insights</span>
         </div>
       ) : history.isError ? (

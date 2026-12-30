@@ -1,4 +1,5 @@
 import { transactionIcon } from "@/components/ui/categoryIcons";
+import IconTile from "@/components/ui/IconTile";
 import { useEntry } from "@/context/EntryContext";
 import { copy } from "@/lib/copy";
 import { formatPeso } from "@/lib/money";
@@ -22,9 +23,7 @@ export default function EntryRow({
   return (
     <li {...props}>
       {before}
-      <span aria-hidden className={s.icon}>
-        {transactionIcon(t.category)}
-      </span>
+      <IconTile size="sm">{transactionIcon(t.category)}</IconTile>
       <span className={s.entryText}>
         <span className={s.entryTitle}>{t.title}</span>
         <span className={s.entryMeta}>
@@ -35,7 +34,7 @@ export default function EntryRow({
         )}
       </span>
       <span className={s.entryAmount} data-type={t.type}>
-        {t.type === "income" ? "+" : ""}
+        {t.type === "income" ? "+" : "-"}
         {formatPeso(t.amount)}
       </span>
       {after}

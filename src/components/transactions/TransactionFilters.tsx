@@ -27,7 +27,7 @@ export function applyFilters(transactions: Transaction[], f: Filters) {
 }
 
 const control =
-  "min-h-11 rounded-full bg-well text-base text-ink shadow-dent outline-link outline-offset-3 focus-visible:outline-3";
+  "min-h-11 rounded-full border border-rule bg-field text-base text-ink sm:text-sm outline-link focus-visible:outline-2";
 
 export default function TransactionFilters({
   filters,

@@ -3,6 +3,7 @@ import {
   inMonth,
   monthlySeries,
   monthSpending,
+  percentChange,
   spendingByCategory,
   totals,
 } from "@/lib/stats";
@@ -39,6 +40,12 @@ describe("stats", () => {
     expect(series.map((m) => m.key)).toEqual(["2026-10", "2026-11", "2026-12"]);
     expect(series.map((m) => m.income)).toEqual([9, 0, 0]);
     expect(series.map((m) => m.expenses)).toEqual([0, 0, 2]);
+  });
+
+  it("has no percent change when last month was empty", () => {
+    expect(percentChange(500, 0)).toBeNull();
+    expect(percentChange(150, 100)).toBe(50);
+    expect(percentChange(50, 100)).toBe(-50);
   });
 
   it("compares an unfinished month with the same days of the month before", () => {

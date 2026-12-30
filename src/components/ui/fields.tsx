@@ -6,8 +6,8 @@ import { cleanAmount, displayAmount } from "@/lib/money";
 import { focusRing } from "@/lib/styles";
 
 const control =
-  "peer w-full rounded-2xl border bg-well shadow-dent px-4 pt-5 pb-2 text-base text-ink outline-link outline-offset-2 focus-visible:outline-3 disabled:opacity-60";
-const normalBorder = "border-transparent";
+  "peer w-full rounded-xl border bg-field px-4 pt-5 pb-2 text-base text-ink outline-link outline-offset-0 focus-visible:outline-2 disabled:opacity-60";
+const normalBorder = "border-rule";
 const errorBorder = "border-bad";
 const labelBase =
   "absolute left-4 top-1.5 text-xs text-soft pointer-events-none transition-all";
@@ -346,7 +346,7 @@ export function ChoiceField<T extends string>({
         {(Object.entries(options) as [T, string][]).map(([key, text]) => (
           <label
             key={key}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-well px-4 py-2 font-medium shadow-dent has-checked:bg-brand has-checked:text-white has-checked:shadow-key"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-rule bg-field px-4 py-2 font-medium has-checked:border-link has-checked:bg-tint"
           >
             <input
               type="radio"
@@ -354,7 +354,7 @@ export function ChoiceField<T extends string>({
               value={key}
               checked={value === key}
               onChange={() => onValue(key)}
-              className={`size-5 shrink-0 accent-brand checked:accent-white ${focusRing}`}
+              className={`size-5 shrink-0 accent-brand ${focusRing}`}
             />
             {text}
           </label>

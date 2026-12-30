@@ -53,8 +53,8 @@ The server builds the prompt from the user's own totals per category, with a dai
 
 - Shared pieces are in `src/components/ui/` (Button, fields, FormModal, ConfirmDialog, PageHeader, EmptyState). Dialogs are native `<dialog>`.
 - Shared classes (card, focus ring, muted text) are in `src/lib/styles.ts`
-- The look (raised and pressed pieces, colors, type) is in `DESIGN.md`. All words are in `src/lib/copy.ts`
-- `npm run screens` retakes the landing page pictures from the demo
+- The look (flat white cards, colors, type) is in `DESIGN.md`. All words are in `src/lib/copy.ts`
+- Charts on home use Recharts, loaded after the numbers, colored by `--chart-*` in `globals.css`
 - Dark/light theming via `next-themes`
 - `AppShell` holds `DesktopSidebar` (collapsible) and `MobileNav`
 

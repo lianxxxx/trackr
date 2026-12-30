@@ -51,7 +51,9 @@ for (const path of [...APP, ...PRIVATE, ...PUBLIC]) {
           const box = el.getBoundingClientRect();
           if (box.width === 0 || el.closest(".sr-only, svg, nextjs-portal")) continue;
           const name = `${el.tagName} ${el.textContent?.trim().slice(0, 30)}`;
-          if (box.right > window.innerWidth + 1 || box.left < -1) found.push(`off screen: ${name}`);
+          // Cards you swipe through may wait off screen. The row itself may not.
+          const swiped = el.parentElement?.closest("[data-swipe]");
+          if (!swiped && (box.right > window.innerWidth + 1 || box.left < -1)) found.push(`off screen: ${name}`);
           // A link inside a sentence is as tall as its line.
           const inText = el.matches("a") && getComputedStyle(el).display === "inline";
           if (el.matches("a, button, input, select, summary") && !inText && (box.width < 24 || box.height < 24)) {

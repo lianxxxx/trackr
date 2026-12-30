@@ -26,6 +26,17 @@ export function formatPeso(value: number): string {
   return `${rounded < 0 ? "-" : ""}₱${format.format(Math.abs(rounded))}`;
 }
 
+const short = new Intl.NumberFormat("en", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+/** Short form for chart axes: "₱250", "₱1.5k", "₱2M". */
+export function formatPesoShort(value: number): string {
+  const text = short.format(Math.abs(value)).replace("K", "k");
+  return `${value < 0 ? "-" : ""}₱${text}`;
+}
+
 /** Keeps only what can be part of an amount: digits, one dot, 2 decimals. */
 export function cleanAmount(input: string, allowNegative = false): string {
   const negative = allowNegative && input.trim().startsWith("-");

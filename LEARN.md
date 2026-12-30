@@ -153,26 +153,26 @@ Mga natutunan sa bawat step ng Trackr v2. Sabihin ang "quiz me" para sa mga tano
 
 ## Step 6: Ang buong app sa bagong itsura
 
-**Ano ang ginawa:** Pare-pareho na ang itsura ng accounts, goals, insights, settings, login at landing page. Tinanggal ang lumang charts at ang package nila. Ang pumalit: "Saan napunta?", isang listahan na sumasagot sa tanong.
+**Ano ang ginawa:** Pare-pareho ang itsura ng lahat ng page. Sumubok muna tayo ng bagong itsura na may kapal, pero nang makita mo ang buong app, mas gusto mo ang dati. Kaya ibinalik ang design ng live na Trackr, kasama ang charts, at nanatili ang mga bagong feature. Nadagdag ang "Saan napunta?", isang listahan na sumasagot sa tanong.
 
 **3 importanteng file**
 
-- `src/app/globals.css`: ang mga kulay at anino. Isang palit dito, buong app ang susunod.
+- `src/app/globals.css`: ang mga kulay. Isang palit dito, buong app ang susunod.
 - `e2e/look.spec.ts`: binubuksan ang bawat page sa 14 na laki at tinitingnan kung may lumalampas, naputol, sobrang liit, o malabong text.
-- `scripts/screens.mjs`: kumukuha ng pictures ng demo para sa landing page.
+- `src/components/home/HomeView.tsx`: ang dashboard. Huling naglo-load ang charts para mauna ang mga numero.
 
-**Pinakamahirap na desisyon:** Itatago ba ang mga chart? Maganda ang donut, pero hindi nito sinasabi kung ano ang gagawin mo. Ang listahan na may "₱770 noong isang buwan" sa ilalim ay may sagot agad. Kaya listahan ang natira, at gumaan pa ang app.
+**Pinakamahirap na desisyon:** Paano ibabalik ang dating itsura nang hindi nawawala ang mga bagong feature? Hindi puwedeng ibalik na lang ang lumang files, dahil kasama roong mawawala ang quick add at offline. Kaya ang mga kulay, card at button lang ang pinalitan, at hindi ginalaw ang logic.
 
 **Ano ang puwedeng masira**
 
-- Kapag binago ang app at hindi pinatakbo ang `npm run screens`, luma ang pictures sa landing page.
+- Luma ang pictures sa landing page: wala pa roon ang Pwede pa, bills at utang.
 - Ang bagong kulay ay puwedeng maging malabo sa dark mode. Sasabihin ng test.
 
 **3 tanong**
 
 1. Bakit ikinukumpara ang Jan 1 hanggang 4 sa Dec 1 hanggang 4, at hindi sa buong December?
 2. Bakit mahalaga ang contrast ng text?
-3. Bakit galing sa demo ang pictures at hindi sa totoong account?
+3. Bakit huling naglo-load ang charts?
 
 **Mga sagot**
 
