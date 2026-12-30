@@ -87,6 +87,7 @@
 .entryText { flex: 1 1 4rem; min-width: 0; }
 .entryTitle { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .entryMeta { display: block; font-size: 0.875rem; color: var(--soft); overflow-wrap: anywhere; }
+.unsent { display: block; font-size: 0.875rem; font-weight: 600; color: var(--blue-text); }
 .entryAmount { margin-left: auto; font-size: min(1.0625rem, 5.5vw); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .entryAmount[data-type="income"] { color: var(--blue-text); }
 

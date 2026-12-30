@@ -39,6 +39,12 @@ src/app/
 - Validation lives in `src/lib/schemas.ts` (Zod) and is used through `useForm()`. Raw errors go through `friendlyError()`, never straight to the screen.
 - Dates are `YYYY-MM-DD` strings in Philippine time: use `src/lib/dates.ts`, not `new Date().toISOString()`. Sum money with `sumPesos()`.
 
+### Without signal
+
+- New entries go through `EntryContext`: kept on the phone (`src/lib/device.ts`), shown, then sent. An entry waits until the database accepts or refuses it (`wasRefused` in `src/lib/outbox.ts`).
+- `src/sw.js` keeps the pages. A new page in the app must be added to its list.
+- Logging out clears everything `device.ts` keeps.
+
 ### AI Insights
 
 The server builds the prompt from the user's own totals per category, with a daily limit. Free models retire often: the list is in `src/lib/openrouter.ts`, with `openrouter/free` as the safety net. If what is sent changes, update `/privacy`.

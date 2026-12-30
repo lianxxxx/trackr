@@ -47,6 +47,9 @@ export function useCollection<T extends { id: string }>(config: Config) {
   const query = useQuery({
     queryKey: [table, user.id],
     queryFn: async () => {
+      // The database does not know about unsent entries, so its numbers would be
+      // wrong. Keep the ones on the screen until those are sent.
+      if (table === "transactions" || table === "accounts") await settled();
       const list = await store.list(table);
       return (sort ? sort(list) : list).map(fromRow);
     },

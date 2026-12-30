@@ -18,6 +18,7 @@ A money tracker for the Philippines. It answers one question: magkano pa ang pwe
 - **Accounts, goals and insights:** where the money is, what you save for, and where it went
 - **AI Insights:** a short report from free AI models. Only totals per category are sent
 - **Your data:** export to CSV, change your password, or delete your account and everything in it
+- **Without signal:** installs to the home screen, opens offline, and sends your entries later, once each
 - **Light and dark, phone and laptop**
 
 Try it without an account: [trackr.leyanne.com/demo](https://trackr.leyanne.com/demo). The data there is made up and stays in your browser.

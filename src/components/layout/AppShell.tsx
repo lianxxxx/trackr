@@ -7,8 +7,10 @@ import { LuPanelLeftOpen } from "react-icons/lu";
 import { TbLogout } from "react-icons/tb";
 import QuickAdd from "@/components/home/QuickAdd";
 import s from "@/components/home/money.module.css";
+import KeepOffline from "@/components/layout/KeepOffline";
+import LogoutDialog from "@/components/layout/LogoutDialog";
+import SignalNote from "@/components/layout/SignalNote";
 import TrackrMark from "@/components/TrackrMark";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import { EntryProvider } from "@/context/EntryContext";
@@ -21,7 +23,7 @@ import { mainItems, moreItems, morePage, type NavItem } from "@/lib/navItems";
 /** The frame of every page: brand, navigation, and quick add in thumb reach. */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { collapsed, toggle } = useSidebarCollapsed();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { demo } = useStore();
   const more = useMoreItems();
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -82,19 +84,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
         <div className={s.bar}>
+          <SignalNote />
           <QuickAdd />
           <Nav items={[...mainItems, morePage]} className={s.tabs} />
         </div>
-        {confirmLogout && (
-          <ConfirmDialog
-            title="Log out?"
-            description="You'll go back to the login page."
-            confirmLabel="Log out"
-            icon={<TbLogout size={18} />}
-            onClose={() => setConfirmLogout(false)}
-            onConfirm={logout}
-          />
-        )}
+        {confirmLogout && <LogoutDialog onClose={() => setConfirmLogout(false)} />}
+        {!demo && <KeepOffline />}
       </div>
     </EntryProvider>
   );

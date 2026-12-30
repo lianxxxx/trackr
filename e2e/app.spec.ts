@@ -1,42 +1,8 @@
 import type { Page } from "@playwright/test";
+import { keepNothing, number, openMore, quickAdd, register, setUp } from "./setup";
 import { expect, test } from "./test";
 
 // The real app, on a made-up Supabase that runs the real migrations.
-
-const number = (page: Page) => page.locator("main strong").first();
-const quickAdd = (page: Page) => page.getByLabel("Magdagdag ng gastos o pasok");
-
-/** On a phone these pages are behind "Iba pa". */
-async function openMore(page: Page, name: string) {
-  const link = page.getByRole("link", { name, exact: true }).filter({ visible: true });
-  const more = page.getByRole("link", { name: "Iba pa" });
-  if (await more.isVisible()) await more.click();
-  await link.click();
-}
-
-async function register(page: Page) {
-  await page.goto("/register");
-  await page.getByLabel("Name").fill("Ana");
-  await page.getByLabel("Email").fill(`ana-${crypto.randomUUID()}@example.com`);
-  await page.getByLabel("Password", { exact: true }).fill("mahabang-password");
-  await page.getByLabel(/confirm|repeat|again/i).fill("mahabang-password");
-  await page.getByRole("button", { name: /create|sign up/i }).click();
-  await expect(page.getByRole("heading", { name: /Magkano ang pwede/ })).toBeVisible();
-}
-
-/** Pay in 10 days and 1,000 in cash, so the number is 100. */
-async function setUp(page: Page) {
-  await register(page);
-  await page.getByLabel("Hindi pare-pareho").check();
-  const until = await page.evaluate(() => {
-    const last = new Date(Date.now() + 9 * 864e5);
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(last);
-  });
-  await page.getByLabel(/Hanggang kailan/).fill(until);
-  await page.getByLabel("Cash (₱)", { exact: true }).fill("1000");
-  await page.getByRole("button", { name: "Ipakita ang number" }).click();
-  await expect(number(page)).toContainText("100");
-}
 
 test("a new user gets the number from two questions, then adds a coffee in one line", async ({ page }) => {
   await register(page);
@@ -71,16 +37,26 @@ test("entries, undo and balances are saved in the database", async ({ page }) =>
   await expect(page.locator("main li").filter({ hasText: "Cash" })).toContainText("₱970");
 });
 
-test("an entry that can't be saved is taken back, and the user is told", async ({ page }) => {
+test("an entry the database refuses is taken back, and the user is told", async ({ page }) => {
   await setUp(page);
   await page.route("**/rest/v1/transactions*", (route) =>
-    route.request().method() === "POST" ? route.abort() : route.fallback(),
+    route.request().method() === "POST"
+      ? route.fulfill({ status: 409, json: { code: "23503", message: "no such account" } })
+      : route.fallback(),
   );
   await quickAdd(page).fill("30 kape");
   await quickAdd(page).press("Enter");
-  await expect(page.getByText(/Kape: Can't reach Trackr/)).toBeVisible();
+  await expect(page.getByText(/Kape: That account no longer exists/)).toBeVisible();
   await expect(number(page)).toContainText("100");
   await expect(page.getByRole("button", { name: "Ibalik" })).toHaveCount(0);
+  // It is still there after closing the app, and can be let go.
+  await page.reload();
+  await expect(page.getByText("Hindi na-save: Kape, ₱30.")).toBeVisible();
+  await expect(number(page)).toContainText("100");
+  await page.unroute("**/rest/v1/transactions*");
+  await page.getByRole("button", { name: "Ulitin" }).click();
+  await expect(number(page)).toContainText("70");
+  await expect(page.getByText("Hindi na-save")).toHaveCount(0);
 });
 
 test("the payday and savings can be changed later", async ({ page }) => {
@@ -195,13 +171,12 @@ test("an entry that did not get through can be sent again, once", async ({ page 
   }, { times: 1 });
   await quickAdd(page).fill("30 kape");
   await quickAdd(page).press("Enter");
-  await expect(page.getByText("Hindi na-save: Kape, ₱30.")).toBeVisible();
-  // Another entry in between must not make it go away.
+  await expect(page.getByText(/1 entry ang hindi pa naipapadala/)).toBeVisible();
+  await page.getByRole("button", { name: "Ipadala" }).click();
+  await expect(page.getByText(/hindi pa naipapadala/i)).toHaveCount(0);
   await quickAdd(page).fill("10 taho");
   await quickAdd(page).press("Enter");
-  await page.getByRole("button", { name: "Ulitin" }).click();
-  await expect(page.getByText("Hindi na-save")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Ibalik" })).toBeVisible();
+  await expect(number(page)).toContainText("60");
   await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(number(page)).toContainText("60");
@@ -216,6 +191,7 @@ test("quick add waits for the accounts instead of saving without one", async ({ 
     await wait;
     await route.fallback();
   });
+  await keepNothing(page);
   await page.reload();
   await quickAdd(page).fill("30 kape");
   await quickAdd(page).press("Enter");
@@ -252,6 +228,7 @@ test("setup sent twice keeps what was typed last", async ({ page }) => {
 test("the payday form stays closed when the saved one can't be loaded", async ({ page }) => {
   await setUp(page);
   await page.route("**/rest/v1/money_settings*", (route) => route.abort());
+  await keepNothing(page);
   await page.goto("/settings");
   // It loads, tries again a few times, then gives up.
   const row = page.getByRole("button", { name: /Sahod at ipon/ });

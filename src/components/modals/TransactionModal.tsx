@@ -12,7 +12,7 @@ import {
   TextField,
 } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
-import { useForm, type Attempt } from "@/hooks/useForm";
+import { useForm } from "@/hooks/useForm";
 import type { TransactionInput } from "@/hooks/useTransactions";
 import { categoriesFor } from "@/lib/categories";
 import { todayISO } from "@/lib/dates";
@@ -39,7 +39,7 @@ interface Props {
   initial?: Partial<TransactionInput>;
   accounts: Account[];
   onClose: () => void;
-  onSave: (data: TransactionInput, attempt: Attempt) => Promise<void>;
+  onSave: (data: TransactionInput) => Promise<void>;
 }
 
 export default function TransactionModal({
@@ -71,8 +71,8 @@ export default function TransactionModal({
       // null unlinks. undefined means it was never linked, so leave it out.
       accountId: accountId || (editing?.accountId ? null : undefined),
     }),
-    onSubmit: async (data, attempt) => {
-      await onSave(data, attempt);
+    onSubmit: async (data) => {
+      await onSave(data);
       onClose();
     },
   });

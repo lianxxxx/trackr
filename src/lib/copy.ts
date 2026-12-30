@@ -246,6 +246,14 @@ export const copy = {
     return `${araw(days)} pa`;
   },
 
+  offline: {
+    none: "Walang signal. Huling nakuha ang nakikita mo. Puwede ka pa ring maglista.",
+    waiting: (n: number) =>
+      `${n} entry ang hindi pa naipapadala. Nakatago dito sa phone, kusang ipapadala pag may signal.`,
+    unsent: "Hindi pa naipapadala",
+    send: "Ipadala",
+  },
+
   form: {
     required: "Kailangan ito.",
     amount: "Maglagay ng halagang higit sa 0.",

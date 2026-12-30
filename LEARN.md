@@ -179,3 +179,32 @@ Mga natutunan sa bawat step ng Trackr v2. Sabihin ang "quiz me" para sa mga tano
 1. Kung apat na araw laban sa buong buwan, laging mukhang nakatipid ka. Hindi patas.
 2. Maraming gumagamit ng phone sa ilalim ng araw o malabo ang mata. Kung hindi mabasa, walang silbi ang ganda.
 3. Totoong pera at pangalan ang nasa account. Ang demo ay gawa-gawa lahat, at laging pareho ang itsura.
+
+## Step 7: Kahit walang signal
+
+**Ano ang ginawa:** Puwedeng i-install ang Trackr sa home screen. Bumubukas ito kahit walang signal, ipinapakita ang huling numbers, at puwede ka pa ring maglista. Kusang ipinapadala ang mga entry pagbalik ng signal.
+
+**3 importanteng file**
+
+- `src/context/EntryContext.tsx`: ang pila. Itinatago muna sa phone ang entry, saka ipinapakita, saka ipinapadala.
+- `src/lib/device.ts`: ang tinatago sa phone (IndexedDB), at ang pagbura nito sa logout.
+- `src/sw.js`: ang service worker. Maliit na program sa browser na nagtatago ng pages para bumukas kahit offline.
+
+**Pinakamahirap na desisyon:** Ano ang paniniwalaan kapag may entry na hindi pa naipapadala: ang phone o ang database? Hindi pa alam ng database ang entry, kaya mali pa ang balance nito. Kaya hindi muna tinatanggap ang numbers ng database hanggang maipadala lahat. Hindi tumatalon ang number mo.
+
+**Ano ang puwedeng masira**
+
+- Kapag may bagong page, idagdag ito sa listahan sa `src/sw.js`. Kung hindi, hindi ito bubukas offline.
+- Kapag walang login, ang sagot ng database ay "walang laman", hindi error. Kung paniniwalaan, magmumukhang ubos ang pera mo. Kaya hinaharang ito sa `src/lib/supabase.ts`.
+
+**3 tanong**
+
+1. Paano naging isang beses lang ang pagdating ng entry kahit tatlong beses ipinadala?
+2. Bakit hindi gumagana offline ang pag-edit?
+3. Bakit burado ang data sa phone pag nag-logout?
+
+**Mga sagot**
+
+1. May id na ito mula sa phone. Ang database ay tumatanggap ng isang row lang bawat id. Ang pangalawa ay tinatanggihan, at alam ng app na ang ibig sabihin noon ay nakarating na.
+2. Baka binago na ang parehong entry sa ibang phone. Kailangan pang pumili kung sino ang susundin. Bagong entry ay walang kaaway, kaya ligtas.
+3. Baka hiram ang phone, o ibebenta. Pera mo iyon, kaya walang dapat maiwan.

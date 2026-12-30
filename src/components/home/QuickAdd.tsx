@@ -232,8 +232,8 @@ export default function QuickAdd() {
           initial={{ title: parsed.title, amount: parsed.amount ?? undefined, type, category, date: parsed.date, accountId }}
           accounts={accounts}
           onClose={() => setFull(false)}
-          onSave={async (entry, attempt) => {
-            await addFull(entry, attempt);
+          onSave={async (entry) => {
+            await addFull(entry);
             change("");
           }}
         />

@@ -10,6 +10,7 @@ import { useMounted } from "@/hooks/useMounted";
 import { todayISO } from "@/lib/dates";
 import { demoData, type Mood } from "@/lib/demo";
 import { createDemoStore } from "@/lib/demoStore";
+import { memoryOutbox } from "@/lib/outbox";
 
 interface DemoValue {
   mood: Mood;
@@ -44,7 +45,7 @@ function DemoState({ children }: { children: React.ReactNode }) {
     }),
     [run, router],
   );
-  const data = useMemo(() => ({ store, demo: true }), [store]);
+  const data = useMemo(() => ({ store, outbox: memoryOutbox(), demo: true }), [store]);
   const value = useMemo(
     () => ({ mood, setMood: (next: Mood) => setState(start(next, run + 1)) }),
     [mood, run],

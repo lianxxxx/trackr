@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { Outbox } from "@/lib/outbox";
 import type { Store } from "@/lib/store";
 
 interface StoreValue {
   store: Store;
+  outbox: Outbox;
   demo: boolean;
 }
 

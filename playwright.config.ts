@@ -22,7 +22,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   workers: process.env.CI ? 2 : 4,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
-  use: { baseURL, trace: "retain-on-failure", timezoneId: "Asia/Manila" },
+  // Only e2e/offline.spec.ts lets it run. Everywhere else it would hide requests.
+  use: { serviceWorkers: "block", baseURL, trace: "retain-on-failure", timezoneId: "Asia/Manila" },
   projects: [
     { name: "phone-light", use: { ...phone, storageState: theme("light") } },
     { name: "phone-dark", use: { ...phone, storageState: theme("dark") } },

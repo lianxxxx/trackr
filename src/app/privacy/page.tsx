@@ -42,6 +42,7 @@ const sections = [
     title: "What stays in your browser",
     body: [
       "Your login session, your light or dark theme, and whether the sidebar is collapsed. Logging out clears the session.",
+      "So Trackr can open without signal, your browser also keeps a copy of the data it last loaded, and the entries that were not sent yet. This copy is not locked with its own password, so anyone who can use your unlocked phone could see it. Logging out deletes it. If your login ends by itself, only the unsent entries stay, for when you log in again.",
       "The demo uses made-up data. What you type there stays in that tab and is gone when you refresh.",
     ],
   },

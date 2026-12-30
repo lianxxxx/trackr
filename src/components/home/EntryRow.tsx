@@ -1,4 +1,6 @@
 import { transactionIcon } from "@/components/ui/categoryIcons";
+import { useEntry } from "@/context/EntryContext";
+import { copy } from "@/lib/copy";
 import { formatPeso } from "@/lib/money";
 import type { Transaction } from "@/lib/types";
 import s from "./money.module.css";
@@ -16,6 +18,7 @@ export default function EntryRow({
   before?: React.ReactNode;
   after?: React.ReactNode;
 } & React.ComponentProps<"li">) {
+  const { waiting } = useEntry();
   return (
     <li {...props}>
       {before}
@@ -27,6 +30,9 @@ export default function EntryRow({
         <span className={s.entryMeta}>
           {[t.category, account, t.note].filter(Boolean).join(" · ")}
         </span>
+        {waiting.some((item) => item.id === t.id) && (
+          <span className={s.unsent}>{copy.offline.unsent}</span>
+        )}
       </span>
       <span className={s.entryAmount} data-type={t.type}>
         {t.type === "income" ? "+" : ""}

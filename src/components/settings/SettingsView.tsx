@@ -6,6 +6,7 @@ import {
   TbCalendarDollar,
   TbChevronRight,
   TbCurrencyPeso,
+  TbDeviceMobile,
   TbDownload,
   TbLock,
   TbLogout,
@@ -20,7 +21,7 @@ import {
   NameModal,
   PasswordModal,
 } from "@/components/settings/SettingsModals";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import LogoutDialog from "@/components/layout/LogoutDialog";
 import IconTile from "@/components/ui/IconTile";
 import PageHeader from "@/components/ui/PageHeader";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -75,7 +76,7 @@ const chevron = (
 );
 
 export default function SettingsView() {
-  const { user, displayName, logout } = useAuth();
+  const { user, displayName } = useAuth();
   const { transactions, loading } = useTransactions();
   const { accounts, ...accountsQuery } = useAccounts();
   const money = useMoneySettings();
@@ -171,6 +172,15 @@ export default function SettingsView() {
           </div>
           <div className={rowLayout}>
             <IconTile>
+              <TbDeviceMobile size={18} />
+            </IconTile>
+            <RowText
+              title="Put Trackr on your home screen"
+              detail="iPhone: Share in Safari, then Add to Home Screen. Android: the Chrome menu, then Add to Home screen."
+            />
+          </div>
+          <div className={rowLayout}>
+            <IconTile>
               <TbCurrencyPeso size={18} />
             </IconTile>
             <RowText title="Currency" detail="Philippine peso (₱)" />
@@ -260,16 +270,7 @@ export default function SettingsView() {
       {open === "name" && <NameModal onClose={close} />}
       {open === "password" && <PasswordModal onClose={close} />}
       {open === "delete" && <DeleteAccountModal onClose={close} />}
-      {open === "logout" && (
-        <ConfirmDialog
-          title="Log out?"
-          description="You'll go back to the login page."
-          confirmLabel="Log out"
-          icon={<TbLogout size={18} />}
-          onClose={close}
-          onConfirm={logout}
-        />
-      )}
+      {open === "logout" && <LogoutDialog onClose={close} />}
     </div>
   );
 }

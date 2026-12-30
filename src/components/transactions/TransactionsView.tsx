@@ -170,8 +170,8 @@ export default function TransactionsView() {
           editing={form.editing}
           accounts={accounts}
           onClose={() => setForm(null)}
-          onSave={(data, attempt) =>
-            form.editing ? edit(form.editing.id, data) : add(data, attempt)
+          onSave={(data) =>
+            form.editing ? edit(form.editing.id, data) : add(data)
           }
         />
       )}
