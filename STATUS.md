@@ -14,7 +14,8 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 
 ## Now
 
-- Waiting for Lian to pick a look. Then step 3, the database.
+- Lian did not want the flat looks and asked for one based on the current Trackr, with depth. It is `/demo/trackr`: same blue, slate, DM Serif and pills, with raised and pressed pieces. Waiting for Lian's yes.
+- After the yes: write `DESIGN.md` from it, then step 3, the database.
 
 ## After the choice
 
@@ -36,7 +37,7 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 
 ## Needs Lian
 
-- Pick one of the three looks at `/demo`, or a mix.
+- Say yes or what to change on `/demo/trackr`.
 
 ## New packages
 

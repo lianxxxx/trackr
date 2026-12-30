@@ -149,3 +149,6 @@
   .tabs { margin: 0; }
   .tabs a { padding-inline: 0.5rem; }
 }
+
+/* Keyboard focus must not land behind the quick add bar. */
+.look main :is(a, summary, input) { scroll-margin-bottom: 11rem; }

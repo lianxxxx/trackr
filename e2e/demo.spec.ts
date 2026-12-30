@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test";
 
-const LOOKS = ["kalendaryo", "byahe", "kwaderno"];
+const LOOKS = ["trackr", "kalendaryo", "byahe", "kwaderno"];
 const WIDTHS = [320, 360, 390, 430, 768, 899, 900, 1024, 1280, 1440, 1920];
 
 const SIZES = [
@@ -104,6 +104,21 @@ for (const look of LOOKS) {
       await mood.selectOption("kulang");
       expect(await bigNumber(page)).toBe(0);
       await expect(page.getByText(/^Kulang ng ₱/).first()).toBeVisible();
+    });
+
+    test("keyboard focus is never behind the quick add", async ({ page }) => {
+      await page.goto(`/demo/${look}`);
+      await page.getByLabel("Sitwasyon").focus();
+      for (let i = 0; i < 8; i++) {
+        await page.keyboard.press("Tab");
+        const covered = await page.evaluate(() => {
+          const el = document.activeElement!;
+          const bar = document.querySelector("form")!.parentElement!.parentElement!;
+          if (!el.closest("main") || bar.contains(el)) return false;
+          return el.getBoundingClientRect().bottom > bar.getBoundingClientRect().top;
+        });
+        expect(covered, await page.evaluate(() => document.activeElement?.textContent)).toBe(false);
+      }
     });
 
     test("the list can be searched", async ({ page }) => {

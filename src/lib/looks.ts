@@ -1,5 +1,10 @@
-// The three directions for v2. Two of them go away once Lian picks.
+// The directions for v2. All but one go away once Lian picks.
 export const LOOKS = [
+  {
+    name: "trackr",
+    title: "Trackr",
+    line: "Ang dating Trackr, may lalim na. Isang bar bawat araw hanggang sahod.",
+  },
   {
     name: "kalendaryo",
     title: "Kalendaryo",
