@@ -114,9 +114,11 @@ function Home({ base }: { base: string }) {
 
 /** One bar per day until payday: raised while there is money, sunken after. */
 function Days({ days, out }: { days: HomeDay[]; out: boolean }) {
-  const outAt = out ? 0 : days.findIndex((d) => d.runsOut);
+  const outAt = days.findIndex((d) => d.runsOut);
+  const emptyFrom = out ? 0 : outAt;
   const end = days.length - 1;
-  const pin = outAt > 0 ? outAt : end;
+  const runsOut = !out && outAt >= 0;
+  const pin = runsOut ? outAt : end;
   const events = days.flatMap((day) =>
     [
       ...day.bills.map((b) => ({ name: b.title, amount: formatPeso(b.amount), kind: "bill" })),
@@ -126,19 +128,20 @@ function Days({ days, out }: { days: HomeDay[]; out: boolean }) {
   );
   return (
     <section className={s.tray} aria-label={copy.route.calendar}>
-      <div aria-hidden className={s.days}>
-        <p
-          className={s.bubble}
-          data-out={outAt > 0 || undefined}
-          style={{ "--at": (pin + 0.5) / days.length } as React.CSSProperties}
-        >
-          {outAt > 0 ? copy.route.outOn(days[pin].date) : copy.route.paydayOn(days[end].date)}
+      <div
+        aria-hidden
+        className={s.days}
+        data-out={runsOut || undefined}
+        style={{ "--at": (pin + 0.5) / days.length } as React.CSSProperties}
+      >
+        <p className={s.bubble}>
+          {runsOut ? copy.route.outOn(days[pin].date) : copy.route.paydayOn(days[end].date)}
         </p>
         <ol className={s.track}>
           {days.map((day, i) => (
             <li
               key={day.date}
-              data-empty={(outAt >= 0 && i >= outAt && i < end) || undefined}
+              data-empty={(emptyFrom >= 0 && i >= emptyFrom && i < end) || undefined}
               data-payday={day.isPayday || undefined}
             />
           ))}

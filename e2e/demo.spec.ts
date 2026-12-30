@@ -106,6 +106,21 @@ for (const look of LOOKS) {
       await expect(page.getByText(/^Kulang ng ₱/).first()).toBeVisible();
     });
 
+    test("keyboard focus is never behind the quick add", async ({ page }) => {
+      await page.goto(`/demo/${look}`);
+      await page.getByLabel("Sitwasyon").focus();
+      for (let i = 0; i < 8; i++) {
+        await page.keyboard.press("Tab");
+        const covered = await page.evaluate(() => {
+          const el = document.activeElement!;
+          const bar = document.querySelector("form")!.parentElement!.parentElement!;
+          if (!el.closest("main") || bar.contains(el)) return false;
+          return el.getBoundingClientRect().bottom > bar.getBoundingClientRect().top;
+        });
+        expect(covered, await page.evaluate(() => document.activeElement?.textContent)).toBe(false);
+      }
+    });
+
     test("the list can be searched", async ({ page }) => {
       await page.goto(`/demo/${look}/listahan`);
       await page.getByLabel("Hanapin").fill("sapatos");
