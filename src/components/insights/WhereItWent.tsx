@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { TbChevronLeft, TbChevronRight } from "react-icons/tb";
+import { TbChevronLeft, TbChevronRight, TbReceipt } from "react-icons/tb";
+import ResiboModal from "@/components/insights/ResiboModal";
 import s from "@/components/home/money.module.css";
+import Button from "@/components/ui/Button";
 import { copy } from "@/lib/copy";
 import { monthKey, monthLabel, shiftMonth } from "@/lib/dates";
 import { formatPeso, sumPesos } from "@/lib/money";
@@ -23,6 +25,7 @@ export default function WhereItWent({
 }) {
   const current = monthKey(today);
   const [month, setMonth] = useState(current);
+  const [printing, setPrinting] = useState(false);
   const { total, before, categories } = monthSpending(transactions, month, today);
   const most = Math.max(...categories.map((c) => c.value), 1);
   const last = monthLabel(shiftMonth(month, -1), true);
@@ -75,6 +78,11 @@ export default function WhereItWent({
             </li>
           ))}
         </ul>
+        {total > 0 && (
+          <Button variant="secondary" className="mt-6 w-full" onClick={() => setPrinting(true)}>
+            <TbReceipt size={20} aria-hidden /> {copy.resibo.open}
+          </Button>
+        )}
       </section>
       {months.length > 0 && (
         <section className={s.card}>
@@ -97,6 +105,14 @@ export default function WhereItWent({
             })}
           </ul>
         </section>
+      )}
+      {printing && (
+        <ResiboModal
+          transactions={transactions}
+          month={month}
+          today={today}
+          onClose={() => setPrinting(false)}
+        />
       )}
     </div>
   );

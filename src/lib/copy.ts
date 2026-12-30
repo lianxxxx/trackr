@@ -361,6 +361,37 @@ export const copy = {
     demo: "Sa sariling account, may AI din na babasa ng buwan mo. Kabuuan lang ng bawat kategorya ang nakikita nito.",
   },
 
+  resibo: {
+    title: "Resibo ng buwan",
+    intro: "Picture na puwedeng i-save o ipakita. Hindi ito ipinapadala ng Trackr.",
+    open: "Gawing resibo",
+    show: "Ipakita ang halaga",
+    showHint: "Nakatago ito. Percent lang ang lalabas.",
+    save: "I-save",
+    share: "I-share",
+    failed: "Hindi nagawa ang picture. Subukan ulit.",
+    total: "Total",
+    soFar: (from: string, to: string) => `${from} hanggang ${to}`,
+    times: (n: number) => (n === 1 ? "isang beses" : `${n} beses`),
+    count: (n: number) => `${n === 1 ? "Isang" : n} beses naglabas ng pera`,
+    busiest: (day: number) => `Pinakamaraming bili tuwing ${WEEKDAYS[day]}`,
+    /** Two names for each category. They take turns every month. */
+    items: {
+      Food: ["Busog, salamat", "Kain muna bago lahat"],
+      Transport: ["Lakad sana, kaso init", "Bayad po, makikiabot"],
+      Shopping: ["Deserve ko 'to", "Tiningnan lang dapat"],
+      Bills: ["Adulting fee", "Ilaw ng tahanan, literal"],
+      Health: ["Alaga sa sarili", "Katawan muna"],
+      Entertainment: ["Pangtanggal ng pagod", "Konting saya naman"],
+      Other: ["Kung ano-ano", "Basta, meron"],
+    },
+    thanks: ["Salamat po, naitawid mo ulit!", "Balik po kayo sa sahod."],
+    /** When the money is out. */
+    plainThanks: ["Salamat."],
+    fine: "Hindi ito opisyal na resibo.",
+    made: "trackr.leyanne.com",
+  },
+
   lipat: {
     title: "Lipat pera",
     intro: "Hindi ito gastos o pasok. Ang fee lang ang gastos.",

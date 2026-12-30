@@ -85,3 +85,25 @@ test("a weekly bill turned monthly follows the date on the screen", async ({ pag
   await pay();
   await expect(row).toContainText("Feb 6");
 });
+
+test("the month becomes a receipt, with amounts only when asked", async ({ page }) => {
+  await page.goto("/demo/insights");
+  await page.getByRole("button", { name: "Gawing resibo" }).click();
+  const receipt = page.getByRole("img", { name: /Resibo/ });
+  await expect(receipt).toHaveAttribute("aria-label", /Food, \d+ beses: \d+%/);
+  await expect(receipt).not.toHaveAttribute("aria-label", /₱/);
+  const size = () => receipt.evaluate((c: HTMLCanvasElement) => c.height);
+  await expect.poll(size).toBeGreaterThan(1000);
+  await page.getByLabel(/Ipakita ang halaga/).check();
+  await expect(receipt).toHaveAttribute("aria-label", /Total: ₱/);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "I-save" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^trackr-resibo-\d{4}-\d{2}\.png$/);
+  if (process.env.SHOTS) await file.saveAs(`${process.env.SHOTS}/resibo.png`);
+  // Hidden again the next time.
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Gawing resibo" }).click();
+  await expect(page.getByLabel(/Ipakita ang halaga/)).not.toBeChecked();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/resibo-${test.info().project.name}.png` });
+});
