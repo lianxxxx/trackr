@@ -208,3 +208,32 @@ Mga natutunan sa bawat step ng Trackr v2. Sabihin ang "quiz me" para sa mga tano
 1. May id na ito mula sa phone. Ang database ay tumatanggap ng isang row lang bawat id. Ang pangalawa ay tinatanggihan, at alam ng app na ang ibig sabihin noon ay nakarating na.
 2. Baka binago na ang parehong entry sa ibang phone. Kailangan pang pumili kung sino ang susundin. Bagong entry ay walang kaaway, kaya ligtas.
 3. Baka hiram ang phone, o ibebenta. Pera mo iyon, kaya walang dapat maiwan.
+
+## Step 8: Buwanang resibo
+
+**Ano ang ginawa:** Sa Insights, may "Gawing resibo". Nagiging mahabang resibo ang buwan mo, na puwedeng i-save o i-share bilang picture.
+
+**3 importanteng file**
+
+- `src/lib/resibo.ts`: kung ano ang nakasulat sa resibo. Walang drawing dito, kaya madaling i-test.
+- `src/components/insights/drawReceipt.ts`: ang nagdo-drawing sa canvas.
+- `src/lib/copy.ts`: ang mga nakakatawang linya, sa `resibo`. Puwede mong palitan.
+
+**Pinakamahirap na desisyon:** Ano ang hindi dapat lumabas sa picture? Kapag na-share na, hindi na mababawi. Kaya percent muna ang lumalabas, at kahit ang category na ikaw ang nag-type ay nagiging "Other", dahil baka pangalan iyon ng tao.
+
+**Ano ang puwedeng masira**
+
+- Kapag nagdagdag ng bagong category, kailangan din ng nakakatawang pangalan sa `copy.ts`. Sasabihin ng TypeScript o ng test.
+- Ang letra sa canvas ay kailangang hintaying mag-load. Kung hindi, ibang font ang lalabas.
+
+**3 tanong**
+
+1. Bakit hindi puwedeng basta i-round ang bawat percent?
+2. Bakit walang biro kapag ubos na ang pera?
+3. Bakit hiwalay ang `resibo.ts` at `drawReceipt.ts`?
+
+**Mga sagot**
+
+1. Tatlong pantay na gastos ay 33% bawat isa, 99% lang ang total. Kaya ibinibigay ang kulang sa may pinakamalaking sobra: 34, 33, 33.
+2. Nakaka-stress na iyon. Ang biro ay para sa magaan na araw, hindi para sa may problema.
+3. Ang una ay may tamang sagot, kaya may test. Ang pangalawa ay itsura, kaya tinitingnan ng mata.

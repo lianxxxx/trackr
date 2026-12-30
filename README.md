@@ -15,6 +15,7 @@ A money tracker for the Philippines. It answers one question: magkano pa ang pwe
 - **Bills:** weekly, monthly or yearly, with "Bayad na" and a calendar file for reminders
 - **Utang:** both ways, with part payments and a polite reminder to copy or share
 - **Lipat pera:** move money between your accounts. Only the fee counts as spending
+- **Resibo ng buwan:** the month as a store receipt picture, with amounts hidden unless you turn them on
 - **Accounts, goals and insights:** where the money is, what you save for, and where it went
 - **AI Insights:** a short report from free AI models. Only totals per category are sent
 - **Your data:** export to CSV, change your password, or delete your account and everything in it

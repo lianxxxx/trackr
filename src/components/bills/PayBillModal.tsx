@@ -41,7 +41,10 @@ export default function PayBillModal({
       accountId: bill.accountId ?? usualAccount(accounts, transactions) ?? "",
     },
     prepare: (v) => ({ ...v, accountId: v.accountId || null }),
-    onSubmit: async (payment, { id }) => {
+    onSubmit: async (payment, { id, again }) => {
+      // The try before this one may have been saved, with only its answer lost.
+      // Taking it back makes the bill unpaid again, so what is typed now counts.
+      if (again) await store.remove("transactions", [id]);
       const paid = await store.payBill({ id, billId: bill.id, due: bill.dueDate, ...payment });
       onClose();
       await queryClient.invalidateQueries();

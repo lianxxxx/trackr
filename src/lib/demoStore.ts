@@ -113,7 +113,16 @@ export function createDemoStore(start: MoneyData): Store {
       const row = find(table, id);
       if (!row) return;
       apply(table, row, -1);
+      const before = { ...row };
       Object.assign(row, changes);
+      if (
+        table === "bills" &&
+        before.repeat === "weekly" &&
+        row.repeat !== "weekly" &&
+        row.due_date === before.due_date
+      ) {
+        row.due_day = Number(String(row.due_date).slice(8));
+      }
       apply(table, row, 1);
     },
     remove: async (table, ids) => {

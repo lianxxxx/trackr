@@ -1,9 +1,12 @@
 import type { Page } from "@playwright/test";
+import { quickAdd, setUp } from "./setup";
 import { expect, test } from "./test";
 
 const APP = ["", "/transactions", "/bills", "/utang", "/account", "/goals", "/insights", "/more"].map(
   (path) => `/demo${path}`,
 );
+/** These need a login. */
+const PRIVATE = ["/settings", "/insights"];
 const PUBLIC = ["/", "/login", "/register", "/forgot-password", "/privacy", "/nowhere"];
 
 const WIDTHS = [320, 360, 390, 430, 767, 768, 899, 900, 1024, 1280, 1440, 1920];
@@ -14,18 +17,22 @@ const SIZES = [
   [390, 844, "32px"] as const,
 ];
 
-const quickAdd = (page: Page) => page.getByLabel("Magdagdag ng gastos o pasok");
 
 async function open(page: Page, path: string) {
+  if (PRIVATE.includes(path)) {
+    await setUp(page);
+    await quickAdd(page).fill("30 kape");
+    await quickAdd(page).press("Enter");
+  }
   await page.goto(path);
-  if (path.startsWith("/demo")) {
+  if (path.startsWith("/demo") || PRIVATE.includes(path)) {
     await quickAdd(page).fill("1,234,567.89 napakahabangpangalanngbinilikonanaman gcash");
   } else {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
 }
 
-for (const path of [...APP, ...PUBLIC]) {
+for (const path of [...APP, ...PRIVATE, ...PUBLIC]) {
   test(`${path} fits every width`, async ({ page }, info) => {
     test.skip(!info.project.name.endsWith("light"), "Sizes are the same in the dark.");
     await open(page, path);
@@ -63,6 +70,7 @@ for (const path of [...APP, ...PUBLIC]) {
   test(`${path} has text that is easy to read`, async ({ page }) => {
     await open(page, path);
     await page.waitForTimeout(400);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/look${path.replaceAll("/", "_")}-${test.info().project.name}.png` });
     const faint = await page.evaluate(() => {
       const paint = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
       const rgba = (color: string) => {

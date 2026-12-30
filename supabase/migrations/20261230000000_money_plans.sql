@@ -452,6 +452,26 @@ revoke all on function public.pay_bill(uuid, date, uuid, numeric, date, uuid)
 grant execute on function public.pay_bill(uuid, date, uuid, numeric, date, uuid)
   to authenticated;
 
+-- A weekly bill moves its date but has no day of the month. When it turns monthly
+-- or yearly, take the day from the date it has now, not from an old screen.
+create or replace function public.bill_day()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.due_date = old.due_date then
+    new.due_day := extract(day from new.due_date)::int;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists bill_day on public.bills;
+create trigger bill_day
+  before update of repeat on public.bills
+  for each row when (old.repeat = 'weekly' and new.repeat <> 'weekly')
+  execute function public.bill_day();
+
 -- Deleting the payment makes the bill unpaid again, unless the bill was changed
 -- or paid again since.
 create or replace function public.unpay_bill()

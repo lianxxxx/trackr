@@ -52,8 +52,9 @@ export default function BillModal({
           // payment made on another phone meanwhile.
           ...(moved && { dueDate }),
           // A bill for the 31st shows Feb 28 in February. It stays on the 31st
-          // unless the date was changed. A weekly bill has no such day.
-          ...((moved || editing?.repeat === "weekly") && { dueDay: day }),
+          // unless the date was changed. When a weekly bill changes to monthly, the
+          // database takes the day from the date it has.
+          ...(moved && { dueDay: day }),
         },
         attempt,
       );

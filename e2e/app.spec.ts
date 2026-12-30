@@ -289,3 +289,29 @@ test("a new name on an old screen does not undo a payment made on another phone"
   const row = page.locator("main li").filter({ hasText: "Maynilad" });
   await expect.poll(async () => (await row.innerText()).replace("Maynilad", "Tubig")).toBe(due);
 });
+
+test("a bill payment sent again after a lost answer counts once, with the new amount", async ({ page }) => {
+  await setUp(page);
+  await page.goto("/bills");
+  await page.getByRole("button", { name: "Dagdag bill" }).first().click();
+  const form = page.getByRole("dialog");
+  await form.locator("[name=title]").fill("Tubig");
+  await form.locator("[name=amount]").fill("400");
+  await form.locator("[type=submit]").click();
+  await expect(form).toHaveCount(0);
+  await page.route("**/rest/v1/rpc/pay_bill*", async (route) => {
+    await route.fetch();
+    await route.abort();
+  }, { times: 1 });
+  await page.getByRole("button", { name: /Bayad na/ }).click();
+  await form.locator("[type=submit]").click();
+  await expect(form.getByRole("alert")).toBeVisible();
+  await form.locator("[name=amount]").fill("350");
+  await form.locator("[type=submit]").click();
+  await expect(form).toHaveCount(0);
+  await page.goto("/transactions");
+  await expect(page.locator("main li").filter({ hasText: "Tubig" })).toHaveCount(1);
+  await expect(page.locator("main li").filter({ hasText: "Tubig" })).toContainText("₱350");
+  await page.goto("/account");
+  await expect(page.locator("main li").filter({ hasText: "Cash" })).toContainText("₱650");
+});

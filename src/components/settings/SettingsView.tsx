@@ -22,7 +22,6 @@ import {
   PasswordModal,
 } from "@/components/settings/SettingsModals";
 import LogoutDialog from "@/components/layout/LogoutDialog";
-import IconTile from "@/components/ui/IconTile";
 import PageHeader from "@/components/ui/PageHeader";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
@@ -46,7 +45,7 @@ function Group({
 }) {
   return (
     <section className={`${card} overflow-hidden`}>
-      <h2 className="font-serif text-lg px-5 pt-4 pb-1">{title}</h2>
+      <h2 className="font-serif text-xl px-5 pt-4 pb-1">{title}</h2>
       <div className="divide-y divide-rule">
         {children}
       </div>
@@ -54,7 +53,7 @@ function Group({
   );
 }
 
-const rowLayout = "flex items-center gap-3 w-full px-5 py-4 text-left";
+const rowLayout = "flex items-center gap-4 w-full px-5 py-4 text-left";
 const rowAction = `${rowLayout} cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-link disabled:opacity-50 disabled:cursor-not-allowed`;
 const rowHover = "hover:bg-well/50";
 const rowDanger =
@@ -63,9 +62,9 @@ const rowDanger =
 function RowText({ title, detail }: { title: string; detail?: string }) {
   return (
     <span className="min-w-0 flex-1">
-      <span className="block text-sm font-medium truncate">{title}</span>
+      <span className="block font-medium wrap-anywhere">{title}</span>
       {detail && (
-        <span className={`block text-xs truncate ${muted}`}>{detail}</span>
+        <span className={`block text-sm wrap-anywhere ${muted}`}>{detail}</span>
       )}
     </span>
   );
@@ -116,16 +115,14 @@ export default function SettingsView() {
   return (
     <div>
       <PageHeader title="Settings" description="Your profile and your data." />
-      <div className="flex flex-col gap-4 max-w-lg">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <Group title="Profile">
           <button
             type="button"
             onClick={() => setOpen("name")}
             className={`${rowAction} ${rowHover}`}
           >
-            <IconTile>
-              <TbUser size={18} />
-            </IconTile>
+            <TbUser size={22} aria-hidden className="shrink-0 text-soft" />
             <RowText title={displayName} detail={user.email} />
             {chevron}
           </button>
@@ -134,9 +131,7 @@ export default function SettingsView() {
             onClick={() => setOpen("password")}
             className={`${rowAction} ${rowHover}`}
           >
-            <IconTile>
-              <TbLock size={18} />
-            </IconTile>
+            <TbLock size={22} aria-hidden className="shrink-0 text-soft" />
             <RowText title="Change password" />
             {chevron}
           </button>
@@ -151,9 +146,7 @@ export default function SettingsView() {
             onClick={() => setOpen("money")}
             className={`${rowAction} ${rowHover}`}
           >
-            <IconTile>
-              <TbCalendarDollar size={18} />
-            </IconTile>
+            <TbCalendarDollar size={22} aria-hidden className="shrink-0 text-soft" />
             <RowText
               title={copy.setup.edit}
               detail="Your payday, savings set aside, and spending accounts"
@@ -164,25 +157,19 @@ export default function SettingsView() {
 
         <Group title="Preferences">
           <div className={rowLayout}>
-            <IconTile>
-              <TbMoon size={18} />
-            </IconTile>
+            <TbMoon size={22} aria-hidden className="shrink-0 text-soft" />
             <RowText title="Dark mode" />
             <ThemeToggle />
           </div>
           <div className={rowLayout}>
-            <IconTile>
-              <TbDeviceMobile size={18} />
-            </IconTile>
+            <TbDeviceMobile size={22} aria-hidden className="shrink-0 text-soft" />
             <RowText
               title="Put Trackr on your home screen"
               detail="iPhone: Share in Safari, then Add to Home Screen. Android: the Chrome menu, then Add to Home screen."
             />
           </div>
           <div className={rowLayout}>
-            <IconTile>
-              <TbCurrencyPeso size={18} />
-            </IconTile>
+            <TbCurrencyPeso size={22} aria-hidden className="shrink-0 text-soft" />
             <RowText title="Currency" detail="Philippine peso (₱)" />
           </div>
         </Group>
@@ -199,9 +186,7 @@ export default function SettingsView() {
             onClick={exportTransactions}
             className={`${rowAction} ${rowHover}`}
           >
-            <IconTile>
-              <TbDownload size={18} />
-            </IconTile>
+            <TbDownload size={22} aria-hidden className="shrink-0 text-soft" />
             <RowText
               title="Export transactions"
               detail="A CSV file for Excel or Google Sheets"
@@ -213,18 +198,14 @@ export default function SettingsView() {
             onClick={exportPlans}
             className={`${rowAction} ${rowHover}`}
           >
-            <IconTile>
-              <TbDownload size={18} />
-            </IconTile>
+            <TbDownload size={22} aria-hidden className="shrink-0 text-soft" />
             <RowText
               title="Export bills, utang and transfers"
               detail="A CSV file with all three"
             />
           </button>
           <Link href="/privacy" className={`${rowAction} ${rowHover}`}>
-            <IconTile>
-              <TbShieldCheck size={18} />
-            </IconTile>
+            <TbShieldCheck size={22} aria-hidden className="shrink-0 text-soft" />
             <RowText
               title="Privacy"
               detail="What Trackr keeps and what it doesn't"
@@ -239,9 +220,7 @@ export default function SettingsView() {
             onClick={() => setOpen("logout")}
             className={`${rowAction} ${rowDanger}`}
           >
-            <IconTile tone="red">
-              <TbLogout size={18} />
-            </IconTile>
+            <TbLogout size={22} aria-hidden className="shrink-0" />
             <RowText title="Log out" />
           </button>
           <button
@@ -249,9 +228,7 @@ export default function SettingsView() {
             onClick={() => setOpen("delete")}
             className={`${rowAction} ${rowDanger}`}
           >
-            <IconTile tone="red">
-              <TbTrash size={18} />
-            </IconTile>
+            <TbTrash size={22} aria-hidden className="shrink-0" />
             <RowText
               title="Delete account"
               detail="Removes your login and all your data"

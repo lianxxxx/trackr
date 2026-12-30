@@ -46,7 +46,7 @@ const PLAIN: Record<string, string[]> = {
   accounts: ["id", "name", "balance"],
   // The database makes the id of a fee, so ids are not compared here.
   transactions: ["title", "amount", "type", "category", "account_id", "bill_id", "transfer_id"],
-  bills: ["id", "title", "due_date"],
+  bills: ["id", "title", "due_date", "due_day"],
   transfers: ["id", "from_account", "to_account", "amount"],
   loans: ["id", "person", "amount", "account_id"],
   loan_payments: ["id", "loan_id", "amount", "account_id"],
@@ -103,6 +103,9 @@ describe("the demo does what the database does", () => {
     await both(async (s) => expect(await s.payBill({ ...pay, id: uuid(31) })).toBe(true));
     await both((s) => s.update("bills", uuid(30), { due_date: "2027-01-06" }));
     await both(async (s) => expect(await s.payBill({ ...pay, id: uuid(32) })).toBe(false));
+    // Now due on the 13th. Turned monthly from a screen that still shows the 6th.
+    await both((s) => s.update("bills", uuid(30), { repeat: "monthly", title: "Load" }));
+    expect((await demo.list("bills")).find((b) => b.id === uuid(30))).toMatchObject({ due_date: "2027-01-13", due_day: 13 });
     await both((s) => s.remove("bills", [uuid(30)]));
     await both((s) => s.remove("transactions", [uuid(31)]));
   });

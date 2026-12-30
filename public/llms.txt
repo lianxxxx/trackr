@@ -14,6 +14,8 @@ Trackr is a web application built by Leyanne Mayo (https://leyannemayo.vercel.ap
 - Utang, both ways, with part payments and a polite reminder message to copy
 - Transfers between your own accounts, never counted as spending
 - Accounts, savings goals, and spending per category compared to last month
+- Monthly receipt: the month as a shareable picture, with percents instead of amounts
+- Works without signal, and installs to the home screen
 - AI Insights: a short read of the month, from totals per category only
 
 ## Pages

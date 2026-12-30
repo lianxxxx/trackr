@@ -1,4 +1,4 @@
-import { monthKey, monthLabel, shiftMonth, todayISO } from "@/lib/dates";
+import { monthKey, shiftMonth, todayISO } from "@/lib/dates";
 import { sumPesos } from "@/lib/money";
 import type { Transaction } from "@/lib/types";
 
@@ -24,7 +24,6 @@ export function inMonth<T extends Entry>(entries: T[], key: string): T[] {
 
 export interface MonthPoint {
   key: string;
-  month: string;
   income: number;
   expenses: number;
 }
@@ -39,7 +38,7 @@ export function monthlySeries(
   return Array.from({ length: count }, (_, i) => {
     const key = shiftMonth(current, i - count + 1);
     const { income, expenses } = totals(inMonth(entries, key));
-    return { key, month: monthLabel(key), income, expenses };
+    return { key, income, expenses };
   });
 }
 

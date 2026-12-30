@@ -16,10 +16,11 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 - **Step 5, Bills, Utang and Lipat pera.** A made-up month runs on the real database rules and on the demo, and both end with the same balances. The fresh reviewer broke four things: a lost answer saved a transfer or utang twice, an old screen undid a bill payment, a weekly bill turned monthly got the wrong day, and deleting a bill turned its payment into spending. All fixed with tests, with the smaller findings. The fixes are on the step 6 branch, so steps 5 and 6 went into `dev` together.
 - **Step 6, the whole app in the new look.** Old charts are gone, with `recharts` and `react-loading-skeleton`. Every page is opened at 14 sizes, with text at 200%, and the contrast of all text is measured in light and dark.
 - **Step 7, without signal.** Trackr installs, opens and shows the last numbers without signal, also when the login ran out meanwhile. Entries wait on the phone and are sent later. Tested with 5 entries made offline, a lost answer and a connection that drops in the middle: each arrives once. Logging out clears the device, also offline.
+- **Step 8, Buwanang resibo.** A month becomes a store receipt picture, made on the phone and sent nowhere. Percents by default; amounts only when turned on, and off again every time. No titles, notes, accounts or typed categories, because those can hold a name. No jokes when the money is out.
 
 ## Now
 
-- Step 8, Buwanang resibo.
+- Step 9, faster.
 
 ## Later
 
@@ -54,6 +55,7 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 
 ## New packages
 
+- `sharp` (dev only): shrinks the landing page pictures in `npm run screens`. Next.js already brought it along.
 - `@playwright/test` (dev only): browser tests, asked for in the plan.
 - `@electric-sql/pglite` (dev only): a small Postgres that runs inside the tests, so migrations never touch a real database. Asked for in the plan.
 

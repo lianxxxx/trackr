@@ -29,7 +29,11 @@ export default function WhereItWent({
   const { total, before, categories } = monthSpending(transactions, month, today);
   const most = Math.max(...categories.map((c) => c.value), 1);
   const last = monthLabel(shiftMonth(month, -1), true);
-  const months = monthlySeries(transactions, MONTHS_SHOWN, today)
+  const months = monthlySeries(
+    transactions.filter((x) => x.date <= today),
+    MONTHS_SHOWN,
+    today,
+  )
     .filter((m) => m.income > 0 || m.expenses > 0)
     .reverse();
   const oldest = transactions.reduce((min, x) => (x.date < min ? x.date : min), today);
@@ -74,7 +78,7 @@ export default function WhereItWent({
                   style={{ width: `${(c.value / most) * 100}%` }}
                 />
               </div>
-              <p className="mt-1 text-sm text-soft">{t.lastMonth(c.before)}</p>
+              <p className="mt-1 text-sm text-soft">{t.lastMonth(c.before, month === current)}</p>
             </li>
           ))}
         </ul>

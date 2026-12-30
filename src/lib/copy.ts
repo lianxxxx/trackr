@@ -14,8 +14,6 @@ const hanggang = (until: string | null) =>
 const araw = (n: number) => `${n} araw`;
 
 export const WEEKDAYS = ["Linggo", "Lunes", "Martes", "Miyerkules", "Huwebes", "Biyernes", "Sabado"];
-export const WEEKDAYS_SHORT = ["Lin", "Lun", "Mar", "Miy", "Huw", "Biy", "Sab"];
-export const MONTHS = ["Enero", "Pebrero", "Marso", "Abril", "Mayo", "Hunyo", "Hulyo", "Agosto", "Setyembre", "Oktubre", "Nobyembre", "Disyembre"];
 
 export const copy = {
   nav: {
@@ -345,13 +343,14 @@ export const copy = {
     next: "Susunod na buwan",
     /** The current month is compared up to the same day of the month before. */
     compare(total: number, before: number, last: string, current: boolean): string {
-      if (before === 0) return `Walang nakalistang gastos noong ${last}.`;
-      const when = current ? `sa parehong araw noong ${last}` : `noong ${last}`;
+      const when = current ? `hanggang sa parehong araw noong ${last}` : `noong ${last}`;
+      if (before === 0) return `Walang nakalistang gastos ${when}.`;
       const gap = Math.abs(Math.round((total - before) * 100) / 100);
       if (gap === 0) return `Kapareho ${when}.`;
       return `${total > before ? "Mas mataas" : "Mas mababa"} ng ${formatPeso(gap)} kaysa ${when}.`;
     },
-    lastMonth: (before: number) => `${formatPeso(before)} noong isang buwan`,
+    lastMonth: (before: number, current: boolean) =>
+      `${formatPeso(before)} ${current ? "sa parehong araw " : ""}noong isang buwan`,
     months: "Buwan-buwan",
     inOut: (income: number, expenses: number) =>
       `${formatPeso(income)} pasok, ${formatPeso(expenses)} gastos`,
