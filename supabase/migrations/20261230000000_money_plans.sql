@@ -425,6 +425,13 @@ begin
   if not found then
     raise exception 'Bill not found' using errcode = '42501';
   end if;
+  -- Sent again after a lost answer: keep the one payment, with what was typed last.
+  update public.transactions
+  set amount = p_amount, date = p_date, account_id = p_account
+  where id = p_id and bill_id = b.id;
+  if found then
+    return true;
+  end if;
   if b.due_date is distinct from p_due then
     return false;
   end if;

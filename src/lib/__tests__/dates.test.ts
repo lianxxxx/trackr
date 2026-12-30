@@ -29,7 +29,7 @@ describe("dates", () => {
   it("formats dates and labels", () => {
     expect(formatDate("2026-12-25")).toBe("Dec 25, 2026");
     expect(formatDate("")).toBe("No date");
-    expect(monthLabel("2026-02", true)).toContain("2026");
+    expect(monthLabel("2026-02")).toContain("2026");
   });
 
   it("rejects dates that don't exist", () => {

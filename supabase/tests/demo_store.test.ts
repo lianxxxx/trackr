@@ -118,8 +118,10 @@ describe("the demo does what the database does", () => {
     const pay = (id: number, bill: number, due: string, amount: number, date: string) => async (s: Omit<Store, "loadSettings" | "saveSettings">) => {
       const payment = { id: uuid(id), billId: uuid(bill), due, amount, date, accountId: bank };
       expect(await s.payBill(payment)).toBe(true);
-      // Tapped again, and once more from another phone.
-      expect(await s.payBill(payment)).toBe(false);
+      // Sent again after a lost answer, first with a wrong amount, and once more
+      // from another phone.
+      expect(await s.payBill({ ...payment, amount: amount + 5 })).toBe(true);
+      expect(await s.payBill(payment)).toBe(true);
       expect(await s.payBill({ ...payment, id: uuid(id + 500) })).toBe(false);
     };
 

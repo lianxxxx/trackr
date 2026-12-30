@@ -18,7 +18,7 @@ export interface Outbox {
   put(item: Unsent): Promise<boolean>;
   /**
    * Takes it out, or puts `instead` in its place, unless it became something else
-   * meanwhile, like an undo.
+   * meanwhile, like an undo. Throws when the phone's storage does not work.
    */
   drop(item: Unsent, instead?: Unsent): Promise<void>;
 }

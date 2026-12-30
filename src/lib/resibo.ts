@@ -78,7 +78,7 @@ export function resibo(
   return {
     period: isNow
       ? t.soFar(formatShortDate(`${month}-01`), formatShortDate(today))
-      : monthLabel(month, true),
+      : monthLabel(month),
     items,
     total: amounts ? formatPeso(totals(spent).expenses) : "100%",
     facts: [t.count(spent.length), ...(day === null ? [] : [t.busiest(day)])],

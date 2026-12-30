@@ -151,6 +151,39 @@ test("logging out in one tab warns about the other one, and logs it out too", as
   await expect(number(page)).toHaveCount(0, { timeout: 3000 });
 });
 
+test("a login that is being renewed does not come back after logging out", async ({ page }) => {
+  await setUp(page);
+  const login = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.endsWith("-auth-token")).length);
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  let asked = false;
+  await page.route("**/auth/v1/token*", async (route) => {
+    asked = true;
+    await held;
+    await route.fallback();
+  });
+  await openMore(page, "Settings");
+  const button = page.locator("main").getByRole("button", { name: "Log out" });
+  await expect(button).toBeVisible();
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.endsWith("-auth-token"))!;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), expires_at: 1000 }));
+    // Coming back to the app makes it renew the login.
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(() => asked).toBe(true);
+  await button.click();
+  await page.getByRole("dialog").getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL(/login/);
+  const renewed = page.waitForResponse("**/auth/v1/token*");
+  answer();
+  await renewed;
+  await page.waitForTimeout(500);
+  expect(await login()).toBe(0);
+  await expect(page).toHaveURL(/login/);
+});
+
 test("someone else logging out here does not delete your unsent entries", async ({ page }) => {
   await setUp(page);
   await page.evaluate(

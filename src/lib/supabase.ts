@@ -24,8 +24,36 @@ export const LOGIN_KEY = `sb-${new URL(url).hostname.split(".")[0]}-auth-token`;
 /** On a weak signal a request can hang for minutes. Give up and say so. */
 const REQUEST_MS = 20_000;
 
+interface Login {
+  access_token: string;
+  user: User;
+}
+
+const readLogin = (text: string | null): Login | null => {
+  try {
+    return JSON.parse(text ?? "null");
+  } catch {
+    return null;
+  }
+};
+
+/** The login that was ended here. A renewal still on its way must not undo that. */
+let ended: Login | null = null;
+const wasEnded = (text: string) => {
+  const user = readLogin(text)?.user;
+  return !!user && user.id === ended?.user.id && user.last_sign_in_at === ended.user.last_sign_in_at;
+};
+
+const storage = {
+  getItem: (key: string) => localStorage.getItem(key),
+  setItem: (key: string, text: string) => {
+    if (!wasEnded(text)) localStorage.setItem(key, text);
+  },
+  removeItem: (key: string) => localStorage.removeItem(key),
+};
+
 export const supabase = createClient(url, anonKey, {
-  auth: { storageKey: LOGIN_KEY },
+  auth: { storageKey: LOGIN_KEY, ...(typeof window !== "undefined" && { storage }) },
   global: {
     fetch: async (input, init) => {
       // Without a login the client asks as a stranger, and the database answers
@@ -42,15 +70,19 @@ export const supabase = createClient(url, anonKey, {
  * there is no signal. Null after logging out.
  */
 export function storedUser(): User | null {
-  try {
-    return JSON.parse(localStorage.getItem(LOGIN_KEY) ?? "null")?.user ?? null;
-  } catch {
-    return null;
-  }
+  return readLogin(localStorage.getItem(LOGIN_KEY))?.user ?? null;
 }
 
-/** Logs out this device, also when the server can't be told. */
-export const forgetLogin = () => localStorage.removeItem(LOGIN_KEY);
+/**
+ * Logs out this device right away. The server is told after that, because it can
+ * take long or fail, and signing out through the client could then end the login
+ * of whoever signs in next.
+ */
+export function endLogin(login = localStorage.getItem(LOGIN_KEY)) {
+  ended = readLogin(login);
+  localStorage.removeItem(LOGIN_KEY);
+  if (ended) void supabase.auth.admin.signOut(ended.access_token, "local").catch(() => {});
+}
 
 /** Server only: a client that acts as the signed-in user, so RLS applies. */
 export function createUserClient(accessToken: string): SupabaseClient {

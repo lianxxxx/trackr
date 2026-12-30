@@ -20,4 +20,11 @@ describe("fetchAll", () => {
       from === 3000 ? { data: null, error: { code: "57014" } } : page(from, to);
     await expect(fetchAll(broken)).rejects.toMatchObject({ code: "57014" });
   });
+
+  it("counts a row once when another phone adds one while reading", async () => {
+    const { all, page } = source(2500);
+    const moved = async (from: number, to: number) =>
+      from === 0 ? page(from, to) : { data: [{ id: -1 }, ...all].slice(from, to + 1), error: null };
+    expect(await fetchAll(moved)).toEqual(all);
+  });
 });

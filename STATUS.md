@@ -31,7 +31,7 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 
 ## Now
 
-- Last review, then one pull request from `dev` to `main`.
+- The pull request from `dev` to `main` is ready for Lian. Steps 5 to 9 went into `dev` together, because the fixes from each review were made on the newest step.
 
 ## Later
 

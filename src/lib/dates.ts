@@ -87,11 +87,11 @@ export function shiftMonth(key: string, by: number): string {
 }
 
 /** "2026-12" becomes "Dec", or "Dec 2026" with the year. */
-export function monthLabel(key: string, withYear = false): string {
+export function monthLabel(key: string): string {
   return new Date(toUTC(`${key}-01`)).toLocaleDateString("en-PH", {
     timeZone: "UTC",
     month: "short",
-    ...(withYear ? { year: "numeric" } : {}),
+    year: "numeric",
   });
 }
 

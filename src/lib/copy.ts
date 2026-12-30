@@ -89,7 +89,6 @@ export const copy = {
     editIntro: "Dito nakabase ang Pwede pa ngayon.",
     editLink: "Palitan ang sahod o ipon",
     save: "I-save",
-    cancel: "Huwag na",
     names: { Cash: "Cash", GCash: "GCash", Bangko: "Bangko" },
   },
 
@@ -215,20 +214,15 @@ export const copy = {
     clear: "Alisin ang filter",
     select: "Pumili",
     add: "Buong form",
-    filters: "Mga filter",
     type: "Uri",
     category: "Kategorya",
     account: "Account",
-    actions: "Mga gagawin",
   },
 
   route: {
-    title: "Mga hintuan",
-    today: "Ngayon",
     payday: "Sahod",
     paydayOn: (date: string) => `Sahod ${formatShortDate(date)}`,
     until: (date: string) => `Hanggang ${formatShortDate(date)}`,
-    out: "Ubos",
     outOn: (date: string) => `Ubos sa ${formatShortDate(date)}`,
     outLong: "Ubos ang pera",
     gap: araw,

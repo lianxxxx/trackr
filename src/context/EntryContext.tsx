@@ -119,8 +119,11 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
         if (noSignal) return;
         for (const item of await outbox.all()) {
           if (item.refused) {
-            // Another tab was told no. This one may still show it.
-            show(item.entry, -1);
+            // Another tab was told no. This one may still show it. Unless the user
+            // just asked to send it again.
+            await puts.current;
+            const now = (await outbox.all()).find((i) => i.id === item.id);
+            if (now?.refused) show(item.entry, -1);
             continue;
           }
           try {
@@ -197,7 +200,7 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
   const retry = useCallback(() => refused && save(refused.entry), [refused, save]);
   const forgetFailed = useCallback(() => {
     if (!refused) return;
-    void outbox.drop(refused).then(async () => setUnsent(await outbox.all()));
+    void outbox.drop(refused).then(async () => setUnsent(await outbox.all())).catch(() => {});
   }, [outbox, refused]);
 
   const settled = useCallback(async () => {

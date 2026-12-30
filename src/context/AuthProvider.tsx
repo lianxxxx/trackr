@@ -13,10 +13,7 @@ import { AuthContext, type AuthValue } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useMounted } from "@/hooks/useMounted";
 import { clearKept, clearOutbox } from "@/lib/device";
-import { forgetLogin, LOGIN_KEY, storedUser, supabase } from "@/lib/supabase";
-
-/** How long logging out may wait for the server. */
-const LOGOUT_MS = 5000;
+import { endLogin, LOGIN_KEY, storedUser, supabase } from "@/lib/supabase";
 
 /** Shows its children only to a signed-in user. Everyone else goes to login. */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -33,14 +30,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Fires once on load, then on every login, logout, expiry and profile change,
   // including changes made in another tab.
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") void clearKept().catch(() => {});
       // Without signal an old login can't be renewed, but it is still theirs.
-      setUser(session?.user ?? storedUser());
+      setUser(storedUser());
     });
     // Without signal, a logout in another tab is only seen here.
     const otherTab = (event: StorageEvent) => {
-      if ((event.key === LOGIN_KEY || event.key === null) && !storedUser()) setUser(null);
+      if ((event.key !== LOGIN_KEY && event.key !== null) || storedUser()) return;
+      if (event.oldValue) endLogin(event.oldValue);
+      setUser(null);
     };
     window.addEventListener("storage", otherTab);
     return () => {
@@ -55,13 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     const id = user?.id;
-    // Telling the server can take a minute on a weak signal, or with an old login.
-    // This device must forget right away.
-    await Promise.race([
-      supabase.auth.signOut({ scope: "local" }).catch(() => {}),
-      new Promise((resolve) => setTimeout(resolve, navigator.onLine ? LOGOUT_MS : 0)),
-    ]);
-    forgetLogin();
+    endLogin();
     await Promise.all([clearKept(), id && clearOutbox(id)]).catch(() => {});
     setUser(null);
     showToast("success", "You've been logged out.");

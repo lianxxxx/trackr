@@ -23,5 +23,7 @@ export async function fetchAll(getPage: (from: number, to: number) => Page) {
     );
     rows.push(...pages.flat());
   }
-  return rows;
+  // An entry added on another phone while reading moves the pages by one, and the
+  // last row of a page comes again.
+  return [...new Map(rows.map((row) => [row.id, row])).values()];
 }

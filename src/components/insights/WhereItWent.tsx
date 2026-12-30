@@ -28,7 +28,7 @@ export default function WhereItWent({
   const [printing, setPrinting] = useState(false);
   const { total, before, categories } = monthSpending(transactions, month, today);
   const most = Math.max(...categories.map((c) => c.value), 1);
-  const last = monthLabel(shiftMonth(month, -1), true);
+  const last = monthLabel(shiftMonth(month, -1));
   const months = monthlySeries(
     transactions.filter((x) => x.date <= today),
     MONTHS_SHOWN,
@@ -56,7 +56,7 @@ export default function WhereItWent({
         <div className="-mx-2 flex items-center justify-between">
           {step(-1, t.previous, month <= monthKey(oldest))}
           <h2 aria-live="polite" className={s.h2}>
-            {monthLabel(month, true)}
+            {monthLabel(month)}
           </h2>
           {step(1, t.next, month >= current)}
         </div>
@@ -97,7 +97,7 @@ export default function WhereItWent({
               return (
                 <li key={m.key}>
                   <div className={s.rowText}>
-                    <p className={s.rowTitle}>{monthLabel(m.key, true)}</p>
+                    <p className={s.rowTitle}>{monthLabel(m.key)}</p>
                     <p className={s.rowMeta}>{t.inOut(m.income, m.expenses)}</p>
                   </div>
                   <p className="text-right">

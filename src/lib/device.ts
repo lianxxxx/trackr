@@ -87,9 +87,16 @@ export function deviceOutbox(userId: string): Outbox {
       return [...saved.filter((item) => item.userId === userId), ...(await spare.all())];
     },
     put: (item) =>
-      on<void>("outbox", (store) => store.put(item)).then(() => true, () => spare.put(item)),
+      on<void>("outbox", (store) => store.put(item)).then(
+        async () => {
+          // An older step of the same entry must not be sent after this one.
+          for (const old of await spare.all()) if (old.id === item.id) await spare.drop(old);
+          return true;
+        },
+        () => spare.put(item),
+      ),
     drop: async (item, instead) => {
-      await spare.drop(item, instead);
+      if ((await spare.all()).some((old) => old.id === item.id)) return spare.drop(item, instead);
       await on<void>("outbox", (store) => {
         const request = store.get(item.id);
         request.onsuccess = () => {
@@ -97,7 +104,7 @@ export function deviceOutbox(userId: string): Outbox {
           if (instead) store.put(instead);
           else store.delete(item.id);
         };
-      }).catch(() => {});
+      });
     },
   };
 }

@@ -93,7 +93,7 @@ async function auth(req, path, params, body) {
     if (known.some((u) => u.email === body.email)) return [422, { code: "user_already_exists", msg: "exists" }];
     const user = {
       id: randomUUID(), aud: "authenticated", role: "authenticated", email: body.email,
-      user_metadata: body.data ?? {}, app_metadata: {}, identities: [], created_at: new Date().toISOString(),
+      user_metadata: body.data ?? {}, app_metadata: {}, identities: [], last_sign_in_at: new Date().toISOString(), created_at: new Date().toISOString(),
     };
     users.set(user.id, user);
     await pg.query("insert into auth.users values ($1)", [user.id]);
@@ -101,6 +101,7 @@ async function auth(req, path, params, body) {
   }
   if (path === "token") {
     const user = known.find((u) => (params.get("grant_type") === "password" ? u.email === body.email : u.id === body.refresh_token));
+    if (user && params.get("grant_type") === "password") user.last_sign_in_at = new Date().toISOString();
     return user ? [200, session(user)] : [400, { code: "invalid_credentials", msg: "no" }];
   }
   if (path === "logout") return [204, null];

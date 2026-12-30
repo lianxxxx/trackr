@@ -134,6 +134,13 @@ export function createDemoStore(start: MoneyData): Store {
     payBill: async ({ id, billId, due, amount, date, accountId }) => {
       const row = find("bills", billId);
       if (!row) throw { code: "42501" };
+      const before = find("transactions", id);
+      if (before && before.bill_id === billId) {
+        apply("transactions", before, -1);
+        Object.assign(before, { amount, date, account_id: accountId });
+        apply("transactions", before, 1);
+        return true;
+      }
       if (row.due_date !== due) return false;
       const bill = map.bills.fromRow(row);
       const next = dueAfterPaying(bill, date);
