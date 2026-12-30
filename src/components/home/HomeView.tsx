@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import PayBillModal from "@/components/bills/PayBillModal";
 import EntryRow from "@/components/home/EntryRow";
 import KayaBa from "@/components/home/KayaBa";
 import { MoneySetupCard, MoneySetupModal } from "@/components/home/MoneySetup";
@@ -9,16 +10,21 @@ import ErrorFallback from "@/components/ui/ErrorFallback";
 import { useAppHref } from "@/context/StoreContext";
 import { useHome } from "@/hooks/useHome";
 import { copy } from "@/lib/copy";
-import { formatShortDate } from "@/lib/dates";
+import { daysUntil, formatShortDate } from "@/lib/dates";
 import type { HomeDay } from "@/lib/home";
 import { formatPeso } from "@/lib/money";
 import type { PwedePa } from "@/lib/pwedePa";
+import type { Bill } from "@/lib/schedule";
 import s from "./money.module.css";
 
+/** A bill this close gets a "Bayad na" button. */
+const SOON_DAYS = 3;
+
 export default function HomeView() {
-  const { home, today, failed, retry, accounts, transactions, settings } = useHome();
+  const { home, today, failed, retry, accounts, transactions, bills, settings } = useHome();
   const to = useAppHref();
   const [editing, setEditing] = useState(false);
+  const [paying, setPaying] = useState<Bill | null>(null);
 
   if (failed) return <ErrorFallback title="Couldn't load your money" onRetry={retry} />;
   if (!home) return <HomeSkeleton />;
@@ -53,7 +59,12 @@ export default function HomeView() {
           <p className={s.rest}>{rest}</p>
           {pwede.paydayToday && !paid && <p className={s.notice}>{copy.paydayToday}</p>}
         </section>
-        <Days days={days} out={home.tone === "out"} />
+        <Days
+          days={days}
+          out={home.tone === "out"}
+          today={today}
+          onPay={(id) => setPaying(bills.find((b) => b.id === id) ?? null)}
+        />
       </div>
       <div className={s.side}>
         <KayaBa pwede={pwede} accounts={accounts} transactions={transactions} today={today} />
@@ -90,6 +101,9 @@ export default function HomeView() {
           )}
         </section>
       </div>
+      {paying && (
+        <PayBillModal bill={paying} accounts={accounts} onClose={() => setPaying(null)} />
+      )}
       {editing && (
         <MoneySetupModal
           settings={settings}
@@ -147,7 +161,17 @@ function MathSteps({ pwede }: { pwede: PwedePa }) {
 }
 
 /** One bar per day until payday: raised while there is money, sunken after. */
-function Days({ days, out }: { days: HomeDay[]; out: boolean }) {
+function Days({
+  days,
+  out,
+  today,
+  onPay,
+}: {
+  days: HomeDay[];
+  out: boolean;
+  today: string;
+  onPay: (billId: string) => void;
+}) {
   const outAt = days.findIndex((d) => d.runsOut);
   const emptyFrom = out ? 0 : outAt;
   const end = days.length - 1;
@@ -155,9 +179,20 @@ function Days({ days, out }: { days: HomeDay[]; out: boolean }) {
   const pin = runsOut ? outAt : end;
   const events = days.flatMap((day) =>
     [
-      ...day.bills.map((b) => ({ name: b.title, amount: formatPeso(b.amount), kind: "bill" })),
-      ...(day.runsOut ? [{ name: copy.route.outLong, amount: "", kind: "out" }] : []),
-      ...(day.isPayday ? [{ name: copy.route.payday, amount: "", kind: "payday" }] : []),
+      ...day.bills.map((b) => ({
+        name: b.title,
+        amount: formatPeso(b.amount),
+        kind: "bill",
+        // Only the first unpaid one, once it is close.
+        pay:
+          (b.overdue || daysUntil(b.date, today) <= SOON_DAYS) &&
+          days.flatMap((d) => d.bills).find((other) => other.id === b.id) === b
+            ? b.id
+            : null,
+        late: b.overdue ? copy.due(b.date, today) : null,
+      })),
+      ...(day.runsOut ? [{ name: copy.route.outLong, amount: "", kind: "out", pay: null, late: null }] : []),
+      ...(day.isPayday ? [{ name: copy.route.payday, amount: "", kind: "payday", pay: null, late: null }] : []),
     ].map((e) => ({ ...e, date: day.date })),
   );
   return (
@@ -190,11 +225,23 @@ function Days({ days, out }: { days: HomeDay[]; out: boolean }) {
         </ol>
       </div>
       <ul className={s.events}>
-        {events.map((e) => (
-          <li key={`${e.date} ${e.name}`} data-kind={e.kind}>
-            <span className={s.eventDate}>{formatShortDate(e.date)}</span>
+        {events.map((e, i) => (
+          <li key={`${e.date} ${e.name} ${i}`} data-kind={e.kind}>
+            <span className={s.eventDate} data-late={e.late ? true : undefined}>
+              {e.late ?? formatShortDate(e.date)}
+            </span>
             <span>{e.name}</span>
             <span className={s.eventAmount}>{e.amount}</span>
+            {e.pay && (
+              <button
+                type="button"
+                className={s.pay}
+                aria-label={copy.bills.payTitle(e.name)}
+                onClick={() => onPay(e.pay!)}
+              >
+                {copy.bills.paid}
+              </button>
+            )}
           </li>
         ))}
       </ul>

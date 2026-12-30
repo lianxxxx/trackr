@@ -297,3 +297,69 @@ export function CheckField({
     </label>
   );
 }
+
+/** Picks one of the user's accounts. An empty value is no account. */
+export function AccountField({
+  accounts,
+  none,
+  value,
+  onValue,
+  ...props
+}: Shared & {
+  name: string;
+  accounts: { id: string; name: string }[];
+  /** The words for having no account picked. */
+  none: string;
+  value: string;
+  onValue: (id: string) => void;
+}) {
+  return (
+    <SelectField {...props} value={value} onValue={onValue}>
+      <option value="">{none}</option>
+      {accounts.map((a) => (
+        <option key={a.id} value={a.id}>
+          {a.name}
+        </option>
+      ))}
+    </SelectField>
+  );
+}
+
+/** A few choices as big buttons, one picked at a time. */
+export function ChoiceField<T extends string>({
+  name,
+  label,
+  options,
+  value,
+  onValue,
+}: {
+  name: string;
+  label: string;
+  options: Record<T, string>;
+  value: T;
+  onValue: (value: T) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-3 text-lg font-semibold">{label}</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {(Object.entries(options) as [T, string][]).map(([key, text]) => (
+          <label
+            key={key}
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-well px-4 py-2 font-medium shadow-dent has-checked:bg-brand has-checked:text-white has-checked:shadow-key"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={key}
+              checked={value === key}
+              onChange={() => onValue(key)}
+              className={`size-5 shrink-0 accent-brand checked:accent-white ${focusRing}`}
+            />
+            {text}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

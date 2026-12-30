@@ -26,10 +26,13 @@ import PageHeader from "@/components/ui/PageHeader";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import { useAccounts } from "@/hooks/useAccounts";
+import { useBills } from "@/hooks/useBills";
+import { useLoans } from "@/hooks/useLoans";
 import { useMoneySettings } from "@/hooks/useMoneySettings";
 import { useTransactions } from "@/hooks/useTransactions";
+import { useTransfers } from "@/hooks/useTransfers";
 import { copy } from "@/lib/copy";
-import { downloadCsv } from "@/lib/csv";
+import { downloadCsv, planRows } from "@/lib/csv";
 import { todayISO } from "@/lib/dates";
 import { card, muted } from "@/lib/styles";
 
@@ -94,6 +97,16 @@ export default function SettingsView() {
         t.note,
       ]),
     ]);
+
+  const { bills } = useBills();
+  const { transfers } = useTransfers();
+  const { loans } = useLoans();
+  const planCount = bills.length + transfers.length + loans.length;
+  const exportPlans = () =>
+    downloadCsv(
+      `trackr-bills-utang-transfers-${todayISO()}.csv`,
+      planRows({ bills, transfers, loans, accounts }),
+    );
 
   return (
     <div>
@@ -176,6 +189,20 @@ export default function SettingsView() {
             <RowText
               title="Export transactions"
               detail="A CSV file for Excel or Google Sheets"
+            />
+          </button>
+          <button
+            type="button"
+            disabled={planCount === 0}
+            onClick={exportPlans}
+            className={`${rowAction} ${rowHover}`}
+          >
+            <IconTile>
+              <TbDownload size={18} />
+            </IconTile>
+            <RowText
+              title="Export bills, utang and transfers"
+              detail="A CSV file with all three"
             />
           </button>
           <Link href="/privacy" className={`${rowAction} ${rowHover}`}>

@@ -6,6 +6,14 @@ import { expect, test } from "./test";
 const number = (page: Page) => page.locator("main strong").first();
 const quickAdd = (page: Page) => page.getByLabel("Magdagdag ng gastos o pasok");
 
+/** On a phone these pages are behind "Iba pa". */
+async function openMore(page: Page, name: string) {
+  const link = page.getByRole("link", { name, exact: true }).filter({ visible: true });
+  const more = page.getByRole("link", { name: "Iba pa" });
+  if (await more.isVisible()) await more.click();
+  await link.click();
+}
+
 async function register(page: Page) {
   await page.goto("/register");
   await page.getByLabel("Name").fill("Ana");
@@ -59,7 +67,7 @@ test("entries, undo and balances are saved in the database", async ({ page }) =>
   await expect(number(page)).toContainText("70");
   // The database kept it off too, not only the screen.
   await expect(page.locator("main li").filter({ hasText: "Taho" })).toHaveCount(0);
-  await page.getByRole("link", { name: "Accounts" }).filter({ visible: true }).click();
+  await openMore(page, "Accounts");
   await expect(page.locator("main li").filter({ hasText: "Cash" })).toContainText("₱970");
 });
 
@@ -77,11 +85,84 @@ test("an entry that can't be saved is taken back, and the user is told", async (
 
 test("the payday and savings can be changed later", async ({ page }) => {
   await setUp(page);
-  await page.getByRole("link", { name: "Settings" }).filter({ visible: true }).click();
+  await openMore(page, "Settings");
   await page.getByRole("button", { name: /Sahod at ipon/ }).click();
   await page.getByLabel(/Nakatabing ipon/).fill("500");
   await page.getByRole("button", { name: "I-save" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("link", { name: "Ngayon" }).filter({ visible: true }).click();
   await expect(number(page)).toContainText("50");
+});
+
+test("two phones tap Bayad na, and the bill is paid once", async ({ page, context }) => {
+  await setUp(page);
+  await page.getByRole("link", { name: "Bills" }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: "Dagdag bill" }).click();
+  await page.getByLabel("Pangalan").fill("Internet");
+  await page.getByLabel("Halaga (₱)").fill("400");
+  await page.getByRole("button", { name: "I-save" }).click();
+  const row = (p: Page) => p.locator("main li").filter({ hasText: "Internet" });
+  await expect(row(page)).toContainText("Ngayon");
+
+  const other = await context.newPage();
+  await other.goto("/bills");
+  await expect(row(other)).toContainText("Ngayon");
+  for (const phone of [page, other]) {
+    await phone.getByRole("button", { name: "Bayad na ang Internet?" }).click();
+  }
+  const confirm = (p: Page) => p.getByRole("dialog").getByRole("button", { name: "Bayad na" });
+  await Promise.all([confirm(page).dblclick(), confirm(other).click()]);
+  for (const phone of [page, other]) {
+    await expect(phone.getByRole("dialog")).toHaveCount(0);
+    await expect(row(phone)).not.toContainText("Ngayon");
+  }
+  await page.goto("/transactions");
+  await expect(row(page)).toHaveCount(1);
+  await page.goto("/account");
+  await expect(page.locator("main li").filter({ hasText: "Cash" }).first()).toContainText("₱600");
+});
+
+test("utang and transfers move balances but are never spending", async ({ page }) => {
+  await setUp(page);
+  const cash = page.locator("main li").filter({ hasText: /^Cash/ }).first();
+  await openMore(page, "Accounts");
+  await page.getByRole("button", { name: "Add", exact: false }).first().click();
+  await page.getByLabel("Account name").fill("GCash");
+  await page.getByRole("dialog").getByLabel("Type").selectOption("ewallet");
+  await page.getByLabel(/Current balance/).fill("0");
+  await page.getByRole("dialog").getByRole("button", { name: "Add" }).click();
+  await page.getByRole("button", { name: "Lipat pera" }).click();
+  await page.getByLabel("Galing sa").selectOption({ label: "Cash" });
+  await page.getByLabel("Papunta sa").selectOption({ label: "Cash" });
+  await page.getByLabel("Magkano? (₱)").fill("300");
+  await page.getByLabel(/Fee/).fill("15");
+  await page.getByRole("button", { name: "Ilipat" }).click();
+  await expect(page.getByText("Pick a different account.")).toBeVisible();
+  await page.getByLabel("Papunta sa").selectOption({ label: "GCash" });
+  await page.getByRole("button", { name: "Ilipat" }).click();
+  await expect(cash).toContainText("₱685");
+  await expect(page.locator("main li").filter({ hasText: "Cash papuntang GCash" })).toContainText("₱300");
+
+  await page.getByRole("link", { name: "Utang", exact: true }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: "Dagdag utang" }).click();
+  await page.getByLabel("Sino?", { exact: true }).fill("Bea");
+  await page.getByLabel("Magkano? (₱)").fill("200");
+  await page.getByLabel("Saan galing ang pera?").selectOption({ label: "Cash" });
+  await page.getByRole("button", { name: "I-save" }).click();
+  const bea = page.locator("main li").filter({ hasText: "Bea" });
+  await expect(bea).toContainText("₱200");
+  await bea.getByRole("button", { name: "May bayad" }).click();
+  await page.getByLabel("Magkano? (₱)").fill("250");
+  await page.getByRole("button", { name: "I-save" }).click();
+  await expect(page.getByText("Only ₱200 is left.")).toBeVisible();
+  await page.getByLabel("Magkano? (₱)").fill("50");
+  await page.getByRole("button", { name: "I-save" }).click();
+  await expect(bea).toContainText("₱150");
+
+  await page.goto("/transactions");
+  // The fee is the only entry.
+  await expect(page.locator("main li")).toHaveCount(1);
+  await expect(page.locator("main li")).toContainText("Transfer fee");
+  await page.goto("/account");
+  await expect(cash).toContainText("₱535");
 });

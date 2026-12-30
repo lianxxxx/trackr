@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { TbPlus } from "react-icons/tb";
+import TransferList from "@/components/accounts/TransferList";
+import TransferModal from "@/components/accounts/TransferModal";
 import AccountModal from "@/components/modals/AccountModal";
 import AccountsSkeleton from "@/components/skeletons/AccountsSkeleton";
 import ActionMenu from "@/components/ui/ActionMenu";
@@ -17,6 +19,7 @@ import SelectionBar from "@/components/ui/SelectionBar";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useBulkSelect } from "@/hooks/useBulkSelect";
 import { ACCOUNT_TYPES } from "@/lib/categories";
+import { copy } from "@/lib/copy";
 import { formatPeso, sumPesos } from "@/lib/money";
 import { card, focusRing, muted } from "@/lib/styles";
 import type { Account, AccountType } from "@/lib/types";
@@ -27,6 +30,7 @@ export default function AccountsView() {
   const { accounts, loading, failed, retry, add, edit, remove } = useAccounts();
   const [filter, setFilter] = useState<AccountType | null>(null);
   const [form, setForm] = useState<{ editing: Account | null } | null>(null);
+  const [moving, setMoving] = useState(false);
   const [deleting, setDeleting] = useState<string[] | null>(null);
 
   const visible = filter ? accounts.filter((a) => a.type === filter) : accounts;
@@ -43,6 +47,11 @@ export default function AccountsView() {
         {visible.length > 0 && !select.selecting && (
           <Button variant="secondary" onClick={select.start}>
             Select
+          </Button>
+        )}
+        {accounts.length > 1 && !select.selecting && (
+          <Button variant="secondary" onClick={() => setMoving(true)}>
+            {copy.lipat.title}
           </Button>
         )}
         <Button onClick={() => setForm({ editing: null })}>
@@ -147,6 +156,10 @@ export default function AccountsView() {
           ))}
         </ul>
       )}
+
+      <TransferList accounts={accounts} />
+
+      {moving && <TransferModal onClose={() => setMoving(false)} />}
 
       {select.selecting && (
         <SelectionBar

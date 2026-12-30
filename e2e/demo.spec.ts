@@ -136,7 +136,7 @@ test.describe("demo", () => {
 
     test("fits every width", async ({ page }, info) => {
       test.skip(!info.project.name.endsWith("light"), "Sizes are the same in the dark.");
-      for (const path of ["/demo", "/demo/transactions", "/demo/account", "/demo/goals"]) {
+      for (const path of ["", "/transactions", "/bills", "/utang", "/account", "/goals", "/more"].map((p) => `/demo${p}`)) {
         await page.goto(path);
         const input = page.getByLabel("Magdagdag ng gastos o pasok");
         await input.fill("1,234,567.89 napakahabangpangalanngbinilikonanaman gcash");

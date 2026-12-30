@@ -1,6 +1,14 @@
 import { addDays } from "@/lib/dates";
 import type { Bill } from "@/lib/schedule";
-import type { Account, Goal, MoneySettings, Transaction } from "@/lib/types";
+import type {
+  Account,
+  Goal,
+  Loan,
+  LoanPayment,
+  MoneySettings,
+  Transaction,
+  Transfer,
+} from "@/lib/types";
 
 // Made-up data for /demo. It is built around today, so the demo always shows a
 // payday 11 days away. It never leaves the browser.
@@ -13,6 +21,9 @@ export interface MoneyData extends MoneySettings {
   transactions: Transaction[];
   bills: Bill[];
   goals: Goal[];
+  transfers: Transfer[];
+  loans: Loan[];
+  loanPayments: LoanPayment[];
 }
 
 const DAYS_TO_PAYDAY = 11;
@@ -76,6 +87,16 @@ export function demoData(mood: Mood, today: string): MoneyData {
       { id: "card", name: "Credit card", type: "credit", balance: -3200 },
     ],
     transactions,
+    transfers: [
+      { id: "lipat-1", fromAccount: "bpi", toAccount: "gcash", amount: 1500, fee: 0, date: addDays(today, -4), note: "" },
+    ],
+    loans: [
+      { id: "utang-bea", person: "Bea", direction: "owed_to_me", amount: 500, date: addDays(today, -16), dueDate: addDays(today, -2), note: "Concert ticket", accountId: "gcash" },
+      { id: "utang-kuya", person: "Kuya Jun", direction: "i_owe", amount: 2000, date: addDays(today, -21), dueDate: addDays(today, 13), note: "", accountId: "bpi" },
+    ],
+    loanPayments: [
+      { id: "bayad-bea", loanId: "utang-bea", amount: 200, date: addDays(today, -5), accountId: "gcash" },
+    ],
     goals: [
       {
         id: "baguio",

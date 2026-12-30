@@ -1,6 +1,6 @@
 import { z } from "@/lib/zod";
 import { isValidISODate, todayISO } from "@/lib/dates";
-import { MAX_AMOUNT } from "@/lib/money";
+import { formatPeso, MAX_AMOUNT } from "@/lib/money";
 import type { PaySchedule } from "@/lib/schedule";
 
 // One set of rules for every form. The same limits live in the database
@@ -26,18 +26,72 @@ const positiveAmount = (message: string) =>
 
 const date = (message: string) => z.string().refine(isValidISODate, message);
 
+const note = z
+  .string()
+  .trim()
+  .max(LIMITS.note, `Keep it under ${LIMITS.note} characters.`);
+
 export const transactionSchema = z.object({
   title: text("Title", LIMITS.title),
   amount: positiveAmount("Enter an amount greater than 0."),
   type: z.enum(["income", "expense"]),
   category: text("Category", LIMITS.category),
   date: date("Pick a date."),
-  note: z
-    .string()
-    .trim()
-    .max(LIMITS.note, `Keep it under ${LIMITS.note} characters.`),
+  note: note,
   accountId: z.string().nullish(),
 });
+
+export const billSchema = z.object({
+  title: text("Title", LIMITS.title),
+  amount: positiveAmount("Enter an amount greater than 0."),
+  repeat: z.enum(["weekly", "monthly", "yearly"]),
+  dueDate: date("Pick a date."),
+  accountId: z.string().nullable(),
+});
+
+export const payBillSchema = z.object({
+  amount: positiveAmount("Enter an amount greater than 0."),
+  date: date("Pick a date."),
+  accountId: z.string().nullable(),
+});
+
+export const transferSchema = z
+  .object({
+    fromAccount: z.string().min(1, "Pick an account."),
+    toAccount: z.string().min(1, "Pick an account."),
+    amount: positiveAmount("Enter an amount greater than 0."),
+    fee: z
+      .string()
+      .transform((raw) => (raw.trim() === "" ? 0 : Number(raw)))
+      .refine((n) => n >= 0 && n <= MAX_AMOUNT, "Enter 0 or more."),
+    date: date("Pick a date."),
+    note,
+  })
+  .refine((t) => t.fromAccount !== t.toAccount, {
+    path: ["toAccount"],
+    message: "Pick a different account.",
+  });
+
+export const loanSchema = z.object({
+  person: text("Name", LIMITS.name),
+  direction: z.enum(["owed_to_me", "i_owe"]),
+  amount: positiveAmount("Enter an amount greater than 0."),
+  date: date("Pick a date."),
+  dueDate: z.literal("").or(date("Pick a date.")),
+  note,
+  accountId: z.string().nullable(),
+});
+
+/** A payment can't be more than what is left. */
+export const loanPaymentSchema = (left: number) =>
+  z.object({
+    amount: positiveAmount("Enter an amount greater than 0.").refine(
+      (n) => !(n > left),
+      `Only ${formatPeso(left)} is left.`,
+    ),
+    date: date("Pick a date."),
+    accountId: z.string().nullable(),
+  });
 
 export const accountSchema = z.object({
   name: text("Account name", LIMITS.name),
