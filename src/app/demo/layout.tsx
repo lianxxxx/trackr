@@ -3,7 +3,7 @@ import DemoProvider from "@/components/demo/DemoProvider";
 
 export const metadata: Metadata = {
   title: "Demo",
-  // Not for search until one look is picked.
+  // Not for search until the demo has the whole app.
   robots: { index: false, follow: false },
   alternates: { canonical: null },
 };

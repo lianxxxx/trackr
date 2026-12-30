@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import TrackrMark from "@/components/TrackrMark";
 import { useDemo } from "@/components/demo/DemoProvider";
@@ -14,7 +13,7 @@ export type View = "home" | "list";
 
 export interface LookProps {
   view: View;
-  /** The address of this look, such as /demo/kalendaryo. */
+  /** Where these pages live, such as /demo. */
   base: string;
 }
 
@@ -24,32 +23,6 @@ export function Brand({ className }: { className?: string }) {
       <TrackrMark />
       <span>Trackr</span>
     </span>
-  );
-}
-
-export function Tabs({ view, base, className }: LookProps & { className?: string }) {
-  const tabs = [
-    { key: "home", href: base, label: copy.nav.home },
-    { key: "list", href: `${base}/listahan`, label: copy.nav.list },
-  ];
-  return (
-    <nav aria-label="Trackr" className={className}>
-      {tabs.map((tab) => (
-        <Link key={tab.key} href={tab.href} aria-current={view === tab.key ? "page" : undefined}>
-          {tab.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
-/** The big number in whole pesos, rounded down. --len lets it fill the width. */
-export function BigNumber({ amount, className }: { amount: number; className?: string }) {
-  const text = formatPeso(Math.floor(amount));
-  return (
-    <strong className={className} style={{ "--len": text.length } as React.CSSProperties}>
-      {text}
-    </strong>
   );
 }
 

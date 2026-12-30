@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { HiOutlineArrowsRightLeft } from "react-icons/hi2";
 import { RxDashboard } from "react-icons/rx";
+import DemoBar from "@/components/demo/DemoBar";
 import { useDemo } from "@/components/demo/DemoProvider";
 import { transactionIcon } from "@/components/ui/categoryIcons";
 import { copy } from "@/lib/copy";
@@ -10,15 +11,17 @@ import { addDays, formatShortDate } from "@/lib/dates";
 import { groupByDay, type HomeDay } from "@/lib/home";
 import { formatPeso } from "@/lib/money";
 import type { Transaction } from "@/lib/types";
-import s from "./lalim.module.css";
+import s from "./money.module.css";
 import { Brand, MathSteps, signed, useSearch, type LookProps } from "./parts";
 import QuickAdd from "./QuickAdd";
 
 /** The Trackr people know (blue, slate, DM Serif, pills), made of solid pieces. */
-export default function Lalim(props: LookProps) {
+export default function MoneyApp(props: LookProps) {
   const { home } = useDemo();
   return (
-    <div className={s.look} data-tone={home.tone}>
+    <>
+      <DemoBar />
+      <div className={s.look} data-tone={home.tone}>
       <aside className={s.sidebar}>
         <Brand className={s.brand} />
         <Nav {...props} className={s.sideNav} />
@@ -33,7 +36,8 @@ export default function Lalim(props: LookProps) {
         <QuickAdd styles={s} />
         <Nav {...props} className={s.tabs} />
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

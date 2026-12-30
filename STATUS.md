@@ -10,17 +10,15 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 - **Browser tests:** phone and laptop, light and dark. Any request that leaves the computer is blocked and fails the test.
 - **Step 1, the math.** Pwede pa, peligro, paydays, bills, kaya ba and quick add as plain functions. 152 tests. Three review rounds: the reviewer compared over 100,000 random payday, bill and money cases with a separate version and found no differences.
 
-- **Step 2, three looks.** `/demo` has Kalendaryo, Byahe and Kwaderno, each with home, quick add and the list. Data is made up and stays in the tab. Two reviewers, one for code and one for design; their findings were fixed, each important one with a test. Every screen is measured at 11 widths, on its side, and with text at 200%.
+- **Step 2, the look.** Lian tried three new looks, did not want flat ones, and picked a version based on the current Trackr with depth. The others are deleted. The rules are in `DESIGN.md`.
 
 ## Now
 
-- Lian did not want the flat looks and asked for one based on the current Trackr, with depth. It is `/demo/trackr`: same blue, slate, DM Serif and pills, with raised and pressed pieces. Waiting for Lian's yes.
-- After the yes: write `DESIGN.md` from it, then step 3, the database.
+- Step 3, the database.
 
-## After the choice
+## Later
 
-- Delete the two other looks, `looks.ts`, `DemoBar` and the `[look]` route.
-- A tab left open past midnight keeps yesterday's date in the demo. Fix before the real app uses the same parts (step 4).
+- A tab left open past midnight keeps yesterday's date in the demo. Fix in step 4.
 - Not tried yet: a real phone keyboard, Safari, and a real screen reader.
 
 ## Known limits of the math
@@ -37,11 +35,12 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 
 ## Needs Lian
 
-- Say yes or what to change on `/demo/trackr`.
+- Nothing now. At the end: the backup, the database file and the merge.
 
 ## New packages
 
 - `@playwright/test` (dev only): browser tests, asked for in the plan.
+- `@electric-sql/pglite` (dev only): a small Postgres that runs inside the tests, so migrations never touch a real database. Asked for in the plan.
 
 ## Careful
 
