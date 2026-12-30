@@ -11,14 +11,11 @@ import { useAppHref } from "@/context/StoreContext";
 import { useHome } from "@/hooks/useHome";
 import { copy } from "@/lib/copy";
 import { daysUntil, formatShortDate } from "@/lib/dates";
-import type { HomeDay } from "@/lib/home";
+import { SOON_DAYS, type HomeDay } from "@/lib/home";
 import { formatPeso } from "@/lib/money";
 import type { PwedePa } from "@/lib/pwedePa";
-import type { Bill } from "@/lib/schedule";
+import type { Bill, DueBill } from "@/lib/schedule";
 import s from "./money.module.css";
-
-/** A bill this close gets a "Bayad na" button. */
-const SOON_DAYS = 3;
 
 export default function HomeView() {
   const { home, today, failed, retry, accounts, transactions, bills, settings } = useHome();
@@ -32,7 +29,7 @@ export default function HomeView() {
     return <MoneySetupCard reason={home.setup} settings={settings} accounts={accounts} />;
   }
 
-  const { pwede, peligro, days, until } = home;
+  const { pwede, peligro, days, until, nextBills } = home;
   const [lead, rest] = copy.underNumber(home);
   const paid = transactions.some((t) => t.type === "income" && t.date === today);
   const steps = (
@@ -62,6 +59,7 @@ export default function HomeView() {
         <Days
           days={days}
           until={until}
+          nextBills={nextBills}
           out={home.tone === "out"}
           today={today}
           onPay={(id) => setPaying(bills.find((b) => b.id === id) ?? null)}
@@ -165,12 +163,14 @@ function MathSteps({ pwede, until }: { pwede: PwedePa; until: string | null }) {
 function Days({
   days,
   until,
+  nextBills,
   out,
   today,
   onPay,
 }: {
   days: HomeDay[];
   until: string | null;
+  nextBills: DueBill[];
   out: boolean;
   today: string;
   onPay: (billId: string) => void;
@@ -180,7 +180,14 @@ function Days({
   const end = days.length - 1;
   const runsOut = !out && outAt >= 0;
   const pin = runsOut ? outAt : end;
-  const events = days.flatMap((day) =>
+  const nextDays = nextBills.map((bill) => ({
+    date: bill.date,
+    bills: [bill],
+    runsOut: false,
+    isPayday: false,
+  }));
+  const unpaid = [...days, ...nextDays].flatMap((d) => d.bills);
+  const events = [...days, ...nextDays].flatMap((day) =>
     [
       ...day.bills.map((b) => ({
         name: b.title,
@@ -189,7 +196,7 @@ function Days({
         // Only the first unpaid one, once it is close.
         pay:
           (b.overdue || daysUntil(b.date, today) <= SOON_DAYS) &&
-          days.flatMap((d) => d.bills).find((other) => other.id === b.id) === b
+          unpaid.find((other) => other.id === b.id) === b
             ? b.id
             : null,
         late: b.overdue ? copy.due(b.date, today) : null,
@@ -237,7 +244,7 @@ function Days({
             <span className={s.eventDate} data-late={e.late ? true : undefined}>
               {e.late ?? formatShortDate(e.date)}
             </span>
-            <span>{e.name}</span>
+            <span className="min-w-0 wrap-anywhere">{e.name}</span>
             <span className={s.eventAmount}>{e.amount}</span>
             {e.pay && (
               <button

@@ -1,18 +1,17 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { TbCheck } from "react-icons/tb";
 import { AccountField, AmountField, DateField } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
 import { useStore } from "@/context/StoreContext";
 import { useToast } from "@/context/ToastContext";
+import { keepFocus } from "@/hooks/useCollection";
 import { useForm } from "@/hooks/useForm";
 import { useTransactions } from "@/hooks/useTransactions";
 import { usualAccount } from "@/lib/balances";
 import { copy } from "@/lib/copy";
 import { todayISO } from "@/lib/dates";
-import { newId } from "@/lib/id";
 import type { Bill } from "@/lib/schedule";
 import { payBillSchema } from "@/lib/schemas";
 import type { Account } from "@/lib/types";
@@ -33,8 +32,6 @@ export default function PayBillModal({
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const { transactions } = useTransactions();
-  // One id for this form, so trying again after a lost connection is safe.
-  const [id] = useState(newId);
 
   const { values, errors, busy, update, handleSubmit } = useForm({
     schema: payBillSchema,
@@ -44,22 +41,18 @@ export default function PayBillModal({
       accountId: bill.accountId ?? usualAccount(accounts, transactions) ?? "",
     },
     prepare: (v) => ({ ...v, accountId: v.accountId || null }),
-    onSubmit: async (payment) => {
-      const paid = await store
-        .payBill({ id, billId: bill.id, due: bill.dueDate, ...payment })
-        .catch((error) => {
-          // Paid before for this same date.
-          if (error?.code === "23505") return false;
-          throw error;
-        });
+    onSubmit: async (payment, { id }) => {
+      const paid = await store.payBill({ id, billId: bill.id, due: bill.dueDate, ...payment });
       onClose();
       await queryClient.invalidateQueries();
+      keepFocus();
       showToast("success", paid ? t.done(bill.title) : t.already(bill.title));
     },
   });
 
   return (
     <FormModal
+      fil
       title={t.payTitle(bill.title)}
       description={t.payIntro}
       submitLabel={t.paid}

@@ -25,13 +25,13 @@ export default function Error({
         <div className="flex items-center gap-3">
           <button
             onClick={() => retry()}
-            className="inline-flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center min-h-11 bg-brand shadow-key hover:brightness-110 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors cursor-pointer"
           >
             Try again
           </button>
           <Link
             href="/"
-            className="inline-flex items-center justify-center text-sm font-medium text-soft hover:text-slate-900 dark:hover:text-slate-50 px-4 py-2.5 rounded-full transition-colors"
+            className="inline-flex items-center justify-center text-sm font-medium text-soft hover:text-ink px-4 py-2.5 rounded-full transition-colors"
           >
             Back to home
           </Link>

@@ -5,15 +5,14 @@ import { TbPlus } from "react-icons/tb";
 import TransferList from "@/components/accounts/TransferList";
 import TransferModal from "@/components/accounts/TransferModal";
 import AccountModal from "@/components/modals/AccountModal";
-import AccountsSkeleton from "@/components/skeletons/AccountsSkeleton";
 import ActionMenu from "@/components/ui/ActionMenu";
 import Button from "@/components/ui/Button";
 import { accountIcons } from "@/components/ui/categoryIcons";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorFallback from "@/components/ui/ErrorFallback";
-import IconTile from "@/components/ui/IconTile";
 import PageHeader from "@/components/ui/PageHeader";
+import PageSkeleton from "@/components/ui/PageSkeleton";
 import SelectCircle from "@/components/ui/SelectCircle";
 import SelectionBar from "@/components/ui/SelectionBar";
 import { useAccounts } from "@/hooks/useAccounts";
@@ -39,7 +38,7 @@ export default function AccountsView() {
   if (failed) {
     return <ErrorFallback title="Couldn't load your accounts" onRetry={retry} />;
   }
-  if (loading) return <AccountsSkeleton />;
+  if (loading) return <PageSkeleton />;
 
   return (
     <div>
@@ -64,7 +63,7 @@ export default function AccountsView() {
 
       <div className="mb-7 rounded-3xl bg-brand p-6 text-white shadow-key">
         <h2 className="text-sm mb-1">Total balance</h2>
-        <p className="text-4xl font-semibold tracking-tight wrap-anywhere">
+        <p className="text-[min(2.5rem,11vw)] leading-tight font-bold tabular-nums wrap-anywhere">
           {formatPeso(sumPesos(accounts.map((a) => a.balance)))}
         </p>
         <p className="text-sm mt-2">
@@ -76,7 +75,7 @@ export default function AccountsView() {
         <div
           role="group"
           aria-label="Filter by type"
-          className="flex flex-wrap items-center gap-2 mb-4"
+          className="flex flex-wrap items-center gap-x-2 gap-y-3 mb-5"
         >
           {[null, ...TYPES].map((type) => (
             <button
@@ -87,10 +86,10 @@ export default function AccountsView() {
                 select.clear();
                 setFilter(type);
               }}
-              className={`text-sm font-medium px-3.5 py-1.5 rounded-full border cursor-pointer transition-colors ${focusRing} ${
+              className={`text-sm font-medium min-h-9 px-4 rounded-full cursor-pointer ${focusRing} ${
                 filter === type
-                  ? "bg-blue-500 border-blue-500 text-white"
-                  : "bg-face text-soft border-rule hover:bg-well"
+                  ? "bg-brand text-white shadow-dent"
+                  : "bg-face text-soft shadow-key-plain"
               }`}
             >
               {type ? ACCOUNT_TYPES[type].short : "All"}
@@ -116,13 +115,9 @@ export default function AccountsView() {
             <li
               key={account.id}
               {...select.itemProps(account.id)}
-              className={`rounded-2xl p-5 border flex flex-wrap items-center gap-3 select-none transition-colors ${
+              className={`${card} p-5 flex flex-wrap items-center gap-3 select-none ${
                 select.selecting ? "cursor-pointer" : ""
-              } ${
-                select.isSelected(account.id)
-                  ? "bg-blue-50/60 dark:bg-blue-500/5 border-blue-200 dark:border-blue-500/30"
-                  : "bg-face border-rule"
-              }`}
+              } ${select.isSelected(account.id) ? "outline-3 -outline-offset-3 outline-link" : ""}`}
             >
               {select.selecting && (
                 <SelectCircle
@@ -131,15 +126,17 @@ export default function AccountsView() {
                   label={`Select ${account.name}`}
                 />
               )}
-              <IconTile size="lg">{accountIcons[account.type]}</IconTile>
+              <span aria-hidden className="text-soft">
+                {accountIcons[account.type]}
+              </span>
               <div className="min-w-0 flex-[1_1_8rem]">
-                <p className="font-semibold wrap-anywhere">{account.name}</p>
-                <p className={`text-xs ${muted}`}>
+                <p className="text-lg font-semibold wrap-anywhere">{account.name}</p>
+                <p className={`text-sm ${muted}`}>
                   {ACCOUNT_TYPES[account.type]?.label}
                 </p>
               </div>
               <p
-                className={`ml-auto text-base font-semibold tabular-nums whitespace-nowrap ${
+                className={`ml-auto text-lg font-bold tabular-nums whitespace-nowrap ${
                   account.balance < 0 ? "text-bad" : ""
                 }`}
               >
@@ -175,8 +172,8 @@ export default function AccountsView() {
         <AccountModal
           editing={form.editing}
           onClose={() => setForm(null)}
-          onSave={({ balance, ...details }) => {
-            if (!form.editing) return add({ balance, ...details });
+          onSave={({ balance, ...details }, attempt) => {
+            if (!form.editing) return add({ balance, ...details }, attempt);
             // Send the balance only if it was changed here. Otherwise a rename
             // could undo a transaction added on another device meanwhile.
             return edit(

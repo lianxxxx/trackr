@@ -9,7 +9,7 @@ import {
   TextField,
 } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
-import { useForm } from "@/hooks/useForm";
+import { useForm, type Attempt } from "@/hooks/useForm";
 import type { GoalInput } from "@/hooks/useGoals";
 import { GOAL_CATEGORIES } from "@/lib/categories";
 import { goalSchema, LIMITS } from "@/lib/schemas";
@@ -20,7 +20,7 @@ interface Props {
   /** What the form starts with when adding. */
   initial?: Partial<GoalInput>;
   onClose: () => void;
-  onSave: (data: GoalInput) => Promise<void>;
+  onSave: (data: GoalInput, attempt: Attempt) => Promise<void>;
 }
 
 export default function GoalModal({ editing, initial, onClose, onSave }: Props) {
@@ -41,8 +41,8 @@ export default function GoalModal({ editing, initial, onClose, onSave }: Props) 
       ...v,
       category: joinCategory(v.category, customCategory),
     }),
-    onSubmit: async (data) => {
-      await onSave(data);
+    onSubmit: async (data, attempt) => {
+      await onSave(data, attempt);
       onClose();
     },
   });

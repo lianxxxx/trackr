@@ -102,3 +102,7 @@ export function formatDateTime(value: string | number): string {
     hour12: true,
   });
 }
+
+/** "Jan 4", or with the year when it is not this year. */
+export const dateNear = (date: string, today: string) =>
+  date.slice(0, 4) === today.slice(0, 4) ? formatShortDate(date) : formatDate(date);

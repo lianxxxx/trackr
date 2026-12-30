@@ -429,6 +429,14 @@ begin
     return false;
   end if;
   next_due := public.bill_due_after(b.repeat, b.due_date, b.due_day, p_date);
+  -- The date was set back by hand to one that is already paid. Move on without
+  -- a second payment.
+  if exists (
+    select 1 from public.transactions where bill_id = b.id and bill_due = b.due_date
+  ) then
+    update public.bills set due_date = next_due where id = b.id;
+    return false;
+  end if;
   insert into public.transactions
     (id, user_id, title, amount, type, category, date, note, account_id, bill_id, bill_due,
      bill_next)

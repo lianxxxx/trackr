@@ -14,7 +14,7 @@ export default function AuthCard({
   footer?: { text?: string; link: string; href: string };
 }) {
   return (
-    <main className="min-h-dvh flex items-center justify-center px-5 py-10 bg-white dark:bg-slate-950 text-ink">
+    <main className="min-h-dvh flex items-center justify-center px-5 py-10 text-ink">
       <div className={`w-full max-w-sm px-6 sm:px-8 py-10 ${card}`}>
         <div className="mb-8 text-center">
           <Link
@@ -24,7 +24,7 @@ export default function AuthCard({
           >
             <TrackrMark className="h-10 w-auto text-blue-400" />
           </Link>
-          <h1 className="font-serif text-3xl tracking-tight mt-4">{title}</h1>
+          <h1 className="font-serif text-3xl tracking-tight mt-4 wrap-anywhere">{title}</h1>
           {description && (
             <p className={`text-sm mt-2 ${muted}`}>{description}</p>
           )}
@@ -35,7 +35,7 @@ export default function AuthCard({
             {footer.text}{" "}
             <Link
               href={footer.href}
-              className={`font-medium text-blue-500 hover:text-blue-600 rounded ${focusRing}`}
+              className={`font-medium text-link hover:underline rounded ${focusRing}`}
             >
               {footer.link}
             </Link>

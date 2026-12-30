@@ -38,14 +38,15 @@ export default function TransferModal({
       date: initial?.date ?? todayISO(),
       note: "",
     },
-    onSubmit: async (transfer) => {
-      await add(transfer);
+    onSubmit: async (transfer, attempt) => {
+      await add(transfer, attempt);
       onSaved?.();
       onClose();
     },
   });
   return (
     <FormModal
+      fil
       title={t.title}
       description={t.intro}
       submitLabel={t.submit}

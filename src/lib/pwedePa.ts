@@ -19,6 +19,7 @@ export interface PwedePaInput {
   setAside: number;
   transactions: (Pick<Transaction, "amount" | "type" | "date" | "accountId"> & {
     billId?: string | null;
+    billDue?: string | null;
   })[];
   schedule: PaySchedule;
   today: string;
@@ -74,6 +75,7 @@ export function pwedePa(input: PwedePaInput): PwedePaResult {
           t.type === "expense" &&
           t.date === today &&
           !t.billId &&
+          !t.billDue &&
           !!t.accountId &&
           ids.has(t.accountId),
       )

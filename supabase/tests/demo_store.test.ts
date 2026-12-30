@@ -95,6 +95,18 @@ describe("the demo does what the database does", () => {
     await compare();
   });
 
+  it("for a bill set back to a date that is already paid", async () => {
+    const pay = { billId: uuid(30), due: "2027-01-06", accountId: uuid(2), amount: 10, date: "2027-01-06" };
+    await both((s) => s.insert("bills", [
+      { id: uuid(30), title: "Load", amount: 10, repeat: "weekly", due_date: "2027-01-06", due_day: 6, account_id: null },
+    ]));
+    await both(async (s) => expect(await s.payBill({ ...pay, id: uuid(31) })).toBe(true));
+    await both((s) => s.update("bills", uuid(30), { due_date: "2027-01-06" }));
+    await both(async (s) => expect(await s.payBill({ ...pay, id: uuid(32) })).toBe(false));
+    await both((s) => s.remove("bills", [uuid(30)]));
+    await both((s) => s.remove("transactions", [uuid(31)]));
+  });
+
   it("for a full month, and no peso is counted twice", async () => {
     const [bank, gcash, cash] = [uuid(31), uuid(32), uuid(33)];
     const entry2 = (n: number, day: number, title: string, amount: number, account: string, type = "expense") => ({

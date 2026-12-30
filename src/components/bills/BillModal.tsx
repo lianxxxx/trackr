@@ -8,8 +8,7 @@ import {
   TextField,
 } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
-import type { BillInput } from "@/hooks/useBills";
-import { useForm } from "@/hooks/useForm";
+import { useForm, type Attempt } from "@/hooks/useForm";
 import { copy } from "@/lib/copy";
 import { todayISO } from "@/lib/dates";
 import type { Bill } from "@/lib/schedule";
@@ -17,6 +16,10 @@ import { billSchema, LIMITS } from "@/lib/schemas";
 import type { Account } from "@/lib/types";
 
 const t = copy.bills;
+
+/** The date is left out when it was not touched. */
+export type BillChanges = Omit<Bill, "id" | "dueDate" | "dueDay"> &
+  Partial<Pick<Bill, "dueDate" | "dueDay">>;
 
 export default function BillModal({
   editing,
@@ -27,7 +30,7 @@ export default function BillModal({
   editing: Bill | null;
   accounts: Account[];
   onClose: () => void;
-  onSave: (bill: BillInput) => Promise<void>;
+  onSave: (bill: BillChanges, attempt: Attempt) => Promise<void>;
 }) {
   const { values, errors, busy, update, handleSubmit } = useForm({
     schema: billSchema,
@@ -39,22 +42,28 @@ export default function BillModal({
       accountId: editing?.accountId ?? "",
     },
     prepare: (v) => ({ ...v, accountId: v.accountId || null }),
-    onSubmit: async (bill) => {
-      await onSave({
-        ...bill,
-        // A bill for the 31st shows Feb 28 in February. Keep it on the 31st
-        // unless the date itself was changed.
-        dueDay:
-          editing && editing.dueDate === bill.dueDate
-            ? editing.dueDay
-            : Number(bill.dueDate.slice(8)),
-      });
+    onSubmit: async ({ dueDate, ...bill }, attempt) => {
+      const day = Number(dueDate.slice(8));
+      const moved = dueDate !== editing?.dueDate;
+      await onSave(
+        {
+          ...bill,
+          // Sent only when changed here. Otherwise a new name could undo a
+          // payment made on another phone meanwhile.
+          ...(moved && { dueDate }),
+          // A bill for the 31st shows Feb 28 in February. It stays on the 31st
+          // unless the date was changed. A weekly bill has no such day.
+          ...((moved || editing?.repeat === "weekly") && { dueDay: day }),
+        },
+        attempt,
+      );
       onClose();
     },
   });
 
   return (
     <FormModal
+      fil
       title={editing ? t.edit : t.add}
       description={t.intro}
       submitLabel={t.save}

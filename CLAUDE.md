@@ -9,7 +9,8 @@ npm run dev      # Start Next.js dev server (localhost:3000)
 npm run build    # Production build
 npm run lint     # Run ESLint
 npm run typecheck # TypeScript
-npm test         # Vitest (src/lib/__tests__)
+npm test         # Vitest (src/lib/__tests__ and supabase/tests)
+npm run test:browser # Playwright, needs a build first
 ```
 
 ## Architecture
@@ -21,7 +22,8 @@ npm test         # Vitest (src/lib/__tests__)
 ```
 src/app/
   (auth)/         # login, register, forgot-password, reset-password
-  (dashboard)/    # protected: dashboard, transactions, account, goals, insights, settings
+  (dashboard)/    # protected: dashboard, transactions, bills, utang, account, goals, insights, more, settings
+  demo/           # the same views with made-up data, no login, no database
   api/insights/   # POST, no body: AI insight for the signed-in user
   privacy/
 ```
@@ -30,9 +32,10 @@ src/app/
 
 ### Data Layer
 
-- `useTransactions()`, `useAccounts()`, `useGoals()` are built on `useCollection()` (TanStack Query). Mutations throw on failure: forms show the error and stay open.
+- Views never call Supabase. They use a `Store` (`src/lib/store.ts`): `liveStore` in the app, `demoStore` in the demo. The demo copies the database triggers, and `supabase/tests/demo_store.test.ts` compares the two.
+- `useTransactions()`, `useAccounts()`, `useGoals()` and the others are built on `useCollection()` (TanStack Query). Mutations throw on failure: forms show the error and stay open.
 - The browser talks to Supabase directly. Row level security in `supabase/migrations/` is what keeps users apart, so any new table needs its own policies.
-- Account balances are updated by a database trigger when a linked transaction changes. Never adjust them in the app.
+- Account balances are updated by database triggers when a transaction, transfer or loan changes. Transfers and loans are never income or spending. Never adjust them in the app.
 - Validation lives in `src/lib/schemas.ts` (Zod) and is used through `useForm()`. Raw errors go through `friendlyError()`, never straight to the screen.
 - Dates are `YYYY-MM-DD` strings in Philippine time: use `src/lib/dates.ts`, not `new Date().toISOString()`. Sum money with `sumPesos()`.
 
@@ -44,7 +47,8 @@ The server builds the prompt from the user's own totals per category, with a dai
 
 - Shared pieces are in `src/components/ui/` (Button, fields, FormModal, ConfirmDialog, PageHeader, EmptyState). Dialogs are native `<dialog>`.
 - Shared classes (card, focus ring, muted text) are in `src/lib/styles.ts`
-- Charts use Recharts, colored by the `--chart-*` variables in `globals.css`
+- The look (raised and pressed pieces, colors, type) is in `DESIGN.md`. All words are in `src/lib/copy.ts`
+- `npm run screens` retakes the landing page pictures from the demo
 - Dark/light theming via `next-themes`
 - `AppShell` holds `DesktopSidebar` (collapsible) and `MobileNav`
 

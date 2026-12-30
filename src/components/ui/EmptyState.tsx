@@ -14,13 +14,13 @@ export default function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-      <span aria-hidden className="text-slate-300 dark:text-slate-600">
+      <span aria-hidden className="text-soft">
         {icon}
       </span>
-      <p className="text-sm font-medium text-ink">
+      <p className="text-lg font-medium text-ink">
         {title}
       </p>
-      {description && <p className={`text-xs ${muted}`}>{description}</p>}
+      {description && <p className={`text-sm ${muted}`}>{description}</p>}
       {children && <div className="mt-2">{children}</div>}
     </div>
   );

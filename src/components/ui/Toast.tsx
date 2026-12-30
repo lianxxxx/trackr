@@ -42,8 +42,8 @@ function ToastItem({
         aria-hidden
         className={`w-7 h-7 rounded-lg shrink-0 flex items-center justify-center ${
           isSuccess
-            ? "bg-blue-50 dark:bg-blue-500/10 text-blue-500"
-            : "bg-red-50 dark:bg-red-500/10 text-red-500"
+            ? "bg-brand text-white"
+            : "bg-(--red) text-white"
         }`}
       >
         {isSuccess ? <TbCircleCheck size={16} /> : <TbAlertCircle size={16} />}

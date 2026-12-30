@@ -252,6 +252,7 @@ export function MoneySetupModal({ onClose, ...props }: Props & { onClose: () => 
   const form = useMoneySetup(props, onClose);
   return (
     <FormModal
+      fil
       title={t.edit}
       description={t.editIntro}
       submitLabel={t.save}

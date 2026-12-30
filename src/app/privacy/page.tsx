@@ -56,7 +56,7 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-dvh bg-white dark:bg-slate-950 text-ink px-5 py-12 sm:py-20">
+    <main className="min-h-dvh text-ink px-5 py-12 sm:py-20">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/"
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
           <span className="font-serif text-2xl tracking-tight">Trackr</span>
         </Link>
         <h1 className="font-serif text-4xl sm:text-5xl tracking-tight mt-10">
-          Your money, <em className="text-blue-400">your business.</em>
+          Your money, <em className="text-link">your business.</em>
         </h1>
         <p className="text-sm text-soft mt-4">
           Last updated December 30, 2026

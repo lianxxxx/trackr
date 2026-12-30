@@ -57,3 +57,31 @@ test("a typed transfer opens the transfer form instead of counting as spending",
   await expect(page.getByLabel("Magdagdag ng gastos o pasok")).toHaveValue("");
   await page.goto("/demo/transactions");
 });
+
+test("a weekly bill turned monthly follows the date on the screen", async ({ page }) => {
+  await page.clock.setFixedTime("2026-12-30T04:00:00Z");
+  await page.goto("/demo/bills");
+  await page.getByRole("button", { name: "Dagdag bill" }).click();
+  const form = page.getByRole("dialog");
+  await form.locator("[name=title]").fill("Labada");
+  await form.locator("[name=amount]").fill("150");
+  await form.locator("[name=dueDate]").fill("2026-12-30");
+  const repeat = form.locator("[name=repeat]");
+  await repeat.selectOption("weekly");
+  await form.locator("[type=submit]").click();
+  const row = page.locator("main li").filter({ hasText: "Labada" });
+  const pay = async () => {
+    await row.getByRole("button", { name: /Bayad na/ }).click();
+    await form.locator("[type=submit]").click();
+    await expect(form).toHaveCount(0);
+  };
+  await pay();
+  await expect(row).toContainText("Jan 6");
+  await row.getByRole("button", { name: /Actions/ }).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await repeat.selectOption("monthly");
+  await form.locator("[type=submit]").click();
+  await expect(form).toHaveCount(0);
+  await pay();
+  await expect(row).toContainText("Feb 6");
+});

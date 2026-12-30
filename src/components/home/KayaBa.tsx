@@ -100,8 +100,8 @@ export default function KayaBa({
           editing={null}
           initial={{ title, targetAmount: parsed.amount ?? undefined, deadline: pwede.end }}
           onClose={() => setMaking(false)}
-          onSave={async (goal) => {
-            await goals.add(goal);
+          onSave={async (goal, attempt) => {
+            await goals.add(goal, attempt);
             setText("");
           }}
         />

@@ -1,4 +1,4 @@
-import { daysUntil, formatShortDate, weekdayOf } from "@/lib/dates";
+import { dateNear, daysUntil, formatShortDate, weekdayOf } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import type { Home } from "@/lib/home";
 import type { KayaBa } from "@/lib/kayaBa";
@@ -243,7 +243,21 @@ export const copy = {
     if (days === 0) return "Ngayon";
     if (days === 1) return "Bukas";
     if (days < 0) return `Lampas na ng ${araw(-days)}`;
-    return `Sa ${araw(days)}`;
+    return `${araw(days)} pa`;
+  },
+
+  form: {
+    required: "Kailangan ito.",
+    amount: "Maglagay ng halagang higit sa 0.",
+    tooBig: "Masyadong malaki ang halaga.",
+    tooLong: (max: number) => `Hanggang ${max} letra lang.`,
+    date: "Pumili ng petsa.",
+    account: "Pumili ng account.",
+    sameAccount: "Pumili ng ibang account.",
+    fee: "0 o higit pa.",
+    onlyLeft: (left: number) => `${formatPeso(left)} na lang ang natitira.`,
+    cancel: "Huwag na",
+    saving: "Sine-save...",
   },
 
   bills: {
@@ -255,6 +269,8 @@ export const copy = {
     late: "Lampas na",
     soon: "Bago ang sahod",
     later: "Pagkatapos ng sahod",
+    after: "Pagkatapos nito",
+    next: "Susunod",
     name: "Pangalan",
     amount: "Halaga (₱)",
     due: "Susunod na bayaran",
@@ -271,6 +287,7 @@ export const copy = {
     calendar: "Ilagay sa calendar",
     calendarHint: "Buksan ang file para magpaalala ang phone mo isang araw bago ang bayaran.",
     save: "I-save",
+    said: { added: "Nailista ang bill.", updated: "Na-save ang bill.", deleted: "Nabura ang bill." },
   },
 
   utang: {
@@ -291,10 +308,10 @@ export const copy = {
     from: "Saan galing ang pera?",
     into: "Saan pumasok ang pera?",
     noAccount: "Ilista lang, huwag galawin ang balance",
-    left: (left: number, amount: number) =>
-      left === amount ? "" : `natitira sa ${formatPeso(amount)}`,
-    since: (date: string) => `Mula ${formatShortDate(date)}`,
+    left: (amount: number) => `natitira sa ${formatPeso(amount)}`,
+    since: (date: string, today: string) => `Mula ${dateNear(date, today)}`,
     pay: "May bayad",
+    payBack: "Nagbayad ako",
     payTitle: (person: string) => `Bayad ni ${person}`,
     payMine: (person: string) => `Bayad mo kay ${person}`,
     payIntro: (left: number) => `${formatPeso(left)} pa ang natitira. Puwedeng paunti-unti.`,
@@ -309,6 +326,31 @@ export const copy = {
     copied: "Nakopya.",
     copyFailed: "Hindi makopya. Piliin ang text at kopyahin.",
     share: "I-share",
+    said: { added: "Nailista ang utang.", updated: "Na-save ang utang.", deleted: "Nabura ang utang." },
+    paymentSaid: { added: "Nailista ang bayad.", updated: "Na-save ang bayad.", deleted: "Nabura ang bayad." },
+  },
+
+  insights: {
+    title: "Saan napunta?",
+    spent: "Lahat ng gastos",
+    previous: "Nakaraang buwan",
+    next: "Susunod na buwan",
+    /** The current month is compared up to the same day of the month before. */
+    compare(total: number, before: number, last: string, current: boolean): string {
+      if (before === 0) return `Walang nakalistang gastos noong ${last}.`;
+      const when = current ? `sa parehong araw noong ${last}` : `noong ${last}`;
+      const gap = Math.abs(Math.round((total - before) * 100) / 100);
+      if (gap === 0) return `Kapareho ${when}.`;
+      return `${total > before ? "Mas mataas" : "Mas mababa"} ng ${formatPeso(gap)} kaysa ${when}.`;
+    },
+    lastMonth: (before: number) => `${formatPeso(before)} noong isang buwan`,
+    months: "Buwan-buwan",
+    inOut: (income: number, expenses: number) =>
+      `${formatPeso(income)} pasok, ${formatPeso(expenses)} gastos`,
+    left: "Natira",
+    short: "Lampas",
+    empty: "Wala pang nakalista. Magdagdag muna ng gastos sa ibaba.",
+    demo: "Sa sariling account, may AI din na babasa ng buwan mo. Kabuuan lang ng bawat kategorya ang nakikita nito.",
   },
 
   lipat: {
@@ -322,10 +364,10 @@ export const copy = {
     date: "Kailan?",
     submit: "Ilipat",
     history: "Mga lipat",
+    said: { added: "Nailipat na.", updated: "Na-save ang lipat.", deleted: "Nabura ang lipat." },
     line: (from: string, to: string) => `${from} papuntang ${to}`,
     gone: "nabura nang account",
     withFee: (fee: number) => `${formatPeso(fee)} fee`,
-    needTwo: "Kailangan ng dalawang account para makapaglipat.",
   },
 
   day(date: string, today: string, yesterday: string): string {

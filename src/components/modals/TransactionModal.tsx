@@ -12,7 +12,7 @@ import {
   TextField,
 } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
-import { useForm } from "@/hooks/useForm";
+import { useForm, type Attempt } from "@/hooks/useForm";
 import type { TransactionInput } from "@/hooks/useTransactions";
 import { categoriesFor } from "@/lib/categories";
 import { todayISO } from "@/lib/dates";
@@ -39,7 +39,7 @@ interface Props {
   initial?: Partial<TransactionInput>;
   accounts: Account[];
   onClose: () => void;
-  onSave: (data: TransactionInput) => Promise<void>;
+  onSave: (data: TransactionInput, attempt: Attempt) => Promise<void>;
 }
 
 export default function TransactionModal({
@@ -71,8 +71,8 @@ export default function TransactionModal({
       // null unlinks. undefined means it was never linked, so leave it out.
       accountId: accountId || (editing?.accountId ? null : undefined),
     }),
-    onSubmit: async (data) => {
-      await onSave(data);
+    onSubmit: async (data, attempt) => {
+      await onSave(data, attempt);
       onClose();
     },
   });
@@ -112,7 +112,7 @@ export default function TransactionModal({
             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${focusRing} ${
               values.type === value
                 ? "bg-face shadow-key-plain"
-                : "text-soft hover:text-slate-700 dark:hover:text-slate-300"
+                : "text-soft hover:text-ink"
             }`}
           >
             {icon}

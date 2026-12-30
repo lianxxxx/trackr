@@ -27,6 +27,7 @@ export interface MoneyData extends MoneySettings {
 }
 
 const DAYS_TO_PAYDAY = 11;
+const HISTORY_DAYS = 130;
 
 type Item = [title: string, amount: number, category: string, account: string];
 
@@ -64,12 +65,16 @@ export function demoData(mood: Mood, today: string): MoneyData {
 
   if (mood !== "peligro") add(0, ["Pandesal at kape", 45, "Food", "cash"]);
   add(0, ["Jeep", 26, "Transport", "cash"]);
-  for (let ago = 1; ago <= 34; ago++) {
-    for (const item of DAYS[(ago - 1) % DAYS.length]) add(ago, item);
-    if (ago === 4) add(ago, ["Sahod", 14500, "Salary", "bpi"], "income");
-    if (ago === 6) add(ago, ["Internet", 1299, "Bills", "bpi"]);
+  for (let ago = 1; ago <= HISTORY_DAYS; ago++) {
+    for (const [title, amount, ...rest] of DAYS[(ago - 1) % DAYS.length]) {
+      // Older weeks cost a little less or more, so months can be compared.
+      add(ago, [title, amount + (ago > 34 ? ((ago * 3) % 7) * 4 - 8 : 0), ...rest]);
+    }
+    if (ago % 30 === 6) add(ago, ["Internet", 1299, "Bills", "bpi"]);
+    if (ago % 30 === 19) add(ago, ["Sahod", 16500, "Salary", "bpi"], "income");
     if (ago === 12) add(ago, ["Sapatos", 2495, "Shopping", "bpi"]);
-    if (ago === 19) add(ago, ["Sahod", 14500, "Salary", "bpi"], "income");
+    if (ago === 51) add(ago, ["Regalo kay Mama", 1500, "Shopping", "gcash"]);
+    if (ago === 77) add(ago, ["Dentista", 1800, "Health", "bpi"]);
     if (ago === 23) add(ago, ["Raket kay Tita Baby", 2500, "Freelance", "gcash"], "income");
   }
 

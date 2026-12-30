@@ -8,7 +8,7 @@ import {
   TextField,
 } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
-import { useForm } from "@/hooks/useForm";
+import { useForm, type Attempt } from "@/hooks/useForm";
 import { copy } from "@/lib/copy";
 import { todayISO } from "@/lib/dates";
 import { LIMITS, loanSchema } from "@/lib/schemas";
@@ -26,7 +26,7 @@ export default function LoanModal({
   editing: Loan | null;
   accounts: Account[];
   onClose: () => void;
-  onSave: (loan: Omit<Loan, "id">) => Promise<void>;
+  onSave: (loan: Omit<Loan, "id">, attempt: Attempt) => Promise<void>;
 }) {
   const { values, errors, busy, update, handleSubmit } = useForm({
     schema: loanSchema,
@@ -40,14 +40,15 @@ export default function LoanModal({
       accountId: editing?.accountId ?? "",
     },
     prepare: (v) => ({ ...v, accountId: v.accountId || null }),
-    onSubmit: async (loan) => {
-      await onSave(loan);
+    onSubmit: async (loan, attempt) => {
+      await onSave(loan, attempt);
       onClose();
     },
   });
 
   return (
     <FormModal
+      fil
       title={editing ? t.edit : t.add}
       description={t.intro}
       submitLabel={copy.bills.save}

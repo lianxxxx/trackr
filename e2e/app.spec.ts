@@ -137,7 +137,7 @@ test("utang and transfers move balances but are never spending", async ({ page }
   await page.getByLabel("Magkano? (₱)").fill("300");
   await page.getByLabel(/Fee/).fill("15");
   await page.getByRole("button", { name: "Ilipat" }).click();
-  await expect(page.getByText("Pick a different account.")).toBeVisible();
+  await expect(page.getByText("Pumili ng ibang account.")).toBeVisible();
   await page.getByLabel("Papunta sa").selectOption({ label: "GCash" });
   await page.getByRole("button", { name: "Ilipat" }).click();
   await expect(cash).toContainText("₱685");
@@ -154,7 +154,7 @@ test("utang and transfers move balances but are never spending", async ({ page }
   await bea.getByRole("button", { name: "May bayad" }).click();
   await page.getByLabel("Magkano? (₱)").fill("250");
   await page.getByRole("button", { name: "I-save" }).click();
-  await expect(page.getByText("Only ₱200 is left.")).toBeVisible();
+  await expect(page.getByText("₱200 na lang ang natitira.")).toBeVisible();
   await page.getByLabel("Magkano? (₱)").fill("50");
   await page.getByRole("button", { name: "I-save" }).click();
   await expect(bea).toContainText("₱150");
@@ -258,4 +258,57 @@ test("the payday form stays closed when the saved one can't be loaded", async ({
   await expect(row).toBeDisabled();
   await page.waitForTimeout(3000);
   await expect(row).toBeDisabled();
+});
+
+test("a form saved again after a lost answer is saved once, with what it says now", async ({ page }) => {
+  await setUp(page);
+  await openMore(page, "Goals");
+  await page.getByRole("button", { name: /^Add/ }).first().click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("Goal title").fill("Baguio");
+  await form.getByLabel(/Target amount/).fill("8000");
+  await form.locator("[name=deadline]").fill("2099-01-01");
+  // The goal reaches the database, but the phone never hears back.
+  await page.route("**/rest/v1/goals*", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    await route.fetch();
+    await route.abort();
+  }, { times: 1 });
+  await form.locator("[type=submit]").click();
+  await expect(form.getByRole("alert")).toBeVisible();
+  await form.getByLabel(/Target amount/).fill("9000");
+  await form.locator("[type=submit]").click();
+  await expect(form).toHaveCount(0);
+  await page.reload();
+  const goals = page.locator("main").getByRole("heading", { name: "Baguio" });
+  await expect(goals).toHaveCount(1);
+  await expect(page.locator("main")).toContainText("₱9,000");
+});
+
+test("a new name on an old screen does not undo a payment made on another phone", async ({ page, context }) => {
+  await setUp(page);
+  await page.goto("/bills");
+  await page.getByRole("button", { name: "Dagdag bill" }).first().click();
+  const form = page.getByRole("dialog");
+  await form.locator("[name=title]").fill("Tubig");
+  await form.locator("[name=amount]").fill("400");
+  await form.locator("[type=submit]").click();
+  await expect(form).toHaveCount(0);
+  await page.getByRole("button", { name: "Actions for Tubig" }).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await form.locator("[name=title]").fill("Maynilad");
+
+  const other = await context.newPage();
+  await other.goto("/bills");
+  await other.getByRole("button", { name: /Bayad na/ }).click();
+  await other.getByRole("dialog").locator("[type=submit]").click();
+  await expect(other.getByRole("dialog")).toHaveCount(0);
+  const paid = other.locator("main li").filter({ hasText: "Tubig" });
+  await expect(paid).not.toContainText("Ngayon");
+  const due = await paid.innerText();
+
+  await form.locator("[type=submit]").click();
+  await expect(form).toHaveCount(0);
+  const row = page.locator("main li").filter({ hasText: "Maynilad" });
+  await expect.poll(async () => (await row.innerText()).replace("Maynilad", "Tubig")).toBe(due);
 });

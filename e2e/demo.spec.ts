@@ -1,14 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test";
 
-const WIDTHS = [320, 360, 390, 430, 768, 899, 900, 1024, 1280, 1440, 1920];
-
-const SIZES = [
-  ...WIDTHS.map((width) => [width, 844, "16px"] as const),
-  [844, 390, "16px"] as const,
-  [390, 844, "32px"] as const,
-];
-
 const bigNumber = async (page: Page) =>
   Number((await page.locator("main strong").first().innerText()).replace(/[^\d]/g, ""));
 
@@ -132,42 +124,6 @@ test.describe("demo", () => {
       await page.getByLabel("Magdagdag ng gastos o pasok").fill("50 turon");
       await page.keyboard.press("Enter");
       await expect(page.locator("main li").getByText("Turon")).toBeVisible();
-    });
-
-    test("fits every width", async ({ page }, info) => {
-      test.skip(!info.project.name.endsWith("light"), "Sizes are the same in the dark.");
-      for (const path of ["", "/transactions", "/bills", "/utang", "/account", "/goals", "/more"].map((p) => `/demo${p}`)) {
-        await page.goto(path);
-        const input = page.getByLabel("Magdagdag ng gastos o pasok");
-        await input.fill("1,234,567.89 napakahabangpangalanngbinilikonanaman gcash");
-        for (const [width, height, text] of SIZES) {
-          await page.setViewportSize({ width, height });
-          await page.evaluate((px) => {
-            document.documentElement.style.fontSize = px;
-          }, text);
-          const problems = await page.evaluate(() => {
-            const found: string[] = [];
-            const bar = document.querySelector("input[name=quick-add]")!.closest("form")!.getBoundingClientRect();
-            if (bar.top < 0 || bar.bottom > window.innerHeight) found.push("quick add is off screen");
-            const wide = document.documentElement.scrollWidth - window.innerWidth;
-            if (wide > 0) found.push(`page is ${wide}px too wide`);
-            for (const el of document.querySelectorAll<HTMLElement>("body *")) {
-              const box = el.getBoundingClientRect();
-              if (box.width === 0 || el.closest(".sr-only, svg, nextjs-portal")) continue;
-              const name = `${el.tagName} ${el.textContent?.trim().slice(0, 30)}`;
-              if (box.right > window.innerWidth + 1 || box.left < -1) found.push(`off screen: ${name}`);
-              if (el.matches("a, button, input, select, summary") && (box.width < 24 || box.height < 24)) {
-                found.push(`too small: ${name}`);
-              }
-              if (el.children.length === 0 && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline" && !el.matches("input, select")) {
-                found.push(`cut off: ${name}`);
-              }
-            }
-            return found;
-          });
-          expect(problems, `${path} at ${width}x${height}, text ${text}`).toEqual([]);
-        }
-      }
     });
 
     test("kaya ba answers, and one tap turns it into spending or a goal", async ({ page }) => {

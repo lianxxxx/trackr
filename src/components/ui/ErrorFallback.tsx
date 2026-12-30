@@ -19,7 +19,7 @@ export default function ErrorFallback({
       role="alert"
       className="flex flex-col items-center justify-center min-h-[60vh] px-6 text-center"
     >
-      <span className="w-14 h-14 rounded-2xl bg-red-50 dark:bg-red-500/10 flex items-center justify-center text-red-500 mb-4">
+      <span className="w-14 h-14 rounded-2xl bg-well shadow-dent flex items-center justify-center text-bad mb-4">
         <TbAlertTriangle size={28} aria-hidden />
       </span>
       <h2 className="font-serif text-2xl">{title}</h2>

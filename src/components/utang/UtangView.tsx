@@ -29,22 +29,34 @@ type Open =
 
 export default function UtangView() {
   const { loans, loading, failed, retry, ...change } = useLoans();
-  const { accounts, loading: waiting } = useAccounts();
+  const { accounts, loading: waiting, failed: noAccounts, retry: again } = useAccounts();
   const today = useToday();
   const [open, setOpen] = useState<Open | null>(null);
   const close = () => setOpen(null);
 
-  if (failed) return <ErrorFallback title="Couldn't load your utang" onRetry={retry} />;
+  if (failed || noAccounts) {
+    return (
+      <ErrorFallback
+        title="Couldn't load your utang"
+        onRetry={() => {
+          retry();
+          again();
+        }}
+      />
+    );
+  }
   // The forms pick an account as soon as they open.
   if (loading || waiting) return <PageSkeleton />;
 
   const settled = loans.filter((l) => l.left <= 0);
-  const row = (loan: OpenLoan) => (
+  const row = (loan: OpenLoan) => {
+    const mine = loan.direction === "i_owe";
+    return (
     <li key={loan.id}>
       <div className={s.rowText}>
         <p className={s.rowTitle}>{loan.person}</p>
         <p className={s.rowMeta}>
-          {[t.since(loan.date), loan.note].filter(Boolean).join(" · ")}
+          {[t.since(loan.date, today), loan.note].filter(Boolean).join(" · ")}
         </p>
         {loan.left > 0 && loan.dueDate && (
           <p className={s.rowMeta} data-late={loan.dueDate < today || undefined}>
@@ -57,19 +69,27 @@ export default function UtangView() {
           {formatPeso(loan.left > 0 ? loan.left : loan.amount)}
         </span>
         {loan.left > 0 && loan.paid > 0 && (
-          <span className={`block ${s.rowMeta}`}>{t.left(loan.left, loan.amount)}</span>
+          <span className={`block ${s.rowMeta}`}>{t.left(loan.amount)}</span>
         )}
       </p>
       <div className={`${s.rowActions} w-full justify-end`}>
         {loan.left > 0 && (
           <>
-            {loan.direction === "owed_to_me" && (
-              <Button variant="secondary" onClick={() => setOpen({ what: "singil", loan })}>
+            {!mine && (
+              <Button
+                variant="secondary"
+                aria-label={`${t.singil}: ${loan.person}`}
+                onClick={() => setOpen({ what: "singil", loan })}
+              >
                 {t.singil}
               </Button>
             )}
-            <Button variant="secondary" onClick={() => setOpen({ what: "pay", loan })}>
-              {t.pay}
+            <Button
+              variant="secondary"
+              aria-label={`${mine ? t.payBack : t.pay}: ${loan.person}`}
+              onClick={() => setOpen({ what: "pay", loan })}
+            >
+              {mine ? t.payBack : t.pay}
             </Button>
           </>
         )}
@@ -103,7 +123,8 @@ export default function UtangView() {
         </details>
       )}
     </li>
-  );
+    );
+  };
 
   return (
     <div lang="fil" className={s.page}>
@@ -152,8 +173,8 @@ export default function UtangView() {
           editing={open.editing}
           accounts={accounts}
           onClose={close}
-          onSave={(loan) => {
-            if (!open.editing) return change.add(loan);
+          onSave={(loan, attempt) => {
+            if (!open.editing) return change.add(loan, attempt);
             const { person, dueDate, note } = loan;
             return change.edit(open.editing.id, { person, dueDate, note });
           }}

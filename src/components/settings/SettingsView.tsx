@@ -54,10 +54,10 @@ function Group({
 }
 
 const rowLayout = "flex items-center gap-3 w-full px-5 py-4 text-left";
-const rowAction = `${rowLayout} cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400 disabled:opacity-50 disabled:cursor-not-allowed`;
+const rowAction = `${rowLayout} cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-link disabled:opacity-50 disabled:cursor-not-allowed`;
 const rowHover = "hover:bg-well/50";
 const rowDanger =
-  "text-bad hover:bg-red-50 dark:hover:bg-red-500/10";
+  "text-bad hover:bg-well/50";
 
 function RowText({ title, detail }: { title: string; detail?: string }) {
   return (
@@ -98,9 +98,13 @@ export default function SettingsView() {
       ]),
     ]);
 
-  const { bills } = useBills();
-  const { transfers } = useTransfers();
-  const { loans } = useLoans();
+  const { bills, ...billsQuery } = useBills();
+  const { transfers, ...transfersQuery } = useTransfers();
+  const { loans, ...loansQuery } = useLoans();
+  // A file with something missing is worse than no file.
+  const incomplete = [billsQuery, transfersQuery, loansQuery, accountsQuery].some(
+    (q) => q.loading || q.failed,
+  );
   const planCount = bills.length + transfers.length + loans.length;
   const exportPlans = () =>
     downloadCsv(
@@ -195,7 +199,7 @@ export default function SettingsView() {
           </button>
           <button
             type="button"
-            disabled={planCount === 0}
+            disabled={planCount === 0 || incomplete}
             onClick={exportPlans}
             className={`${rowAction} ${rowHover}`}
           >

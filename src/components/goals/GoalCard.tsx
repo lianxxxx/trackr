@@ -1,19 +1,18 @@
 import ActionMenu from "@/components/ui/ActionMenu";
 import { goalIcon } from "@/components/ui/categoryIcons";
-import IconTile from "@/components/ui/IconTile";
 import SelectCircle from "@/components/ui/SelectCircle";
 import type { useBulkSelect } from "@/hooks/useBulkSelect";
 import { daysUntil, formatDate, isValidISODate } from "@/lib/dates";
-import { formatPeso } from "@/lib/money";
-import { muted } from "@/lib/styles";
+import { formatPeso, sumPesos } from "@/lib/money";
+import { card, muted } from "@/lib/styles";
 import type { Goal } from "@/lib/types";
 
 function timeLeft(deadline: string): string {
   if (!isValidISODate(deadline)) return "No date";
   const days = daysUntil(deadline);
-  if (days < 0) return "Overdue";
+  if (days < 0) return `${formatDate(deadline)}, overdue`;
   if (days === 0) return "Due today";
-  return days === 1 ? "1 day left" : `${days} days left`;
+  return `${formatDate(deadline)}, ${days === 1 ? "1 day" : `${days} days`} left`;
 }
 
 export default function GoalCard({
@@ -36,13 +35,9 @@ export default function GoalCard({
   return (
     <li
       {...select.itemProps(goal.id)}
-      className={`rounded-2xl p-6 border select-none transition-colors ${
+      className={`${card} p-5 sm:p-6 select-none ${
         select.selecting ? "cursor-pointer" : ""
-      } ${
-        select.isSelected(goal.id)
-          ? "bg-blue-50/60 dark:bg-blue-500/5 border-blue-200 dark:border-blue-500/30"
-          : "bg-face border-rule"
-      }`}
+      } ${select.isSelected(goal.id) ? "outline-3 -outline-offset-3 outline-link" : ""}`}
     >
       <div className="flex flex-wrap items-center gap-3 mb-5">
         {select.selecting && (
@@ -52,31 +47,24 @@ export default function GoalCard({
             label={`Select ${goal.title}`}
           />
         )}
-        <IconTile size="lg">{goalIcon(goal.category)}</IconTile>
+        <span aria-hidden className="text-soft">
+          {goalIcon(goal.category)}
+        </span>
         <div className="min-w-0 flex-[1_1_8rem]">
-          <p className="text-sm font-semibold wrap-anywhere">{goal.title}</p>
-          <p className={`text-xs wrap-anywhere ${muted}`}>
+          <h2 className="font-serif text-xl leading-snug wrap-anywhere">{goal.title}</h2>
+          <p className={`text-sm wrap-anywhere ${muted}`}>
             <span className="capitalize">{goal.category}</span> ·{" "}
-            {formatDate(goal.deadline)}
+            {isComplete ? "Done 🎉" : timeLeft(goal.deadline)}
           </p>
         </div>
-        <span
-          className={`text-xs whitespace-nowrap ${
-            isComplete
-              ? "font-medium bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 px-2.5 py-1 rounded-full"
-              : muted
-          }`}
-        >
-          {isComplete ? "Done 🎉" : timeLeft(goal.deadline)}
-        </span>
         {!select.selecting && (
           <ActionMenu label={goal.title} onEdit={onEdit} onDelete={onDelete} />
         )}
       </div>
 
-      <div className="flex justify-between text-xs mb-1.5">
-        <span className={muted}>Progress</span>
-        <span className="font-medium tabular-nums">{progress}%</span>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 tabular-nums">
+        <span className="text-2xl font-bold">{formatPeso(goal.currentAmount)}</span>
+        <span className={muted}>of {formatPeso(goal.targetAmount)}</span>
       </div>
       <div
         role="progressbar"
@@ -84,19 +72,17 @@ export default function GoalCard({
         aria-valuenow={progress}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="w-full h-2 mb-3 bg-well rounded-full overflow-hidden"
+        className="h-5 w-full rounded-full bg-well p-0.5 shadow-dent"
       >
         <div
-          className="h-full rounded-full bg-blue-500 transition-all"
+          className="h-full min-w-4 rounded-full bg-brand shadow-[inset_0_1.5px_0_var(--lit-blue)] transition-[width]"
           style={{ width: `${progress}%` }}
         />
       </div>
-      <div
-        className={`flex flex-wrap justify-between gap-x-3 text-xs tabular-nums ${muted}`}
-      >
-        <span>{formatPeso(goal.currentAmount)} saved</span>
-        <span>Target: {formatPeso(goal.targetAmount)}</span>
-      </div>
+      <p className={`mt-2 text-sm ${muted}`}>
+        {progress}% saved
+        {!isComplete && `, ${formatPeso(sumPesos([goal.targetAmount, -goal.currentAmount]))} to go`}
+      </p>
     </li>
   );
 }

@@ -3,7 +3,7 @@
 import { TbCash } from "react-icons/tb";
 import { AccountField, AmountField, DateField } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
-import { useForm } from "@/hooks/useForm";
+import { useForm, type Attempt } from "@/hooks/useForm";
 import { copy } from "@/lib/copy";
 import { todayISO } from "@/lib/dates";
 import type { OpenLoan } from "@/lib/loans";
@@ -21,7 +21,7 @@ export default function LoanPaymentModal({
   loan: OpenLoan;
   accounts: Account[];
   onClose: () => void;
-  onSave: (payment: Omit<LoanPayment, "id">) => Promise<void>;
+  onSave: (payment: Omit<LoanPayment, "id">, attempt: Attempt) => Promise<void>;
 }) {
   const mine = loan.direction === "i_owe";
   const { values, errors, busy, update, handleSubmit } = useForm({
@@ -32,13 +32,14 @@ export default function LoanPaymentModal({
       accountId: loan.accountId ?? "",
     },
     prepare: (v) => ({ ...v, accountId: v.accountId || null }),
-    onSubmit: async (payment) => {
-      await onSave({ ...payment, loanId: loan.id });
+    onSubmit: async (payment, attempt) => {
+      await onSave({ ...payment, loanId: loan.id }, attempt);
       onClose();
     },
   });
   return (
     <FormModal
+      fil
       title={mine ? t.payMine(loan.person) : t.payTitle(loan.person)}
       description={t.payIntro(loan.left)}
       submitLabel={copy.bills.save}

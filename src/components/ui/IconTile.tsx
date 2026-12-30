@@ -1,6 +1,6 @@
 const tones = {
-  blue: "bg-blue-50 dark:bg-blue-500/10 text-blue-500",
-  red: "bg-red-50 dark:bg-red-500/10 text-red-500",
+  blue: "bg-well shadow-dent text-link",
+  red: "bg-well shadow-dent text-bad",
 };
 
 const sizes = {

@@ -128,6 +128,11 @@ export function createDemoStore(start: MoneyData): Store {
       if (row.due_date !== due) return false;
       const bill = map.bills.fromRow(row);
       const next = dueAfterPaying(bill, date);
+      // Set back by hand to a date that is already paid.
+      if (tables.transactions.some((t) => t.bill_id === billId && t.bill_due === due)) {
+        row.due_date = next;
+        return false;
+      }
       insertOne("transactions", {
         id,
         title: bill.title,

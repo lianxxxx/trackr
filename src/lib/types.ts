@@ -13,6 +13,8 @@ export interface Transaction {
   accountId?: string | null;
   /** Set when this paid a bill. */
   billId?: string | null;
+  /** The due date this paid. It stays when the bill itself is deleted. */
+  billDue?: string | null;
   /** Set when this is the fee of a transfer. */
   transferId?: string | null;
 }

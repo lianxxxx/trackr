@@ -45,6 +45,7 @@ const transactions: Mapper<Transaction> = {
     note: String(row.note ?? ""),
     accountId: idOrNull(row.account_id),
     billId: idOrNull(row.bill_id),
+    billDue: row.bill_due ? day(row.bill_due) : null,
     transferId: idOrNull(row.transfer_id),
   }),
   // The links to bills and transfers are set by the database.

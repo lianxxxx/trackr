@@ -4,7 +4,6 @@ import { useState } from "react";
 import EntryRow from "@/components/home/EntryRow";
 import s from "@/components/home/money.module.css";
 import TransactionModal from "@/components/modals/TransactionModal";
-import TransactionsSkeleton from "@/components/skeletons/TransactionsSkeleton";
 import TransactionFilters, {
   applyFilters,
   NO_FILTERS,
@@ -13,6 +12,7 @@ import ActionMenu from "@/components/ui/ActionMenu";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ErrorFallback from "@/components/ui/ErrorFallback";
+import PageSkeleton from "@/components/ui/PageSkeleton";
 import SelectCircle from "@/components/ui/SelectCircle";
 import SelectionBar from "@/components/ui/SelectionBar";
 import { useEntry } from "@/context/EntryContext";
@@ -26,6 +26,9 @@ import { groupByDay, type DayGroup } from "@/lib/home";
 import type { Transaction } from "@/lib/types";
 
 const PAGE_SIZE = 50;
+
+/** The fee of a transfer goes away with that transfer, on the Accounts page. */
+const canChange = (t: Transaction) => !t.transferId;
 
 /** Whole days until there are enough entries, so a day's total is never cut. */
 function firstDays(groups: DayGroup[], wanted: number): DayGroup[] {
@@ -55,12 +58,14 @@ export default function TransactionsView() {
 
   const groups = groupByDay(applyFilters(transactions, filters), accounts, filters.search);
   const visible = firstDays(groups, wanted);
-  const select = useBulkSelect(visible.flatMap((g) => g.entries.map((t) => t.id)));
+  const select = useBulkSelect(
+    visible.flatMap((g) => g.entries.filter(canChange).map((t) => t.id)),
+  );
 
   if (failed) {
     return <ErrorFallback title="Couldn't load your transactions" onRetry={retry} />;
   }
-  if (loading) return <TransactionsSkeleton />;
+  if (loading) return <PageSkeleton />;
 
   const names = new Map(accounts.map((a) => [a.id, a.name]));
 
@@ -114,11 +119,11 @@ export default function TransactionsView() {
                 key={t.id}
                 entry={t}
                 account={names.get(t.accountId ?? "")}
-                {...select.itemProps(t.id)}
+                {...(canChange(t) && select.itemProps(t.id))}
                 data-selected={select.isSelected(t.id) || undefined}
                 className={select.selecting ? "cursor-pointer select-none" : undefined}
                 before={
-                  select.selecting && (
+                  select.selecting && canChange(t) && (
                     <SelectCircle
                       checked={select.isSelected(t.id)}
                       onToggle={() => select.toggleOne(t.id)}
@@ -127,7 +132,7 @@ export default function TransactionsView() {
                   )
                 }
                 after={
-                  !select.selecting && (
+                  !select.selecting && canChange(t) && (
                     <ActionMenu
                       label={t.title}
                       onEdit={() => setForm({ editing: t })}
@@ -165,8 +170,8 @@ export default function TransactionsView() {
           editing={form.editing}
           accounts={accounts}
           onClose={() => setForm(null)}
-          onSave={(data) =>
-            form.editing ? edit(form.editing.id, data) : add(data)
+          onSave={(data, attempt) =>
+            form.editing ? edit(form.editing.id, data) : add(data, attempt)
           }
         />
       )}

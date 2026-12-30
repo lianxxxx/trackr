@@ -94,7 +94,7 @@ export function TextField({
   );
 }
 
-const inlineAction = `absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-soft hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer ${focusRing}`;
+const inlineAction = `absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-soft hover:text-ink transition-colors cursor-pointer ${focusRing}`;
 
 export function PasswordField(props: Omit<TextFieldProps, "action" | "type">) {
   const [visible, setVisible] = useState(false);

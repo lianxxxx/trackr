@@ -11,7 +11,7 @@ import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ErrorFallback from "@/components/ui/ErrorFallback";
 import PageSkeleton from "@/components/ui/PageSkeleton";
 import { useAccounts } from "@/hooks/useAccounts";
-import { useBills } from "@/hooks/useBills";
+import { useBills, type BillInput } from "@/hooks/useBills";
 import { useMoneySettings } from "@/hooks/useMoneySettings";
 import { useToday } from "@/hooks/useToday";
 import { billsCalendar } from "@/lib/calendar";
@@ -25,24 +25,35 @@ const t = copy.bills;
 
 export default function BillsView() {
   const { bills, loading, failed, retry, add, edit, remove } = useBills();
-  const { accounts, loading: waiting } = useAccounts();
-  const { settings } = useMoneySettings();
+  const { accounts, loading: waiting, failed: noAccounts, retry: again } = useAccounts();
+  const { settings, loading: reading } = useMoneySettings();
   const today = useToday();
   const [form, setForm] = useState<{ editing: Bill | null } | null>(null);
   const [paying, setPaying] = useState<Bill | null>(null);
   const [deleting, setDeleting] = useState<Bill | null>(null);
 
-  if (failed) return <ErrorFallback title="Couldn't load your bills" onRetry={retry} />;
+  if (failed || noAccounts) {
+    return (
+      <ErrorFallback
+        title="Couldn't load your bills"
+        onRetry={() => {
+          retry();
+          again();
+        }}
+      />
+    );
+  }
   // The forms pick an account as soon as they open.
-  if (loading || waiting) return <PageSkeleton />;
+  if (loading || waiting || reading) return <PageSkeleton />;
 
   const sorted = [...bills].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const payday = settings && periodEnd(settings.schedule, today);
+  const until = settings?.schedule.kind === "until" ? settings.schedule.date : null;
   const isSoon = (b: Bill) => b.dueDate >= today && payday !== null && b.dueDate < payday;
   const groups = [
     { title: t.late, bills: sorted.filter((b) => b.dueDate < today) },
-    { title: t.soon, bills: sorted.filter(isSoon) },
-    { title: t.later, bills: sorted.filter((b) => b.dueDate >= today && !isSoon(b)) },
+    { title: until ? copy.route.until(until) : t.soon, bills: sorted.filter(isSoon) },
+    { title: !payday ? t.next : until ? t.after : t.later, bills: sorted.filter((b) => b.dueDate >= today && !isSoon(b)) },
   ].filter((g) => g.bills.length > 0);
 
   return (
@@ -104,7 +115,12 @@ export default function BillsView() {
           editing={form.editing}
           accounts={accounts}
           onClose={() => setForm(null)}
-          onSave={(bill) => (form.editing ? edit(form.editing.id, bill) : add(bill))}
+          onSave={(bill, attempt) =>
+            form.editing
+              ? edit(form.editing.id, bill)
+              : // A new bill always comes with its date.
+                add(bill as BillInput, attempt)
+          }
         />
       )}
       {paying && (

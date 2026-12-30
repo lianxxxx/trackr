@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TbTrash } from "react-icons/tb";
 import s from "@/components/home/money.module.css";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import ErrorFallback from "@/components/ui/ErrorFallback";
 import { useTransfers } from "@/hooks/useTransfers";
 import { copy } from "@/lib/copy";
 import { formatDate } from "@/lib/dates";
@@ -16,9 +17,10 @@ const PAGE_SIZE = 10;
 
 /** Past transfers, newest first. A wrong one is deleted and added again. */
 export default function TransferList({ accounts }: { accounts: Account[] }) {
-  const { transfers, remove } = useTransfers();
+  const { transfers, failed, retry, remove } = useTransfers();
   const [wanted, setWanted] = useState(PAGE_SIZE);
   const [deleting, setDeleting] = useState<Transfer | null>(null);
+  if (failed) return <ErrorFallback title="Couldn't load your transfers" onRetry={retry} />;
   if (transfers.length === 0) return null;
 
   const name = (id: string | null) =>

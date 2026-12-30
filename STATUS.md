@@ -13,17 +13,16 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 - **Step 3, the database.** One new file, `supabase/migrations/20261230000000_money_plans.sql`, and one to undo it in `supabase/undo/`. Tested on an empty database and on one with rows, run twice, with what the live app sends, and with one user trying to reach another's rows. A fresh reviewer found no way across users and no wrong balance. Its fixes are in, with tests.
 - **Step 4, the real app.** Home, quick add, kaya ba and the list run on the real data and on the demo with the same code. A made-up Supabase that runs the real migrations is used in the browser tests. A fresh reviewer found 12 things, mostly with slow or lost internet. All are fixed with tests, except the old dashboard charts, which are decided in step 6.
 
+- **Step 5, Bills, Utang and Lipat pera.** A made-up month runs on the real database rules and on the demo, and both end with the same balances. The fresh reviewer broke four things: a lost answer saved a transfer or utang twice, an old screen undid a bill payment, a weekly bill turned monthly got the wrong day, and deleting a bill turned its payment into spending. All fixed with tests, with the smaller findings. The fixes are on the step 6 branch, so steps 5 and 6 went into `dev` together.
+- **Step 6, the whole app in the new look.** Old charts are gone, with `recharts` and `react-loading-skeleton`. Every page is opened at 14 sizes, with text at 200%, and the contrast of all text is measured in light and dark.
+
 ## Now
 
-- Step 5, Bills, Utang and Lipat pera.
+- Step 7, the app without signal.
 
 ## Later
 
-- Step 5: when a bill was already paid for that date, the database refuses a second payment (error 23505). Show that in plain words.
-- Step 5: the export must include bills, utang and transfers.
-
-- Step 6: the old dashboard charts have no page now. Move what is useful to Insights, delete the rest.
-- Not tried yet: a real phone keyboard, Safari, and a real screen reader.
+- Not tried yet: a real phone keyboard, Safari, a real screen reader, and opening the calendar file in Google Calendar and on an iPhone. Some calendars ignore the reminder inside a file.
 
 ## Known limits of the database
 
