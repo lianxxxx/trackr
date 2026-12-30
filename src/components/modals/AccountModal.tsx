@@ -1,6 +1,6 @@
 "use client";
 
-import { AmountField, SelectField, TextField } from "@/components/ui/fields";
+import { AmountField, CheckField, SelectField, TextField } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
 import type { AccountInput } from "@/hooks/useAccounts";
 import { useForm } from "@/hooks/useForm";
@@ -21,6 +21,7 @@ export default function AccountModal({ editing, onClose, onSave }: Props) {
       name: editing?.name ?? "",
       type: editing?.type ?? ("bank" as string),
       balance: editing ? String(editing.balance) : "",
+      forSpending: editing?.forSpending ?? true,
     },
     onSubmit: async (data) => {
       await onSave(data);
@@ -79,6 +80,14 @@ export default function AccountModal({ editing, onClose, onSave }: Props) {
         }
         onValue={(balance) => update({ balance })}
       />
+      {values.type !== "credit" && (
+        <CheckField
+          label="I spend from this account"
+          hint="It counts in Pwede pa. Turn it off for savings."
+          checked={values.forSpending}
+          onValue={(forSpending) => update({ forSpending })}
+        />
+      )}
     </FormModal>
   );
 }

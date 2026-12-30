@@ -1,0 +1,203 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import EntryRow from "@/components/home/EntryRow";
+import KayaBa from "@/components/home/KayaBa";
+import { MoneySetupCard, MoneySetupModal } from "@/components/home/MoneySetup";
+import ErrorFallback from "@/components/ui/ErrorFallback";
+import { useAppHref } from "@/context/StoreContext";
+import { useHome } from "@/hooks/useHome";
+import { copy } from "@/lib/copy";
+import { formatShortDate } from "@/lib/dates";
+import type { HomeDay } from "@/lib/home";
+import { formatPeso } from "@/lib/money";
+import type { PwedePa } from "@/lib/pwedePa";
+import s from "./money.module.css";
+
+export default function HomeView() {
+  const { home, today, failed, retry, accounts, transactions, settings } = useHome();
+  const to = useAppHref();
+  const [editing, setEditing] = useState(false);
+
+  if (failed) return <ErrorFallback title="Couldn't load your money" onRetry={retry} />;
+  if (!home) return <HomeSkeleton />;
+  if (home.setup) {
+    return <MoneySetupCard reason={home.setup} settings={settings} accounts={accounts} />;
+  }
+
+  const { pwede, peligro, days } = home;
+  const [lead, rest] = copy.underNumber(home);
+  const paid = transactions.some((t) => t.type === "income" && t.date === today);
+  const steps = (
+    <>
+      <MathSteps pwede={pwede} />
+      {"leftOut" in peligro && peligro.leftOut > 0 && (
+        <p className="mt-3 text-sm text-soft">{copy.leftOut(peligro.leftOut)}</p>
+      )}
+      <button type="button" className={s.link} onClick={() => setEditing(true)}>
+        {copy.setup.editLink}
+      </button>
+    </>
+  );
+
+  return (
+    <div lang="fil" className={s.home} data-tone={home.tone}>
+      <div className={s.stack}>
+        <section className={s.hero}>
+          <h1 className={s.label}>{copy.pwede.label}</h1>
+          <div className={s.numberBox}>
+            <HeroNumber amount={pwede.today} />
+          </div>
+          <p className={s.lead}>{lead}</p>
+          <p className={s.rest}>{rest}</p>
+          {pwede.paydayToday && !paid && <p className={s.notice}>{copy.paydayToday}</p>}
+        </section>
+        <Days days={days} out={home.tone === "out"} />
+      </div>
+      <div className={s.side}>
+        <KayaBa pwede={pwede} accounts={accounts} transactions={transactions} today={today} />
+        <details className={`${s.card} ${s.details}`}>
+          <summary>{copy.math.open}</summary>
+          {steps}
+        </details>
+        {/* On a laptop there is room to always show the math. */}
+        <section className={`${s.card} ${s.solution}`}>
+          <h2 className={s.h2}>{copy.math.open}</h2>
+          {steps}
+        </section>
+        <section className={s.card}>
+          <div className={s.cardTop}>
+            <h2 className={s.h2}>{copy.list.recent}</h2>
+            {transactions.length > 0 && (
+              <Link href={to("/transactions")} className={s.link}>
+                {copy.list.all}
+              </Link>
+            )}
+          </div>
+          {transactions.length === 0 ? (
+            <p className="mt-1 text-soft">{copy.list.empty}</p>
+          ) : (
+            <ul className={s.entries}>
+              {transactions.slice(0, 5).map((t) => (
+                <EntryRow
+                  key={t.id}
+                  entry={t}
+                  account={accounts.find((a) => a.id === t.accountId)?.name}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+      {editing && (
+        <MoneySetupModal
+          settings={settings}
+          accounts={accounts}
+          onClose={() => setEditing(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function HomeSkeleton() {
+  return (
+    <div role="status" className={`${s.home} animate-pulse`}>
+      <span className="sr-only">Loading</span>
+      <div className="h-96 rounded-3xl bg-well" />
+      <div className="h-64 rounded-3xl bg-well" />
+    </div>
+  );
+}
+
+/** DM Serif has no peso sign, so the bars are drawn on its P. */
+function HeroNumber({ amount }: { amount: number }) {
+  const digits = Math.floor(amount).toLocaleString("en-PH");
+  return (
+    <strong
+      className={s.number}
+      style={{ "--len": digits.length + 1.3 } as React.CSSProperties}
+    >
+      <span className="sr-only">₱</span>
+      <span aria-hidden className={s.peso}>
+        P
+      </span>
+      {digits}
+    </strong>
+  );
+}
+
+function MathSteps({ pwede }: { pwede: PwedePa }) {
+  const total = copy.math.total(pwede);
+  return (
+    <dl className={s.math}>
+      {copy.math.lines(pwede).map((line) => (
+        <div key={line.label}>
+          <dt>{line.label}</dt>
+          <dd>{line.value}</dd>
+        </div>
+      ))}
+      <div className={s.mathTotal}>
+        <dt>{total.label}</dt>
+        <dd>{total.value}</dd>
+      </div>
+    </dl>
+  );
+}
+
+/** One bar per day until payday: raised while there is money, sunken after. */
+function Days({ days, out }: { days: HomeDay[]; out: boolean }) {
+  const outAt = days.findIndex((d) => d.runsOut);
+  const emptyFrom = out ? 0 : outAt;
+  const end = days.length - 1;
+  const runsOut = !out && outAt >= 0;
+  const pin = runsOut ? outAt : end;
+  const events = days.flatMap((day) =>
+    [
+      ...day.bills.map((b) => ({ name: b.title, amount: formatPeso(b.amount), kind: "bill" })),
+      ...(day.runsOut ? [{ name: copy.route.outLong, amount: "", kind: "out" }] : []),
+      ...(day.isPayday ? [{ name: copy.route.payday, amount: "", kind: "payday" }] : []),
+    ].map((e) => ({ ...e, date: day.date })),
+  );
+  return (
+    <section className={s.tray} aria-label={copy.route.calendar}>
+      <div
+        aria-hidden
+        className={s.days}
+        data-out={runsOut || undefined}
+        style={{ "--at": (pin + 0.5) / days.length } as React.CSSProperties}
+      >
+        <p className={s.bubble}>
+          {runsOut ? copy.route.outOn(days[pin].date) : copy.route.paydayOn(days[end].date)}
+        </p>
+        <ol className={s.track}>
+          {days.map((day, i) => (
+            <li
+              key={day.date}
+              data-empty={(emptyFrom >= 0 && i >= emptyFrom && i < end) || undefined}
+              data-payday={day.isPayday || undefined}
+            />
+          ))}
+        </ol>
+        <ol className={s.numbers}>
+          {days.map((day) => (
+            <li key={day.date} data-today={day.isToday || undefined}>
+              {(day.isToday || day.isPayday || day.runsOut || day.bills.length > 0) &&
+                Number(day.date.slice(8))}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <ul className={s.events}>
+        {events.map((e) => (
+          <li key={`${e.date} ${e.name}`} data-kind={e.kind}>
+            <span className={s.eventDate}>{formatShortDate(e.date)}</span>
+            <span>{e.name}</span>
+            <span className={s.eventAmount}>{e.amount}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

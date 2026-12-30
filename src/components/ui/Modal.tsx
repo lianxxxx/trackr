@@ -63,10 +63,10 @@ export default function Modal({
       onMouseDown={(e) => {
         if (closeOnBackdrop && !busy && e.target === ref.current) onClose();
       }}
-      className={`m-auto bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 shadow-xl border-slate-200 dark:border-slate-800 ${
+      className={`m-auto bg-face text-ink shadow-2xl border-rule ${
         fullOnPhone
-          ? "w-full h-full max-w-none max-h-none sm:h-fit sm:max-w-md sm:max-h-[90dvh] sm:rounded-2xl sm:border"
-          : "w-[calc(100%-2rem)] max-w-sm max-h-[90dvh] rounded-2xl border"
+          ? "w-full h-full max-w-none max-h-none sm:h-fit sm:max-w-md sm:max-h-[90dvh] sm:rounded-3xl"
+          : "w-[calc(100%-2rem)] max-w-sm max-h-[90dvh] rounded-3xl"
       }`}
     >
       <div className="flex max-h-[inherit] h-full flex-col">
@@ -89,7 +89,7 @@ export default function Modal({
             aria-label="Close"
             disabled={busy}
             onClick={onClose}
-            className={`p-2 -mr-2 -mt-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer ${muted} ${focusRing}`}
+            className={`p-2 -mr-2 -mt-1 rounded-lg hover:bg-well transition-colors cursor-pointer ${muted} ${focusRing}`}
           >
             <TbX size={18} />
           </button>

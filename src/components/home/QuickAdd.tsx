@@ -1,20 +1,28 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { useDemo } from "@/components/demo/DemoProvider";
+import TransactionModal from "@/components/modals/TransactionModal";
+import { useEntry } from "@/context/EntryContext";
+import { useAccounts } from "@/hooks/useAccounts";
+import { useToday } from "@/hooks/useToday";
+import { useTransactions } from "@/hooks/useTransactions";
+import { usualAccount } from "@/lib/balances";
 import { copy } from "@/lib/copy";
 import { addDays } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { parseQuickAdd } from "@/lib/quickAdd";
 import type { TransactionType } from "@/lib/types";
+import s from "./money.module.css";
 
 const UNDO_MS = 8000;
 
-export type Styles = Record<string, string>;
-
-/** One line in, one entry out. Each look brings its own styles. */
-export default function QuickAdd({ styles: s }: { styles: Styles }) {
-  const { data, today, add, lastAdded, undo, forgetLast } = useDemo();
+/** One line in, one entry out. */
+export default function QuickAdd() {
+  const { add, lastAdded, undo, forgetLast } = useEntry();
+  const today = useToday();
+  const { accounts } = useAccounts();
+  const { transactions, add: addFull } = useTransactions();
+  const [full, setFull] = useState(false);
   const [text, setText] = useState("");
   // What the user corrected by hand. Kept until this line is saved or cleared.
   const [fixed, setFixed] = useState<{ type?: TransactionType; accountId?: string }>({});
@@ -25,9 +33,9 @@ export default function QuickAdd({ styles: s }: { styles: Styles }) {
   const id = useId();
 
   const parsed = parseQuickAdd(text, {
-    accounts: data.accounts,
-    history: data.transactions,
-    lastAccountId: data.transactions[0]?.accountId ?? null,
+    accounts,
+    history: transactions,
+    lastAccountId: usualAccount(accounts, transactions),
     today,
   });
   const type = fixed.type ?? parsed.type;
@@ -69,10 +77,12 @@ export default function QuickAdd({ styles: s }: { styles: Styles }) {
     ? copy.add.transfer
     : parsed.unsureAmount && parsed.amount !== null
       ? copy.add.unsure(parsed.amount)
-      : null;
+      : accountId === null && accounts.length > 0
+        ? copy.add.noAccount
+        : null;
 
   return (
-    <div className={s.add}>
+    <div lang="fil">
       <p role="status" className="sr-only">
         {said}
       </p>
@@ -113,21 +123,24 @@ export default function QuickAdd({ styles: s }: { styles: Styles }) {
             >
               {copy.add[type]} <span aria-hidden>⇄</span>
             </button>
-            <select
+            {accounts.length > 0 && <select
               className={s.chip}
               aria-label={copy.add.account}
               value={accountId ?? ""}
               onChange={(e) => setFixed((f) => ({ ...f, accountId: e.target.value }))}
             >
               {accountId === null && <option value="">{copy.add.account}</option>}
-              {data.accounts.map((a) => (
+              {accounts.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
                 </option>
               ))}
-            </select>
+            </select>}
             <span className={s.fact}>{category}</span>
             <span className={s.fact}>{day}</span>
+            <button type="button" className={s.more} onClick={() => setFull(true)}>
+              {copy.add.full}
+            </button>
           </div>
           {hint && (
             <p id={`${id}-hint`} role="status" className={s.hint}>
@@ -167,6 +180,18 @@ export default function QuickAdd({ styles: s }: { styles: Styles }) {
           {copy.add.save}
         </button>
       </form>
+      {full && (
+        <TransactionModal
+          editing={null}
+          initial={{ title: parsed.title, amount: parsed.amount ?? undefined, type, category, date: parsed.date, accountId }}
+          accounts={accounts}
+          onClose={() => setFull(false)}
+          onSave={async (entry) => {
+            await addFull(entry);
+            change("");
+          }}
+        />
+      )}
     </div>
   );
 }

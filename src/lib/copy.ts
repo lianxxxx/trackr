@@ -1,6 +1,7 @@
 import { formatShortDate, weekdayOf } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import type { Home } from "@/lib/home";
+import type { KayaBa } from "@/lib/kayaBa";
 import type { Peligro } from "@/lib/peligro";
 import type { PwedePa } from "@/lib/pwedePa";
 
@@ -14,7 +15,16 @@ export const WEEKDAYS_SHORT = ["Lin", "Lun", "Mar", "Miy", "Huw", "Biy", "Sab"];
 export const MONTHS = ["Enero", "Pebrero", "Marso", "Abril", "Mayo", "Hunyo", "Hulyo", "Agosto", "Setyembre", "Oktubre", "Nobyembre", "Disyembre"];
 
 export const copy = {
-  nav: { home: "Ngayon", list: "Listahan" },
+  nav: {
+    home: "Ngayon",
+    list: "Listahan",
+    accounts: "Accounts",
+    goals: "Goals",
+    insights: "Insights",
+    settings: "Settings",
+    collapse: "Paliitin ang menu",
+    skip: "Diretso sa laman",
+  },
 
   pwede: {
     label: "Pwede pa ngayon",
@@ -32,6 +42,72 @@ export const copy = {
           return `${araw(p.daysLeft)} bago ang sahod sa ${formatShortDate(p.end)}.`;
       }
     },
+  },
+
+  /** Shown on payday until the pay is in the list. */
+  paydayToday: "Sahod mo ngayon. Ilista na, gaya ng sahod 18000, para tumama ang number.",
+  /** Big buys that the daily pace skips. */
+  leftOut: (amount: number) =>
+    `Hindi kasama sa takbo ng gastos ang ${formatPeso(amount)} na minsanang bili.`,
+
+  setup: {
+    title: {
+      payday: "Magkano ang pwede mong gastusin ngayon?",
+      accounts: "Aling pera ang panggastos mo?",
+      date: "Tapos na ang petsang pinili mo.",
+    },
+    intro: {
+      payday: "Dalawang tanong lang, tapos lalabas na ang number.",
+      accounts: "Pumili ng kahit isa. Hindi kasama ang credit card.",
+      date: "Hanggang kailan ang susunod?",
+    },
+    when: "Kailan ang sahod mo?",
+    kinds: {
+      "twice-monthly": "Dalawang beses sa isang buwan",
+      monthly: "Buwanan",
+      weekly: "Linggo-linggo",
+      until: "Hindi pare-pareho",
+    },
+    day1: "Unang araw",
+    day2: "Pangalawang araw",
+    day: "Araw ng sahod",
+    lastDay: "Katapusan",
+    until: "Hanggang kailan dapat umabot ang pera?",
+    money: "Magkano ang hawak mo ngayon?",
+    moneyHint: "Ang pinanggagastos mo lang. Iwang blangko ang wala ka.",
+    pick: "Alin ang pinanggagastos mo?",
+    setAside: "Nakatabing ipon",
+    setAsideHint: "Ang nasa mga account na ito na ayaw mong galawin.",
+    submit: "Ipakita ang number",
+    edit: "Sahod at ipon",
+    editIntro: "Dito nakabase ang Pwede pa ngayon.",
+    editLink: "Palitan ang sahod o ipon",
+    save: "I-save",
+    cancel: "Huwag na",
+    names: { Cash: "Cash", GCash: "GCash", Bangko: "Bangko" },
+  },
+
+  kaya: {
+    title: "Kaya ba?",
+    label: "Ano ang gusto mong bilhin, at magkano?",
+    placeholder: "2500 sapatos",
+    answer(k: KayaBa): string {
+      switch (k.answer) {
+        case "today":
+          return `Kaya. May ${formatPeso(k.leftToday)} ka pa para sa ngayon.`;
+        case "yes":
+          return `Kaya, pero ${formatPeso(Math.floor(k.perDay))} a day ka na lang hanggang sahod.`;
+        case "tight":
+          return k.perDay >= 1
+            ? `Kaya, pero dikit. ${formatPeso(Math.floor(k.perDay))} a day ka na lang hanggang sahod.`
+            : "Kaya, pero wala nang matitira hanggang sahod.";
+        default:
+          return `Di pa kaya. Kulang ng ${formatPeso(k.missing)}.`;
+      }
+    },
+    buy: "Binili ko na",
+    goal: "Gawing goal",
+    thing: "Bibilhin",
   },
 
   peligro(p: Peligro, end: string): string {
@@ -104,6 +180,8 @@ export const copy = {
     income: "Pasok",
     flip: (now: string) => `${now}. Pindutin para palitan.`,
     account: "Account",
+    noAccount: "Walang account ito, kaya hindi gagalaw ang number.",
+    full: "Buong form",
     noTitle: { expense: "Gastos", income: "Pasok" },
     saved: (title: string, amount: number) => `Nailista: ${title}, ${formatPeso(amount)}.`,
     undo: "Ibalik",
@@ -117,6 +195,16 @@ export const copy = {
     search: "Hanapin",
     spent: (amount: number) => (amount > 0 ? `${formatPeso(amount)} gastos` : "Walang gastos"),
     none: "Walang tumugma. Subukan ang ibang salita.",
+    empty: "Wala pang nakalista. I-type sa ibaba ang una, gaya ng 65 kape.",
+    more: "Ipakita pa",
+    clear: "Alisin ang filter",
+    select: "Pumili",
+    add: "Buong form",
+    filters: "Mga filter",
+    type: "Uri",
+    category: "Kategorya",
+    account: "Account",
+    actions: "Mga gagawin",
   },
 
   route: {
@@ -139,8 +227,7 @@ export const copy = {
 
   demo: {
     mood: "Sitwasyon",
-    light: "Light",
-    dark: "Dark",
+    join: "Gumawa ng sariling account",
     note: "Gawa-gawa ang data dito. Mawawala pag ni-refresh.",
     moods: { ayos: "Ayos", ingat: "Ingat", peligro: "Peligro", kulang: "Kulang" },
   },

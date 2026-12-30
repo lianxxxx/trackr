@@ -29,7 +29,7 @@ export default function RecentTransactions({
           description="Add your first one from the Transactions page."
         />
       ) : (
-        <ul className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
+        <ul className="divide-y divide-rule border-t border-rule">
           {transactions.slice(0, 5).map((t) => (
             <li
               key={t.id}

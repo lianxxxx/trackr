@@ -21,7 +21,7 @@ interface AuthValue {
   logout: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthValue | null>(null);
+export const AuthContext = createContext<AuthValue | null>(null);
 
 /** Shows its children only to a signed-in user. Everyone else goes to login. */
 export function AuthProvider({ children }: { children: React.ReactNode }) {

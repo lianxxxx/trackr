@@ -24,17 +24,17 @@ export default function NotFound() {
       : { label: "Back to home", href: "/" };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 px-6 bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-6 px-6 bg-ground">
       {/* Logo mark, same as TrackrLoader */}
       <TrackrMark className="h-12 w-auto text-blue-400" />
 
       {/* Heading + subtitle + button */}
       <div className="flex flex-col items-center gap-6">
         <div className="text-center space-y-2 max-w-sm">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50">
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink">
             Page not found
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-soft">
             This page doesn&apos;t exist or has moved.
           </p>
         </div>

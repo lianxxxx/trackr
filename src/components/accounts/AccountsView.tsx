@@ -53,7 +53,7 @@ export default function AccountsView() {
         </Button>
       </PageHeader>
 
-      <div className="bg-blue-500 rounded-2xl p-6 mb-6 text-white">
+      <div className="mb-7 rounded-3xl bg-brand p-6 text-white shadow-key">
         <h2 className="text-sm mb-1">Total balance</h2>
         <p className="text-4xl font-semibold tracking-tight wrap-anywhere">
           {formatPeso(sumPesos(accounts.map((a) => a.balance)))}
@@ -81,7 +81,7 @@ export default function AccountsView() {
               className={`text-sm font-medium px-3.5 py-1.5 rounded-full border cursor-pointer transition-colors ${focusRing} ${
                 filter === type
                   ? "bg-blue-500 border-blue-500 text-white"
-                  : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  : "bg-face text-soft border-rule hover:bg-well"
               }`}
             >
               {type ? ACCOUNT_TYPES[type].short : "All"}
@@ -107,12 +107,12 @@ export default function AccountsView() {
             <li
               key={account.id}
               {...select.itemProps(account.id)}
-              className={`rounded-2xl p-5 border flex items-center gap-3 select-none transition-colors ${
+              className={`rounded-2xl p-5 border flex flex-wrap items-center gap-3 select-none transition-colors ${
                 select.selecting ? "cursor-pointer" : ""
               } ${
                 select.isSelected(account.id)
                   ? "bg-blue-50/60 dark:bg-blue-500/5 border-blue-200 dark:border-blue-500/30"
-                  : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800"
+                  : "bg-face border-rule"
               }`}
             >
               {select.selecting && (
@@ -123,15 +123,15 @@ export default function AccountsView() {
                 />
               )}
               <IconTile size="lg">{accountIcons[account.type]}</IconTile>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold truncate">{account.name}</p>
+              <div className="min-w-0 flex-[1_1_8rem]">
+                <p className="font-semibold wrap-anywhere">{account.name}</p>
                 <p className={`text-xs ${muted}`}>
                   {ACCOUNT_TYPES[account.type]?.label}
                 </p>
               </div>
               <p
-                className={`text-base font-semibold tabular-nums whitespace-nowrap ${
-                  account.balance < 0 ? "text-red-500 dark:text-red-400" : ""
+                className={`ml-auto text-base font-semibold tabular-nums whitespace-nowrap ${
+                  account.balance < 0 ? "text-bad" : ""
                 }`}
               >
                 {formatPeso(account.balance)}

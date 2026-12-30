@@ -17,7 +17,7 @@ export default function DashboardSkeleton() {
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6"
+            className="bg-face rounded-2xl border border-rule p-6"
           >
             <div className="flex items-center justify-between mb-3">
               <Skeleton height={14} width={110} />
@@ -36,7 +36,7 @@ export default function DashboardSkeleton() {
         {[1, 2].map((i) => (
           <div
             key={i}
-            className="w-full md:w-1/2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6"
+            className="w-full md:w-1/2 bg-face rounded-2xl border border-rule p-6 mb-6"
           >
             <div className="mb-6">
               <Skeleton height={16} width={160} />
@@ -47,7 +47,7 @@ export default function DashboardSkeleton() {
       </div>
 
       {/* Recent transactions */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mt-4">
+      <div className="bg-face rounded-2xl border border-rule p-6 mt-4">
         <div className="flex items-center justify-between mb-6">
           <Skeleton height={16} width={160} />
           <Skeleton height={12} width={50} />

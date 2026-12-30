@@ -14,7 +14,7 @@ export default function AuthCard({
   footer?: { text?: string; link: string; href: string };
 }) {
   return (
-    <main className="min-h-dvh flex items-center justify-center px-5 py-10 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50">
+    <main className="min-h-dvh flex items-center justify-center px-5 py-10 bg-white dark:bg-slate-950 text-ink">
       <div className={`w-full max-w-sm px-6 sm:px-8 py-10 ${card}`}>
         <div className="mb-8 text-center">
           <Link

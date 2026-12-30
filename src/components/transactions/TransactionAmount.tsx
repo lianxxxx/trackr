@@ -9,7 +9,7 @@ export default function TransactionAmount({
   return (
     <p
       className={`text-sm font-semibold tabular-nums whitespace-nowrap ${
-        type === "income" ? "text-blue-500" : "text-slate-900 dark:text-slate-50"
+        type === "income" ? "text-blue-500" : "text-ink"
       }`}
     >
       {type === "income" ? "+" : "-"}

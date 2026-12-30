@@ -16,7 +16,7 @@ export default function ThemeToggle() {
       aria-checked={isDark}
       aria-label="Dark mode"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className={`relative flex items-center rounded-full border border-slate-200 dark:border-slate-700 p-1 cursor-pointer ${focusRing}`}
+      className={`relative flex items-center rounded-full border border-rule p-1 cursor-pointer ${focusRing}`}
     >
       <span
         className={`absolute left-1 w-7 h-7 rounded-full transition-transform duration-300 ${

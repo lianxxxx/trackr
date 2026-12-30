@@ -18,7 +18,7 @@ export default function AccountsSkeleton() {
       </div>
 
       {/* Total balance card */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 mb-6">
+      <div className="bg-face rounded-2xl border border-rule p-6 mb-6">
         <Skeleton height={14} width={100} />
         <div className="mt-1">
           <Skeleton height={40} width={200} />
@@ -33,7 +33,7 @@ export default function AccountsSkeleton() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex items-center justify-between gap-3"
+            className="bg-face rounded-2xl border border-rule p-5 flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-4 min-w-0">
               <Skeleton width={44} height={44} borderRadius={12} />

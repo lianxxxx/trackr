@@ -1,5 +1,10 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
+import "react-loading-skeleton/dist/skeleton.css";
+import DemoBar from "@/components/demo/DemoBar";
 import DemoProvider from "@/components/demo/DemoProvider";
+import AppShell from "@/components/layout/AppShell";
+import QueryProvider from "@/components/providers/QueryProvider";
+import { appViewport } from "@/lib/viewport";
 
 export const metadata: Metadata = {
   title: "Demo",
@@ -7,20 +12,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   alternates: { canonical: null },
 };
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-  // Android: keep the quick add line above the keyboard.
-  interactiveWidget: "resizes-content",
-};
+export const viewport = appViewport;
 
 export default function DemoLayout({ children }: { children: React.ReactNode }) {
   return (
-    // The words here are Filipino, so screen readers should say them that way.
-    <div lang="fil">
-      <DemoProvider>{children}</DemoProvider>
-    </div>
+    <QueryProvider>
+      <DemoProvider>
+        <DemoBar />
+        <AppShell>{children}</AppShell>
+      </DemoProvider>
+    </QueryProvider>
   );
 }

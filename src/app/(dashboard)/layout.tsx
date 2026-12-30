@@ -3,11 +3,14 @@ import "react-loading-skeleton/dist/skeleton.css";
 import AppShell from "@/components/layout/AppShell";
 import QueryProvider from "@/components/providers/QueryProvider";
 import { AuthProvider } from "@/context/AuthContext";
+import { LiveStoreProvider } from "@/context/StoreContext";
+import { appViewport } from "@/lib/viewport";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
   alternates: { canonical: null },
 };
+export const viewport = appViewport;
 
 export default function DashboardLayout({
   children,
@@ -17,7 +20,9 @@ export default function DashboardLayout({
   return (
     <QueryProvider>
       <AuthProvider>
-        <AppShell>{children}</AppShell>
+        <LiveStoreProvider>
+          <AppShell>{children}</AppShell>
+        </LiveStoreProvider>
       </AuthProvider>
     </QueryProvider>
   );

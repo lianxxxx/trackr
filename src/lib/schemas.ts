@@ -1,6 +1,7 @@
 import { z } from "@/lib/zod";
-import { isValidISODate } from "@/lib/dates";
+import { isValidISODate, todayISO } from "@/lib/dates";
 import { MAX_AMOUNT } from "@/lib/money";
+import type { PaySchedule } from "@/lib/schedule";
 
 // One set of rules for every form. The same limits live in the database
 // (supabase/migrations), so keep the two in step.
@@ -41,6 +42,7 @@ export const transactionSchema = z.object({
 export const accountSchema = z.object({
   name: text("Account name", LIMITS.name),
   type: z.enum(["bank", "ewallet", "cash", "credit"]),
+  forSpending: z.boolean().default(true),
   balance: z
     .string()
     .transform(toNumber)
@@ -63,6 +65,63 @@ export const goalSchema = z
     path: ["currentAmount"],
     message: "This can't be more than the target.",
   });
+
+const wholeNumber = (min: number, max: number, message: string) =>
+  z
+    .string()
+    .transform(toNumber)
+    .refine((n) => Number.isInteger(n) && n >= min && n <= max, message);
+const payDay = wholeNumber(1, 31, "Pumili ng araw.");
+
+/** When the next pay comes. The form keeps every field, only one kind counts. */
+export const scheduleSchema = z.discriminatedUnion("kind", [
+  z
+    .object({ kind: z.literal("twice-monthly"), day1: payDay, day2: payDay })
+    .refine((s) => s.day1 !== s.day2, {
+      path: ["day2"],
+      message: "Pumili ng ibang araw.",
+    })
+    .transform((s): PaySchedule => ({ kind: s.kind, days: [s.day1, s.day2] })),
+  z
+    .object({ kind: z.literal("monthly"), day1: payDay })
+    .transform((s): PaySchedule => ({ kind: s.kind, day: s.day1 })),
+  z
+    .object({
+      kind: z.literal("weekly"),
+      weekday: wholeNumber(0, 6, "Pumili ng araw."),
+    })
+    .transform((s): PaySchedule => ({ kind: s.kind, weekday: s.weekday })),
+  z
+    .object({
+      kind: z.literal("until"),
+      until: date("Pumili ng petsa.").refine(
+        (d) => d >= todayISO(),
+        "Pumili ng petsa mula ngayon.",
+      ),
+    })
+    .transform((s): PaySchedule => ({ kind: s.kind, date: s.until })),
+]);
+
+const optionalAmount = z
+  .string()
+  .transform((raw) => (raw.trim() === "" ? null : Number(raw)))
+  .refine((n) => n === null || !Number.isNaN(n), "Hindi mabasa ang halaga.")
+  .refine((n) => n === null || Math.abs(n) <= MAX_AMOUNT, "Masyadong malaki.");
+
+/** The first time setup, also used to change the payday later. */
+export const moneySetupSchema = z
+  .object({
+    schedule: scheduleSchema,
+    setAside: optionalAmount.refine((n) => n === null || n >= 0, "0 o mas mataas."),
+    /** Accounts to make, for someone who has none yet. */
+    balances: z.record(z.string(), optionalAmount),
+    /** Accounts to spend from, for someone who has some. */
+    picked: z.array(z.string()),
+  })
+  .refine(
+    (f) => f.picked.length > 0 || Object.values(f.balances).some((n) => n !== null),
+    { path: ["accounts"], message: "Maglagay ng kahit isa." },
+  );
 
 const email = z
   .string()
@@ -122,7 +181,8 @@ export function validate<S extends z.ZodType>(
   if (result.success) return { data: result.data, errors: null };
   const errors: FieldErrors = {};
   for (const issue of result.error.issues) {
-    const field = String(issue.path[0] ?? "form");
+    // The last part names the field, also inside a group.
+    const field = String(issue.path.at(-1) ?? "form");
     errors[field] ??= issue.message;
   }
   return { data: null, errors };

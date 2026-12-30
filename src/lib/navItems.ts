@@ -1,3 +1,4 @@
+import { copy } from "@/lib/copy";
 import { RxDashboard } from "react-icons/rx";
 import { HiOutlineArrowsRightLeft } from "react-icons/hi2";
 import { PiWallet } from "react-icons/pi";
@@ -12,13 +13,13 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: RxDashboard },
+  { label: copy.nav.home, href: "/dashboard", icon: RxDashboard },
   {
-    label: "Transactions",
+    label: copy.nav.list,
     href: "/transactions",
     icon: HiOutlineArrowsRightLeft,
   },
-  { label: "Accounts", href: "/account", icon: PiWallet },
-  { label: "Goals", href: "/goals", icon: GoGoal },
-  { label: "AI Insights", href: "/insights", icon: LuSparkles },
+  { label: copy.nav.accounts, href: "/account", icon: PiWallet },
+  { label: copy.nav.goals, href: "/goals", icon: GoGoal },
+  { label: copy.nav.insights, href: "/insights", icon: LuSparkles },
 ];

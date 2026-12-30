@@ -6,14 +6,14 @@ import { cleanAmount, displayAmount } from "@/lib/money";
 import { focusRing } from "@/lib/styles";
 
 const control =
-  "peer w-full rounded-xl border bg-white dark:bg-slate-900 px-4 pt-5 pb-2 text-base sm:text-sm text-slate-900 dark:text-slate-50 outline-none transition-colors focus:border-blue-400 focus:ring-1 focus:ring-blue-400 disabled:opacity-60";
-const normalBorder = "border-slate-200 dark:border-slate-700";
-const errorBorder = "border-red-400 dark:border-red-400";
+  "peer w-full rounded-2xl border bg-well shadow-dent px-4 pt-5 pb-2 text-base text-ink outline-link outline-offset-2 focus-visible:outline-3 disabled:opacity-60";
+const normalBorder = "border-transparent";
+const errorBorder = "border-bad";
 const labelBase =
-  "absolute left-4 top-1.5 text-xs text-slate-500 dark:text-slate-400 pointer-events-none transition-all";
+  "absolute left-4 top-1.5 text-xs text-soft pointer-events-none transition-all";
 // Sits inside an empty box, moves up when it has focus or a value.
 const labelFloating =
-  "peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-blue-500";
+  "peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-link";
 
 interface Shared {
   label: string;
@@ -40,7 +40,7 @@ function Note({ id, error, hint }: { id: string } & Omit<Shared, "label">) {
   return (
     <p
       id={id}
-      className={`mt-1 px-1 text-xs ${error ? "text-red-500 dark:text-red-400" : "text-slate-500 dark:text-slate-400"}`}
+      className={`mt-1 px-1 text-xs ${error ? "text-bad" : "text-soft"}`}
     >
       {error || hint}
     </p>
@@ -94,7 +94,7 @@ export function TextField({
   );
 }
 
-const inlineAction = `absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer ${focusRing}`;
+const inlineAction = `absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-soft hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer ${focusRing}`;
 
 export function PasswordField(props: Omit<TextFieldProps, "action" | "type">) {
   const [visible, setVisible] = useState(false);
@@ -270,5 +270,30 @@ export function CategoryField({
         </option>
       ))}
     </SelectField>
+  );
+}
+
+export function CheckField({
+  label,
+  hint,
+  onValue,
+  ...props
+}: { label: string; hint?: string; onValue: (checked: boolean) => void } & Omit<
+  React.ComponentProps<"input">,
+  "type" | "onChange"
+>) {
+  return (
+    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl px-2 py-2 hover:bg-well/50">
+      <input
+        {...props}
+        type="checkbox"
+        onChange={(e) => onValue(e.target.checked)}
+        className={`size-6 shrink-0 cursor-pointer accent-brand ${focusRing}`}
+      />
+      <span className="min-w-0">
+        <span className="block font-medium wrap-anywhere">{label}</span>
+        {hint && <span className="block text-sm text-soft">{hint}</span>}
+      </span>
+    </label>
   );
 }

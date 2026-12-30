@@ -28,7 +28,7 @@ export default function Home() {
           Know where your <br className="hidden sm:block" />
           <em className="text-blue-400">money actually goes.</em>
         </h1>
-        <p className="text-base font-light text-slate-500 dark:text-slate-400 leading-relaxed max-w-md lg:mb-10">
+        <p className="text-base font-light text-soft leading-relaxed max-w-md lg:mb-10">
           A quiet, focused tool for tracking income, expenses, and goals. No
           distractions.
         </p>
@@ -41,7 +41,7 @@ export default function Home() {
           </Link>
           <Link
             href="#features"
-            className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+            className="text-xs sm:text-sm text-soft hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
           >
             <span className="flex items-center gap-1 text-sm">
               See what&apos;s inside <IoArrowForward className="w-4 h-4" />
@@ -94,7 +94,7 @@ export default function Home() {
           </Link>
           <Link
             href="#features"
-            className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+            className="text-xs sm:text-sm text-soft hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
           >
             <span className="flex items-center gap-1 text-sm">
               See what&apos;s inside <IoArrowForward className="w-4 h-4" />
@@ -135,9 +135,9 @@ export default function Home() {
             <em className=" text-[#0f0f0f]  dark:text-slate-50 ">without e.</em>
           </h2>
 
-          <p className="text-sm font-light text-slate-500 dark:text-slate-400 leading-relaxed my-3">
+          <p className="text-sm font-light text-soft leading-relaxed my-3">
             Log what comes in and what goes out, and see it all in one place,{" "}
-            <span className="text-slate-600 dark:text-slate-300 font-medium">
+            <span className="text-soft font-medium">
               built for people who want clarity, not clutter.
             </span>
           </p>
@@ -152,7 +152,7 @@ export default function Home() {
       >
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
           {/* What's inside */}
-          <div className="relative lg:flex-[1.7] rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10">
+          <div className="relative lg:flex-[1.7] rounded-3xl border border-rule bg-face p-6 sm:p-10">
             <h2
               style={{ fontFamily: "var(--font-dm-serif)" }}
               className="text-3xl sm:text-4xl md:text-5xl leading-[1.1] tracking-tight text-[#0f0f0f] dark:text-slate-50 mb-4 text-balance"
@@ -160,7 +160,7 @@ export default function Home() {
               Everything you need to <br className="hidden sm:block" />
               <em className="text-blue-400">stay in control.</em>
             </h2>
-            <p className="text-sm font-light text-slate-500 dark:text-slate-400 leading-relaxed max-w-md mb-8">
+            <p className="text-sm font-light text-soft leading-relaxed max-w-md mb-8">
               Log it, see it, understand it. Trackr keeps your income,
               expenses, and goals in one quiet place.
             </p>
@@ -182,7 +182,7 @@ export default function Home() {
               ].map((item) => (
                 <li
                   key={item}
-                  className="flex items-center gap-2.5 text-sm text-slate-600 dark:text-slate-300"
+                  className="flex items-center gap-2.5 text-sm text-soft"
                 >
                   <IoCheckmarkCircle className="w-4 h-4 shrink-0 text-blue-500" />
                   {item}
@@ -249,14 +249,14 @@ export default function Home() {
 
       {/* Footer */}
       </main>
-      <footer className="md:px-30 sm:px-10 px-5 py-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-center sm:justify-end gap-y-2 gap-x-4 text-center sm:text-right">
+      <footer className="md:px-30 sm:px-10 px-5 py-6 border-t border-rule flex flex-wrap items-center justify-center sm:justify-end gap-y-2 gap-x-4 text-center sm:text-right">
         <Link
           href="/privacy"
-          className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+          className="text-xs text-soft hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
         >
           Privacy
         </Link>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-soft">
           © 2026 Trackr. All rights reserved.
         </p>
       </footer>

@@ -54,7 +54,7 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-dvh bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50 px-5 py-12 sm:py-20">
+    <main className="min-h-dvh bg-white dark:bg-slate-950 text-ink px-5 py-12 sm:py-20">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/"
@@ -66,13 +66,13 @@ export default function PrivacyPage() {
         <h1 className="font-serif text-4xl sm:text-5xl tracking-tight mt-10">
           Your money, <em className="text-blue-400">your business.</em>
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-4">
+        <p className="text-sm text-soft mt-4">
           Last updated December 25, 2026
         </p>
         {sections.map(({ id, title, body }) => (
           <section key={id} id={id} className="mt-10 scroll-mt-8">
             <h2 className="font-serif text-2xl tracking-tight mb-3">{title}</h2>
-            <div className="space-y-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <div className="space-y-3 text-base text-soft leading-relaxed">
               {body.map((text) => (
                 <p key={text}>{text}</p>
               ))}

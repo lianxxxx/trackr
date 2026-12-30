@@ -18,9 +18,9 @@ export default function TransactionsSkeleton() {
       </div>
 
       {/* Table card */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="bg-face rounded-2xl border border-rule">
         {/* Column header row: desktop */}
-        <div className="hidden sm:flex items-center gap-4 px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="hidden sm:flex items-center gap-4 px-6 py-4 border-b border-rule">
           <Skeleton height={12} width={16} />
           <div className="flex-1">
             <Skeleton height={12} width={40} />
@@ -40,7 +40,7 @@ export default function TransactionsSkeleton() {
         </div>
 
         {/* Rows */}
-        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+        <div className="divide-y divide-rule">
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}

@@ -1,3 +1,5 @@
+import type { PaySchedule } from "@/lib/schedule";
+
 export type TransactionType = "income" | "expense";
 
 export interface Transaction {
@@ -9,6 +11,10 @@ export interface Transaction {
   date: string;
   note: string;
   accountId?: string | null;
+  /** Set when this paid a bill. */
+  billId?: string | null;
+  /** Set when this is the fee of a transfer. */
+  transferId?: string | null;
 }
 
 export type AccountType = "bank" | "ewallet" | "cash" | "credit";
@@ -18,6 +24,14 @@ export interface Account {
   name: string;
   type: AccountType;
   balance: number;
+  /** Counts in "Pwede pa". Credit cards never do, whatever this says. */
+  forSpending?: boolean;
+}
+
+export interface MoneySettings {
+  schedule: PaySchedule;
+  /** Savings that sit inside the spending accounts. */
+  setAside: number;
 }
 
 export interface Goal {
