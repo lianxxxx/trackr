@@ -71,7 +71,8 @@ cp .env.local.example .env.local
 # then add your OpenRouter API key and Supabase credentials
 
 # Set up the database: run the files in supabase/migrations, in order,
-# in the Supabase SQL editor
+# in the Supabase SQL editor. If you ever run an old file again, run every
+# file after it again too
 
 # Run the dev server
 npm run dev

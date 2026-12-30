@@ -61,3 +61,33 @@ Mga natutunan sa bawat step ng Trackr v2. Sabihin ang "quiz me" para sa mga tano
 1. Para isang lugar lang ang papalitan, at hindi kailangang hanapin sa code.
 2. Kasi nakabase ito sa petsa ngayon sa phone, at walang dapat ipadala o i-save kahit saan.
 3. Kasi baka hindi tugma ang bago sa hinahanap mo. Magmumukhang hindi na-save.
+
+## Step 3: Ang database
+
+**Ano ang ginawa:** Isang bagong SQL file na nagdadagdag ng lugar para sa sahod, bills, utang at lipat pera. Nagdadagdag lang ito, walang binubura. Kaya tuloy ang lumang app habang wala pa ang bago. Hindi hinawakan ang live na database: ang tests ay may sariling maliit na Postgres sa memory.
+
+**3 importanteng file**
+
+- `supabase/migrations/20261230000000_money_plans.sql`: ang bagong tables, rules at triggers.
+- `supabase/tests/money_plans.test.ts`: sinusubukan ni Ben na silipin at galawin ang data ni Ana. Dapat laging bigo.
+- `supabase/undo/20261230000000_money_plans.sql`: pambalik kung may mali.
+
+**Pinakamahirap na desisyon:** Paano magiging isang beses lang ang "Bayad na" kahit dalawang phone ang pumindot? Ipinapadala ng app ang due date na nakikita sa screen. Kapag bayad na, umusod na ang due date ng bill, kaya hindi na tugma ang pangalawang pindot at walang mangyayari. May bantay pa: bawal sa database ang dalawang bayad para sa parehong bill at petsa.
+
+**Ano ang puwedeng masira**
+
+- Kapag pinatakbo ulit ang lumang security file, mawawala ang isang bagong rule. Kaya dapat patakbuhin ulit lahat ng kasunod.
+- Hindi puwedeng baguhin ang halaga ng lipat o utang na nagalaw na ang balance. Burahin at ilagay ulit.
+- Kapag binura ang account, mananatili ang record pero wala nang account na nakakabit.
+
+**3 tanong**
+
+1. Bakit nasa database ang paggalaw ng balance at hindi sa app?
+2. Ano ang ginagawa ng row level security?
+3. Bakit hindi expense ang lipat pera, pero expense ang fee?
+
+**Mga sagot**
+
+1. Kung dalawang phone ang sabay na nagbawas, puwedeng mabura ng isa ang gawa ng isa. Sa database, pumipila sila, kaya laging tama ang total.
+2. Bago ibigay ang isang row, tinitingnan ng database kung sa iyo ito. Kahit may makakuha ng public key ng app, sariling data lang niya ang makikita niya.
+3. Ang lipat ay pera mo pa rin, nasa ibang bulsa lang. Ang fee ay umalis na talaga sa iyo.

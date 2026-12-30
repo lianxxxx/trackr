@@ -244,6 +244,23 @@ describe("bills", () => {
     expect(await pay(id, "2027-01-31", from)).toBe(true);
   });
 
+  it("is unpaid again even when the payment's date was edited first", async () => {
+    const from = await add(pg, ANA, "accounts", account("Edited", 5000));
+    const id = await add(pg, ANA, "bills", { ...bill, due_date: "2026-10-31" });
+    await pay(id, "2026-10-31", from, "2027-01-04");
+    expect(await due(id)).toBe("2027-01-31");
+    await as(pg, ANA, "update transactions set date = '2026-12-30' where bill_id = $1", [id]);
+    await as(pg, ANA, "delete from transactions where bill_id = $1", [id]);
+    expect(await due(id)).toBe("2026-10-31");
+  });
+
+  it("does nothing without the due date on the screen", async () => {
+    const from = await add(pg, ANA, "accounts", account("Null", 5000));
+    const id = await add(pg, ANA, "bills", bill);
+    expect(await as(pg, ANA, "select pay_bill($1, null, $2, 10, '2027-01-31') as paid", [id, from])).toEqual([{ paid: false }]);
+    expect(await balance(pg, from)).toBe(5000);
+  });
+
   it("deleting an old payment or a changed bill leaves the due date alone", async () => {
     const from = await add(pg, ANA, "accounts", account("Old", 9000));
     const id = await add(pg, ANA, "bills", bill);

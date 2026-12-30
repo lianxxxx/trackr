@@ -6,13 +6,14 @@
 
 begin;
 
-drop trigger if exists unpay_bill on public.transactions;
+drop trigger if exists a_unpay_bill on public.transactions;
 drop policy if exists "Link own bills and transfers" on public.transactions;
 drop index if exists public.transactions_bill_once_idx;
 drop index if exists public.transactions_transfer_idx;
 alter table public.transactions
   drop column if exists bill_id,
   drop column if exists bill_due,
+  drop column if exists bill_next,
   drop column if exists transfer_id;
 
 drop function if exists public.pay_bill(uuid, date, uuid, numeric, date, uuid);
@@ -44,5 +45,7 @@ begin
   delete from public.accounts where user_id = me;
   delete from auth.users where id = me;
 end $$;
+
+notify pgrst, 'reload schema';
 
 commit;

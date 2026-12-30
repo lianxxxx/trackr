@@ -7,6 +7,12 @@
 
 begin;
 
+-- The app stays in use while this runs. Take both locks in the order a save
+-- does, and give up after 5 seconds instead of making everyone wait. If it says
+-- "lock timeout" or "deadlock", nothing changed: run it again.
+set local lock_timeout = '5s';
+lock table public.transactions, public.accounts in access exclusive mode;
+
 -- 1. New columns on the old tables ------------------------------------------
 
 -- Which accounts are for everyday spending. Credit cards never count, whatever
@@ -122,12 +128,13 @@ create table if not exists public.loan_payments (
   )
 );
 
--- What a transaction paid for. bill_due is the due date it settled, and the
--- unique index is what makes "Bayad na" count once.
+-- What a transaction paid for. bill_due is the due date it settled, bill_next
+-- the one the bill moved to. The unique index makes "Bayad na" count once.
 alter table public.transactions
   add column if not exists bill_id uuid
     references public.bills (id) on delete set null,
   add column if not exists bill_due date,
+  add column if not exists bill_next date,
   add column if not exists transfer_id uuid
     references public.transfers (id) on delete cascade;
 
@@ -387,7 +394,7 @@ begin
       due := month - 1
         + least(p_due_day, extract(day from month + interval '1 month - 1 day')::int);
     end if;
-    exit when due >= p_today;
+    exit when coalesce(due >= p_today, true);
   end loop;
   return due;
 end $$;
@@ -410,6 +417,7 @@ set search_path = ''
 as $$
 declare
   b public.bills;
+  next_due date;
 begin
   select * into b from public.bills
   where id = p_bill and user_id = (select auth.uid())
@@ -417,17 +425,17 @@ begin
   if not found then
     raise exception 'Bill not found' using errcode = '42501';
   end if;
-  if b.due_date <> p_due then
+  if b.due_date is distinct from p_due then
     return false;
   end if;
+  next_due := public.bill_due_after(b.repeat, b.due_date, b.due_day, p_date);
   insert into public.transactions
-    (id, user_id, title, amount, type, category, date, note, account_id, bill_id, bill_due)
+    (id, user_id, title, amount, type, category, date, note, account_id, bill_id, bill_due,
+     bill_next)
   values
     (p_id, b.user_id, b.title, p_amount, 'expense', 'Bills', p_date, '',
-     p_account, b.id, b.due_date);
-  update public.bills
-  set due_date = public.bill_due_after(b.repeat, b.due_date, b.due_day, p_date)
-  where id = b.id;
+     p_account, b.id, b.due_date, next_due);
+  update public.bills set due_date = next_due where id = b.id;
   return true;
 end $$;
 
@@ -448,12 +456,14 @@ begin
   set due_date = old.bill_due
   where id = old.bill_id
     and user_id = old.user_id
-    and due_date = public.bill_due_after(repeat, old.bill_due, due_day, old.date);
+    and due_date = old.bill_next;
   return null;
 end $$;
 
-drop trigger if exists unpay_bill on public.transactions;
-create trigger unpay_bill
+-- Triggers run by name. This one goes before sync_account_balance, so the bill is
+-- locked before the account, the same order as pay_bill.
+drop trigger if exists a_unpay_bill on public.transactions;
+create trigger a_unpay_bill
   after delete on public.transactions
   for each row when (old.bill_id is not null and old.bill_due is not null)
   execute function public.unpay_bill();
@@ -487,5 +497,8 @@ end $$;
 
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- Tell the Supabase API about the new tables and functions.
+notify pgrst, 'reload schema';
 
 commit;
