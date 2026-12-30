@@ -11,7 +11,8 @@ export default function QueryProvider({
   const [client] = useState(
     () =>
       new QueryClient({
-        defaultOptions: { queries: { staleTime: 60_000, retry: 1 } },
+        // Kept while the app is open, so every page has data without signal.
+        defaultOptions: { queries: { staleTime: 60_000, retry: 1, gcTime: Infinity } },
       }),
   );
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;

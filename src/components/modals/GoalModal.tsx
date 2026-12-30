@@ -9,7 +9,7 @@ import {
   TextField,
 } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
-import { useForm } from "@/hooks/useForm";
+import { useForm, type Attempt } from "@/hooks/useForm";
 import type { GoalInput } from "@/hooks/useGoals";
 import { GOAL_CATEGORIES } from "@/lib/categories";
 import { goalSchema, LIMITS } from "@/lib/schemas";
@@ -17,29 +17,32 @@ import type { Goal } from "@/lib/types";
 
 interface Props {
   editing: Goal | null;
+  /** What the form starts with when adding. */
+  initial?: Partial<GoalInput>;
   onClose: () => void;
-  onSave: (data: GoalInput) => Promise<void>;
+  onSave: (data: GoalInput, attempt: Attempt) => Promise<void>;
 }
 
-export default function GoalModal({ editing, onClose, onSave }: Props) {
+export default function GoalModal({ editing, initial, onClose, onSave }: Props) {
+  const start = editing ?? initial;
   const { values, errors, busy, update, clearError, handleSubmit } = useForm({
     schema: goalSchema,
     initial: {
-      title: editing?.title ?? "",
+      title: start?.title ?? "",
       ...splitCategory(
-        editing?.category ?? GOAL_CATEGORIES[0],
+        start?.category ?? GOAL_CATEGORIES[0],
         GOAL_CATEGORIES,
       ),
-      targetAmount: editing ? String(editing.targetAmount) : "",
+      targetAmount: start?.targetAmount ? String(start.targetAmount) : "",
       currentAmount: editing ? String(editing.currentAmount) : "",
-      deadline: editing?.deadline ?? "",
+      deadline: start?.deadline ?? "",
     },
     prepare: ({ customCategory, ...v }) => ({
       ...v,
       category: joinCategory(v.category, customCategory),
     }),
-    onSubmit: async (data) => {
-      await onSave(data);
+    onSubmit: async (data, attempt) => {
+      await onSave(data, attempt);
       onClose();
     },
   });

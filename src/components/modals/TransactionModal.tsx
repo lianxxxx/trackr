@@ -24,17 +24,19 @@ const TYPES = [
   {
     value: "expense",
     label: "Expense",
-    icon: <TbTrendingDown size={15} className="text-red-400" aria-hidden />,
+    icon: <TbTrendingDown size={15} className="text-soft" aria-hidden />,
   },
   {
     value: "income",
     label: "Income",
-    icon: <TbTrendingUp size={15} className="text-emerald-500" aria-hidden />,
+    icon: <TbTrendingUp size={15} className="text-link" aria-hidden />,
   },
 ] as const;
 
 interface Props {
   editing: Transaction | null;
+  /** What the form starts with when adding. */
+  initial?: Partial<TransactionInput>;
   accounts: Account[];
   onClose: () => void;
   onSave: (data: TransactionInput) => Promise<void>;
@@ -42,24 +44,26 @@ interface Props {
 
 export default function TransactionModal({
   editing,
+  initial,
   accounts,
   onClose,
   onSave,
 }: Props) {
-  const type: TransactionType = editing?.type ?? "expense";
+  const start = editing ?? initial;
+  const type: TransactionType = start?.type ?? "expense";
   const { values, errors, busy, update, clearError, handleSubmit } = useForm({
     schema: transactionSchema,
     initial: {
-      title: editing?.title ?? "",
-      amount: editing ? String(editing.amount) : "",
+      title: start?.title ?? "",
+      amount: start?.amount ? String(start.amount) : "",
       type,
       ...splitCategory(
-        editing?.category ?? categoriesFor(type)[0],
+        start?.category ?? categoriesFor(type)[0],
         categoriesFor(type),
       ),
-      date: editing?.date ?? todayISO(),
-      note: editing?.note ?? "",
-      accountId: editing?.accountId ?? "",
+      date: start?.date ?? todayISO(),
+      note: start?.note ?? "",
+      accountId: start?.accountId ?? "",
     },
     prepare: ({ customCategory, accountId, ...v }) => ({
       ...v,
@@ -89,7 +93,7 @@ export default function TransactionModal({
       <div
         role="group"
         aria-label="Type"
-        className="flex shrink-0 bg-slate-100 dark:bg-slate-800 rounded-xl p-1"
+        className="flex shrink-0 bg-well rounded-xl p-1"
       >
         {TYPES.map(({ value, label, icon }) => (
           <button
@@ -107,8 +111,8 @@ export default function TransactionModal({
             }}
             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${focusRing} ${
               values.type === value
-                ? "bg-white dark:bg-slate-700 shadow-sm"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
+                ? "bg-face shadow-key-plain"
+                : "text-soft hover:text-ink"
             }`}
           >
             {icon}

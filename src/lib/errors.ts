@@ -1,5 +1,8 @@
 const GENERIC = "Something went wrong. Please try again.";
 
+/** What browsers call a request that never got an answer. */
+export const NO_SIGNAL = "Failed to fetch";
+
 // Supabase error codes we can explain in plain words.
 const MESSAGES: Record<string, string> = {
   invalid_credentials: "Wrong email or password.",
@@ -29,7 +32,7 @@ export function friendlyError(error: unknown): string {
   if (typeof code === "string" && MESSAGES[code]) return MESSAGES[code];
   if (
     typeof message === "string" &&
-    /failed to fetch|networkerror|load failed|fetch failed/i.test(message)
+    /failed to fetch|networkerror|load failed|fetch failed|timed out|aborted/i.test(message)
   ) {
     return "Can't reach Trackr. Check your internet and try again.";
   }

@@ -1,55 +1,132 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { LuPanelLeftOpen } from "react-icons/lu";
 import { TbLogout } from "react-icons/tb";
-import DesktopSidebar from "@/components/layout/DesktopSidebar";
-import MobileNav from "@/components/layout/MobileNav";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import QuickAdd from "@/components/home/QuickAdd";
+import s from "@/components/home/money.module.css";
+import KeepOffline from "@/components/layout/KeepOffline";
+import LogoutDialog from "@/components/layout/LogoutDialog";
+import SignalNote from "@/components/layout/SignalNote";
+import TrackrMark from "@/components/TrackrMark";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
+import { EntryProvider } from "@/context/EntryContext";
+import { useAppHref, useStore } from "@/context/StoreContext";
+import { useMoreItems } from "@/hooks/useMoreItems";
 import { useSidebarCollapsed } from "@/hooks/useSidebarCollapsed";
+import { copy } from "@/lib/copy";
+import { mainItems, moreItems, morePage, type NavItem } from "@/lib/navItems";
 
+/** The frame of every page: brand, navigation, and quick add in thumb reach. */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { collapsed, toggle } = useSidebarCollapsed();
-  const { displayName, logout } = useAuth();
+  const { user } = useAuth();
+  const { demo } = useStore();
+  const more = useMoreItems();
   const [confirmLogout, setConfirmLogout] = useState(false);
 
   return (
-    <div
-      // Lets the sidebar, content and floating bars share one width.
-      style={
-        { "--sidebar-w": collapsed ? "5rem" : "16rem" } as React.CSSProperties
-      }
-      className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50"
-    >
-      <a
-        href="#content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-60 focus:rounded-full focus:bg-blue-500 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
-      >
-        Skip to content
-      </a>
-      <DesktopSidebar
-        name={displayName}
-        collapsed={collapsed}
-        onToggle={toggle}
-        onLogout={() => setConfirmLogout(true)}
-      />
-      <MobileNav name={displayName} />
-      <main
-        id="content"
-        className="px-4 pt-22 pb-32 md:px-8 md:pt-10 md:pb-24 md:ml-(--sidebar-w) transition-[margin] duration-300"
-      >
-        <div className="mx-auto max-w-6xl">{children}</div>
-      </main>
-      {confirmLogout && (
-        <ConfirmDialog
-          title="Log out?"
-          description="You'll go back to the login page."
-          confirmLabel="Log out"
-          icon={<TbLogout size={18} />}
-          onClose={() => setConfirmLogout(false)}
-          onConfirm={logout}
-        />
-      )}
-    </div>
+    <EntryProvider key={user.id}>
+      <div className={s.look} data-collapsed={collapsed || undefined}>
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-60 focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+        >
+          {copy.nav.skip}
+        </a>
+        <aside className={s.sidebar}>
+          <Brand />
+          <Nav
+            items={[...mainItems, ...more]}
+            className={s.sideNav}
+          />
+          <div className={s.sideFoot}>
+            {!collapsed && (
+              <div className="mb-2 px-3">
+                <ThemeToggle />
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={toggle}
+              aria-expanded={!collapsed}
+              aria-label={copy.nav.collapse}
+            >
+              <LuPanelLeftOpen
+                size={18}
+                aria-hidden
+                className={collapsed ? "" : "rotate-180"}
+              />
+              <span className={s.text}>{copy.nav.collapse}</span>
+            </button>
+            {!demo && (
+              <button
+                type="button"
+                onClick={() => setConfirmLogout(true)}
+                aria-label="Log out"
+              >
+                <TbLogout size={18} aria-hidden />
+                <span className={s.text}>Log out</span>
+              </button>
+            )}
+          </div>
+        </aside>
+        <div className="min-w-0">
+          <header className={s.top}>
+            <Brand />
+            <ThemeToggle />
+          </header>
+          <main id="content" tabIndex={-1} className={`${s.main} outline-none`}>
+            {children}
+          </main>
+        </div>
+        <div className={s.bar}>
+          <SignalNote />
+          <QuickAdd />
+          <Nav items={[...mainItems, morePage]} className={s.tabs} />
+        </div>
+        {confirmLogout && <LogoutDialog onClose={() => setConfirmLogout(false)} />}
+        {!demo && <KeepOffline />}
+      </div>
+    </EntryProvider>
+  );
+}
+
+function Brand() {
+  return (
+    <span className={s.brand}>
+      <TrackrMark />
+      <span className={s.text}>Trackr</span>
+    </span>
+  );
+}
+
+function Nav({ items, className }: { items: NavItem[]; className: string }) {
+  const pathname = usePathname();
+  const to = useAppHref();
+  return (
+    <nav aria-label="Trackr" className={className}>
+      {items.map(({ label, href, icon: Icon }) => (
+        <Link
+          key={href}
+          href={to(href)}
+          aria-label={label}
+          title={label}
+          aria-current={
+            pathname === to(href)
+              ? "page"
+              : href === morePage.href && moreItems.some((m) => pathname === to(m.href))
+                ? true
+                : undefined
+          }
+        >
+          <Icon size={18} aria-hidden />
+          <span className={s.text}>{label}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }

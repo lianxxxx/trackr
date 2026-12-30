@@ -4,12 +4,12 @@ import { useState } from "react";
 import { TbPlus } from "react-icons/tb";
 import GoalCard from "@/components/goals/GoalCard";
 import GoalModal from "@/components/modals/GoalModal";
-import GoalsSkeleton from "@/components/skeletons/GoalsSkeleton";
 import Button from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorFallback from "@/components/ui/ErrorFallback";
 import PageHeader from "@/components/ui/PageHeader";
+import PageSkeleton from "@/components/ui/PageSkeleton";
 import SelectionBar from "@/components/ui/SelectionBar";
 import { useBulkSelect } from "@/hooks/useBulkSelect";
 import { useGoals } from "@/hooks/useGoals";
@@ -25,7 +25,7 @@ export default function GoalsView() {
   if (failed) {
     return <ErrorFallback title="Couldn't load your goals" onRetry={retry} />;
   }
-  if (loading) return <GoalsSkeleton />;
+  if (loading) return <PageSkeleton />;
 
   return (
     <div>
@@ -78,8 +78,8 @@ export default function GoalsView() {
         <GoalModal
           editing={form.editing}
           onClose={() => setForm(null)}
-          onSave={(data) =>
-            form.editing ? edit(form.editing.id, data) : add(data)
+          onSave={(data, attempt) =>
+            form.editing ? edit(form.editing.id, data) : add(data, attempt)
           }
         />
       )}

@@ -1,9 +1,11 @@
-import { RxDashboard } from "react-icons/rx";
-import { HiOutlineArrowsRightLeft } from "react-icons/hi2";
-import { PiWallet } from "react-icons/pi";
+import type { IconType } from "react-icons";
 import { GoGoal } from "react-icons/go";
-import { LuSparkles } from "react-icons/lu";
-import { IconType } from "react-icons";
+import { HiOutlineArrowsRightLeft } from "react-icons/hi2";
+import { LuReceipt, LuSettings, LuSparkles } from "react-icons/lu";
+import { PiHandCoins, PiWallet } from "react-icons/pi";
+import { RxDashboard } from "react-icons/rx";
+import { TbDots } from "react-icons/tb";
+import { copy } from "@/lib/copy";
 
 export interface NavItem {
   label: string;
@@ -11,14 +13,24 @@ export interface NavItem {
   icon: IconType;
 }
 
-export const navItems: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: RxDashboard },
-  {
-    label: "Transactions",
-    href: "/transactions",
-    icon: HiOutlineArrowsRightLeft,
-  },
-  { label: "Accounts", href: "/account", icon: PiWallet },
-  { label: "Goals", href: "/goals", icon: GoGoal },
-  { label: "AI Insights", href: "/insights", icon: LuSparkles },
+/** The pages in the bar at the bottom of the phone. */
+export const mainItems: NavItem[] = [
+  { label: copy.nav.home, href: "/dashboard", icon: RxDashboard },
+  { label: copy.nav.list, href: "/transactions", icon: HiOutlineArrowsRightLeft },
+  { label: copy.nav.bills, href: "/bills", icon: LuReceipt },
+  { label: copy.nav.utang, href: "/utang", icon: PiHandCoins },
 ];
+
+/** On a phone these are one tap further, under "Iba pa". */
+export const moreItems: NavItem[] = [
+  { label: copy.nav.accounts, href: "/account", icon: PiWallet },
+  { label: copy.nav.goals, href: "/goals", icon: GoGoal },
+  { label: copy.nav.insights, href: "/insights", icon: LuSparkles },
+  { label: copy.nav.settings, href: "/settings", icon: LuSettings },
+];
+
+export const morePage: NavItem = {
+  label: copy.nav.more,
+  href: "/more",
+  icon: TbDots,
+};

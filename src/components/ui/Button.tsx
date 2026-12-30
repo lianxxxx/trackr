@@ -1,11 +1,14 @@
 import { focusRing } from "@/lib/styles";
 
 const variants = {
-  primary: "bg-blue-500 hover:bg-blue-600 text-white",
-  secondary:
-    "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800",
-  danger: "bg-red-500 hover:bg-red-600 text-white",
+  primary: "bg-brand hover:brightness-110 text-white shadow-key",
+  secondary: "bg-face text-ink shadow-key-plain hover:brightness-97 dark:hover:brightness-115",
+  danger: "bg-(--red) hover:brightness-110 text-white shadow-key-red",
 };
+
+/** Also for links that should look like a button. */
+export const buttonClass = (variant: keyof typeof variants, more = "") =>
+  `inline-flex items-center justify-center gap-2 rounded-full ${more.includes("min-h-") ? "" : "min-h-11"} ${more.includes("px-") ? "" : "px-5"} py-2 ${more.includes("text-base") ? "" : "text-sm"} font-semibold transition-[transform,box-shadow,filter] duration-75 active:translate-y-1 active:shadow-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${focusRing} ${variants[variant]} ${more}`;
 
 interface Props extends React.ComponentProps<"button"> {
   variant?: keyof typeof variants;
@@ -20,7 +23,7 @@ export default function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${focusRing} ${variants[variant]} ${className}`}
+      className={buttonClass(variant, className)}
       {...props}
     />
   );

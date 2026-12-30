@@ -1,4 +1,4 @@
-import { monthKey, monthLabel, shiftMonth, todayISO } from "@/lib/dates";
+import { monthKey, shiftMonth, todayISO } from "@/lib/dates";
 import { sumPesos } from "@/lib/money";
 import type { Transaction } from "@/lib/types";
 
@@ -22,15 +22,8 @@ export function inMonth<T extends Entry>(entries: T[], key: string): T[] {
   return entries.filter((t) => monthKey(t.date) === key);
 }
 
-/** Percent change, or null when there is nothing to compare against. */
-export function percentChange(current: number, previous: number): number | null {
-  if (previous === 0) return null;
-  return Math.round(((current - previous) / Math.abs(previous)) * 100);
-}
-
 export interface MonthPoint {
   key: string;
-  month: string;
   income: number;
   expenses: number;
 }
@@ -45,7 +38,7 @@ export function monthlySeries(
   return Array.from({ length: count }, (_, i) => {
     const key = shiftMonth(current, i - count + 1);
     const { income, expenses } = totals(inMonth(entries, key));
-    return { key, month: monthLabel(key), income, expenses };
+    return { key, income, expenses };
   });
 }
 
@@ -73,4 +66,35 @@ export function spendingByCategory(
     ...sorted.slice(0, max - 1),
     { name: "Everything else", value: sumPesos(rest.map((c) => c.value)) },
   ];
+}
+
+export interface MonthSpending {
+  total: number;
+  before: number;
+  categories: (CategoryTotal & { before: number })[];
+}
+
+/**
+ * Spending in one month next to the month before. A month that is not over yet
+ * is compared up to the same day, so an early month never looks like savings.
+ */
+export function monthSpending(
+  entries: Entry[],
+  key: string,
+  today: string = todayISO(),
+): MonthSpending {
+  const day = monthKey(today) === key ? today.slice(8) : "31";
+  const upTo = (month: string) =>
+    inMonth(entries, month).filter((t) => t.date.slice(8) <= day);
+  const now = upTo(key);
+  const past = upTo(shiftMonth(key, -1));
+  const old = new Map(spendingByCategory(past).map((c) => [c.name, c.value]));
+  return {
+    total: totals(now).expenses,
+    before: totals(past).expenses,
+    categories: spendingByCategory(now).map((c) => ({
+      ...c,
+      before: old.get(c.name) ?? 0,
+    })),
+  };
 }

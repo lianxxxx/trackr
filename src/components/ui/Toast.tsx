@@ -34,7 +34,7 @@ function ToastItem({
 
   return (
     <div
-      className={`pointer-events-auto flex items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 w-72 max-w-full shadow-lg transition-all duration-300 ${
+      className={`pointer-events-auto flex items-center gap-3 bg-face border border-rule rounded-2xl px-4 py-3 w-72 max-w-full shadow-lg transition-all duration-300 ${
         visible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4"
       }`}
     >
@@ -42,20 +42,20 @@ function ToastItem({
         aria-hidden
         className={`w-7 h-7 rounded-lg shrink-0 flex items-center justify-center ${
           isSuccess
-            ? "bg-blue-50 dark:bg-blue-500/10 text-blue-500"
-            : "bg-red-50 dark:bg-red-500/10 text-red-500"
+            ? "bg-brand text-white"
+            : "bg-(--red) text-white"
         }`}
       >
         {isSuccess ? <TbCircleCheck size={16} /> : <TbAlertCircle size={16} />}
       </span>
-      <p className="flex-1 text-sm font-medium text-slate-700 dark:text-slate-200 leading-snug">
+      <p className="flex-1 text-sm font-medium text-ink leading-snug">
         {toast.message}
       </p>
       <button
         type="button"
         aria-label="Dismiss"
         onClick={() => onDismiss(toast.id)}
-        className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors cursor-pointer shrink-0"
+        className="p-1 rounded-lg hover:bg-well text-soft transition-colors cursor-pointer shrink-0"
       >
         <TbX size={14} />
       </button>

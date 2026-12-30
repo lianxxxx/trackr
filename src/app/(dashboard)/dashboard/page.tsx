@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import DashboardView from "@/components/dashboard/DashboardView";
+import HomeView from "@/components/home/HomeView";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default function Page() {
-  return <DashboardView />;
+  return <HomeView />;
 }

@@ -44,3 +44,7 @@ next-env.d.ts
 !public/llms.txt
 .env.local
 !.env.local.example
+
+# playwright
+/test-results/
+/playwright-report/

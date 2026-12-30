@@ -1,28 +1,29 @@
 export const MAX_AMOUNT = 999_999_999.99;
 
+/** Shares money over days in whole centavos, rounded down so it never runs over. */
+export function pesosPerDay(amount: number, days: number): number {
+  return Math.floor(Math.round(amount * 100) / days) / 100;
+}
+
 /** Adds pesos without floating point leftovers (0.1 + 0.2 is 0.3). */
 export function sumPesos(values: number[]): number {
   return values.reduce((sum, v) => sum + Math.round(v * 100), 0) / 100;
 }
 
+// Making a formatter is slow, and long lists format thousands of amounts.
+const [whole, centavos] = [0, 2].map(
+  (digits) =>
+    new Intl.NumberFormat("en-PH", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }),
+);
+
 /** 1234.5 becomes "₱1,234.50", 1234 becomes "₱1,234", -5 becomes "-₱5". */
 export function formatPeso(value: number): string {
   const rounded = Math.round(value * 100) / 100;
-  const digits = Number.isInteger(rounded) ? 0 : 2;
-  const text = Math.abs(rounded).toLocaleString("en-PH", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  });
-  return `${rounded < 0 ? "-" : ""}₱${text}`;
-}
-
-/** Short form for chart axes: "₱250", "₱1.5k", "₱2M". */
-export function formatPesoShort(value: number): string {
-  const text = new Intl.NumberFormat("en", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(Math.abs(value));
-  return `${value < 0 ? "-" : ""}₱${text.replace("K", "k")}`;
+  const format = Number.isInteger(rounded) ? whole : centavos;
+  return `${rounded < 0 ? "-" : ""}₱${format.format(Math.abs(rounded))}`;
 }
 
 /** Keeps only what can be part of an amount: digits, one dot, 2 decimals. */

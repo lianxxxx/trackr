@@ -2,47 +2,56 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
+import { useEntry } from "@/context/EntryContext";
+import { useStore } from "@/context/StoreContext";
+import type { Attempt } from "@/hooks/useForm";
 import { useToast } from "@/context/ToastContext";
-import { fetchAll } from "@/lib/fetchAll";
-import { supabase } from "@/lib/supabase";
+import { rows, type Row, type Table } from "@/lib/rows";
 
-type Row = Record<string, unknown>;
-
-interface Config<T, Input> {
-  table: "transactions" | "accounts" | "goals";
+interface Config {
+  table: Table;
   noun: { one: string; many: string };
-  orderBy: string;
-  fromRow: (row: Row) => T;
-  toRow: (input: Partial<Input>) => Row;
+  /** The words after a change, when they are not in English. */
+  said?: { added: string; updated: string; deleted: string };
   sort?: (rows: Row[]) => Row[];
 }
 
 const EMPTY: never[] = [];
+
+/** The button that opened a form can be gone after saving. Keyboard users then
+ * go on from the page instead of from the very top. */
+export function keepFocus() {
+  if (document.activeElement === document.body) {
+    document.getElementById("content")?.focus({ preventScroll: true });
+  }
+}
 
 /**
  * Loads and changes one table for the signed-in user. Results are cached, so
  * moving between pages is instant. add, edit and remove throw when they fail:
  * the open form or dialog shows the message and keeps what was typed.
  */
-export function useCollection<T, Input>(config: Config<T, Input>) {
-  const { table, noun, orderBy, fromRow, toRow, sort } = config;
+export function useCollection<T extends { id: string }>(config: Config) {
+  const { table, noun, said, sort } = config;
   const { user } = useAuth();
+  const { store } = useStore();
   const { showToast } = useToast();
+  // A quick entry may still be on its way, and it can't be changed before that.
+  const { settled } = useEntry();
   const queryClient = useQueryClient();
+  const { fromRow, toRow } = rows[table] as unknown as {
+    fromRow: (row: Row) => T;
+    toRow: (item: Partial<T>) => Row;
+  };
 
   const query = useQuery({
     queryKey: [table, user.id],
     queryFn: async () => {
-      const rows = await fetchAll((from, to) =>
-        supabase
-          .from(table)
-          .select("*")
-          .eq("user_id", user.id)
-          .order(orderBy, { ascending: false })
-          .order("id")
-          .range(from, to),
-      );
-      return (sort ? sort(rows) : rows).map(fromRow);
+      // The database does not know about unsent entries, so its numbers would be
+      // wrong. Keep the ones on the screen until those are sent.
+      if (table === "transactions" || table === "accounts") await settled();
+      const list = await store.list(table);
+      return (sort ? sort(list) : list).map(fromRow);
     },
   });
 
@@ -50,40 +59,30 @@ export function useCollection<T, Input>(config: Config<T, Input>) {
   // The toast comes last, or an open form would cover it.
   const done = async (message: string) => {
     await queryClient.invalidateQueries();
+    keepFocus();
     showToast("success", message);
   };
 
-  const add = async (input: Input) => {
-    const { error } = await supabase
-      .from(table)
-      .insert({ ...toRow(input), user_id: user.id });
-    if (error) throw error;
-    await done(`${noun.one} added.`);
+  const add = async (input: Omit<T, "id">, { id, again }: Attempt) => {
+    // The try before this one may have been saved, with only its answer lost.
+    // Take that one out first, so what is on the form now is saved once.
+    if (again) await store.remove(table, [id]);
+    await store.insert(table, [toRow({ ...input, id } as T)]);
+    await done(said?.added ?? `${noun.one} added.`);
   };
 
-  const edit = async (id: string, input: Partial<Input>) => {
-    const { error } = await supabase
-      .from(table)
-      .update(toRow(input))
-      .eq("id", id)
-      .eq("user_id", user.id);
-    if (error) throw error;
-    await done(`${noun.one} updated.`);
+  const edit = async (id: string, input: Partial<Omit<T, "id">>) => {
+    await settled();
+    await store.update(table, id, toRow(input as Partial<T>));
+    await done(said?.updated ?? `${noun.one} updated.`);
   };
 
   const remove = async (ids: string[]) => {
     if (ids.length === 0) return;
-    // Ids travel in the URL, so send them in batches to keep it short.
-    for (let i = 0; i < ids.length; i += 100) {
-      const { error } = await supabase
-        .from(table)
-        .delete()
-        .in("id", ids.slice(i, i + 100))
-        .eq("user_id", user.id);
-      if (error) throw error;
-    }
+    await settled();
+    await store.remove(table, ids);
     await done(
-      ids.length === 1
+      said ? said.deleted : ids.length === 1
         ? `${noun.one} deleted.`
         : `${ids.length} ${noun.many} deleted.`,
     );
