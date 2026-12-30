@@ -55,7 +55,7 @@ export default function LoginForm() {
         />
         <Link
           href="/forgot-password"
-          className={`self-end text-sm text-blue-500 hover:text-blue-600 rounded ${focusRing}`}
+          className={`self-end py-1 text-sm text-link hover:underline rounded ${focusRing}`}
         >
           Forgot password?
         </Link>

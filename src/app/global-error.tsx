@@ -1,14 +1,20 @@
 "use client";
 
-import { DM_Sans } from "next/font/google";
+import { DM_Sans, DM_Serif_Display } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
-import TrackrMark from "@/components/TrackrMark";
+import Button, { buttonClass } from "@/components/ui/Button";
+import MessagePage from "@/components/ui/MessagePage";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "600"],
+});
+const dmSerif = DM_Serif_Display({
+  variable: "--font-dm-serif",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 // Replaces the root layout, so it applies the saved theme itself.
@@ -26,35 +32,16 @@ export default function GlobalError({
         <title>Something went wrong | Trackr</title>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${dmSans.variable} antialiased`}>
-        <div className="min-h-screen flex flex-col items-center justify-center gap-6 px-6 bg-ground">
-          <TrackrMark className="h-12 w-auto text-blue-400" />
-
-          <div className="flex flex-col items-center gap-6">
-            <div className="text-center space-y-2 max-w-sm">
-              <h1 className="text-2xl sm:text-3xl font-bold text-ink">
-                Something went wrong
-              </h1>
-              <p className="text-sm text-soft">
-                Trackr hit a problem. Try again, or head back home.
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => retry()}
-                className="inline-flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors cursor-pointer"
-              >
-                Try again
-              </button>
-              <Link
-                href="/"
-                className="inline-flex items-center justify-center text-sm font-medium text-soft hover:text-slate-900 dark:hover:text-slate-50 px-4 py-2.5 rounded-full transition-colors"
-              >
-                Back to home
-              </Link>
-            </div>
-          </div>
-        </div>
+      <body className={`${dmSans.variable} ${dmSerif.variable} antialiased`}>
+        <MessagePage
+          title="Something went wrong"
+          body="Trackr hit a problem. Try again, or head back home."
+        >
+          <Button onClick={() => retry()}>Try again</Button>
+          <Link href="/" className={buttonClass("secondary")}>
+            Back to home
+          </Link>
+        </MessagePage>
       </body>
     </html>
   );

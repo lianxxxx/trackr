@@ -36,6 +36,27 @@ describe("homeFrom", () => {
   });
 });
 
+describe("bills on the home screen", () => {
+  const bill = { id: "b", title: "Renta", amount: 500, repeat: "monthly" as const, dueDate: "2027-01-05", dueDay: 5 };
+
+  it("shows one due on payday tomorrow, but leaves it out of the number", () => {
+    const settings = { schedule: { kind: "monthly", day: 5 } as const, setAside: 0 };
+    const home = homeFrom({ ...base, settings, bills: [bill, { ...bill, id: "far", dueDate: "2027-01-09" }] });
+    if (home.setup) throw new Error("should be set up");
+    expect(home.nextBills.map((b) => b.id)).toEqual(["b"]);
+    expect(home.pwede.bills).toEqual([]);
+    expect(home.pwede.today).toBe(1100);
+  });
+
+  it("a payment stays out of today's spending after its bill is deleted", () => {
+    const paid = { id: "p", title: "Meralco", amount: 500, type: "expense", category: "Bills", date: today, note: "", accountId: "g", billDue: "2027-01-05" } as const;
+    const home = homeFrom({ ...base, transactions: [{ ...paid, billId: null }] });
+    if (home.setup) throw new Error("should be set up");
+    expect(home.pwede.spentToday).toBe(0);
+    expect(home.pwede.today).toBe(100);
+  });
+});
+
 describe("someone without a fixed payday", () => {
   it("never hears about a sahod, only the date they picked", () => {
     const until = "2027-01-08";

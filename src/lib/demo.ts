@@ -1,6 +1,14 @@
 import { addDays } from "@/lib/dates";
 import type { Bill } from "@/lib/schedule";
-import type { Account, Goal, MoneySettings, Transaction } from "@/lib/types";
+import type {
+  Account,
+  Goal,
+  Loan,
+  LoanPayment,
+  MoneySettings,
+  Transaction,
+  Transfer,
+} from "@/lib/types";
 
 // Made-up data for /demo. It is built around today, so the demo always shows a
 // payday 11 days away. It never leaves the browser.
@@ -13,9 +21,13 @@ export interface MoneyData extends MoneySettings {
   transactions: Transaction[];
   bills: Bill[];
   goals: Goal[];
+  transfers: Transfer[];
+  loans: Loan[];
+  loanPayments: LoanPayment[];
 }
 
 const DAYS_TO_PAYDAY = 11;
+const HISTORY_DAYS = 130;
 
 type Item = [title: string, amount: number, category: string, account: string];
 
@@ -53,12 +65,16 @@ export function demoData(mood: Mood, today: string): MoneyData {
 
   if (mood !== "peligro") add(0, ["Pandesal at kape", 45, "Food", "cash"]);
   add(0, ["Jeep", 26, "Transport", "cash"]);
-  for (let ago = 1; ago <= 34; ago++) {
-    for (const item of DAYS[(ago - 1) % DAYS.length]) add(ago, item);
-    if (ago === 4) add(ago, ["Sahod", 14500, "Salary", "bpi"], "income");
-    if (ago === 6) add(ago, ["Internet", 1299, "Bills", "bpi"]);
+  for (let ago = 1; ago <= HISTORY_DAYS; ago++) {
+    for (const [title, amount, ...rest] of DAYS[(ago - 1) % DAYS.length]) {
+      // Older weeks cost a little less or more, so months can be compared.
+      add(ago, [title, amount + (ago > 34 ? ((ago * 3) % 7) * 4 - 8 : 0), ...rest]);
+    }
+    if (ago % 30 === 6) add(ago, ["Internet", 1299, "Bills", "bpi"]);
+    if (ago % 30 === 19) add(ago, ["Sahod", 16500, "Salary", "bpi"], "income");
     if (ago === 12) add(ago, ["Sapatos", 2495, "Shopping", "bpi"]);
-    if (ago === 19) add(ago, ["Sahod", 14500, "Salary", "bpi"], "income");
+    if (ago === 51) add(ago, ["Regalo kay Mama", 1500, "Shopping", "gcash"]);
+    if (ago === 77) add(ago, ["Dentista", 1800, "Health", "bpi"]);
     if (ago === 23) add(ago, ["Raket kay Tita Baby", 2500, "Freelance", "gcash"], "income");
   }
 
@@ -76,6 +92,16 @@ export function demoData(mood: Mood, today: string): MoneyData {
       { id: "card", name: "Credit card", type: "credit", balance: -3200 },
     ],
     transactions,
+    transfers: [
+      { id: "lipat-1", fromAccount: "bpi", toAccount: "gcash", amount: 1500, fee: 0, date: addDays(today, -4), note: "" },
+    ],
+    loans: [
+      { id: "utang-bea", person: "Bea", direction: "owed_to_me", amount: 500, date: addDays(today, -16), dueDate: addDays(today, -2), note: "Concert ticket", accountId: "gcash" },
+      { id: "utang-kuya", person: "Kuya Jun", direction: "i_owe", amount: 2000, date: addDays(today, -21), dueDate: addDays(today, 13), note: "", accountId: "bpi" },
+    ],
+    loanPayments: [
+      { id: "bayad-bea", loanId: "utang-bea", amount: 200, date: addDays(today, -5), accountId: "gcash" },
+    ],
     goals: [
       {
         id: "baguio",

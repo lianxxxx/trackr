@@ -13,17 +13,29 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 - **Step 3, the database.** One new file, `supabase/migrations/20261230000000_money_plans.sql`, and one to undo it in `supabase/undo/`. Tested on an empty database and on one with rows, run twice, with what the live app sends, and with one user trying to reach another's rows. A fresh reviewer found no way across users and no wrong balance. Its fixes are in, with tests.
 - **Step 4, the real app.** Home, quick add, kaya ba and the list run on the real data and on the demo with the same code. A made-up Supabase that runs the real migrations is used in the browser tests. A fresh reviewer found 12 things, mostly with slow or lost internet. All are fixed with tests, except the old dashboard charts, which are decided in step 6.
 
+- **Step 5, Bills, Utang and Lipat pera.** A made-up month runs on the real database rules and on the demo, and both end with the same balances. The fresh reviewer broke four things: a lost answer saved a transfer or utang twice, an old screen undid a bill payment, a weekly bill turned monthly got the wrong day, and deleting a bill turned its payment into spending. All fixed with tests, with the smaller findings. The fixes are on the step 6 branch, so steps 5 and 6 went into `dev` together.
+- **Step 6, the whole app in the new look.** Old charts are gone, with `recharts` and `react-loading-skeleton`. Every page is opened at 14 sizes, with text at 200%, and the contrast of all text is measured in light and dark.
+- **Step 7, without signal.** Trackr installs, opens and shows the last numbers without signal, also when the login ran out meanwhile. Entries wait on the phone and are sent later. Tested with 5 entries made offline, a lost answer and a connection that drops in the middle: each arrives once. Logging out clears the device, also offline.
+- **Step 8, Buwanang resibo.** A month becomes a store receipt picture, made on the phone and sent nowhere. Percents by default; amounts only when turned on, and off again every time. No titles, notes, accounts or typed categories, because those can hold a name. No jokes when the money is out.
+- **Step 9, faster.** Measured on a phone screen with the computer slowed 4 times and slow 4G, with 5,000 entries and a made-up database on the same computer:
+
+  | | Live version | v2 before | v2 now |
+  | --- | --- | --- | --- |
+  | Landing page | 1.6 s, 227 KB of code | 1.9 s, 171 KB | 1.4 s, 171 KB |
+  | Home, first time | 6.2 s, 393 KB of code | 15.4 s, 383 KB | 6.0 s, 326 KB |
+  | Home, next time | not measured | not measured | 1.5 s |
+  | Open the list | not measured | 7.6 s | 0.8 s |
+  | One letter in search | not measured | 3.3 s | 0.2 s |
+
+  The causes: a new number formatter was made for every amount, entries were loaded 1,000 at a time one after the other, and the form checker brought its errors in 50 languages. Part of the change in the first row that loads data is that the made-up database now zips its answers, like the real one does.
+
 ## Now
 
-- Step 5, Bills, Utang and Lipat pera.
+- The pull request from `dev` to `main` is ready for Lian. Steps 5 to 9 went into `dev` together, because the fixes from each review were made on the newest step.
 
 ## Later
 
-- Step 5: when a bill was already paid for that date, the database refuses a second payment (error 23505). Show that in plain words.
-- Step 5: the export must include bills, utang and transfers.
-
-- Step 6: the old dashboard charts have no page now. Move what is useful to Insights, delete the rest.
-- Not tried yet: a real phone keyboard, Safari, and a real screen reader.
+- Not tried yet: a real phone keyboard, Safari, a real screen reader, and opening the calendar file in Google Calendar and on an iPhone. Some calendars ignore the reminder inside a file.
 
 ## Known limits of the database
 
@@ -38,6 +50,12 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 - On payday before the sahod is added, the numbers look low. All three cards must use `paydayToday` to say so.
 - For "Bayad na", the database must follow `dueAfterPaying` in `src/lib/schedule.ts`.
 
+## Known limits without signal
+
+- Only new entries, and undoing the last one, work without signal. Editing, deleting, bills, utang and transfers ask for internet and say so.
+- If the answer to an entry was lost, and that entry is then deleted on another phone before the first phone tries again, it comes back once.
+- A phone can clear a website's storage after weeks without use. Installing to the home screen makes that less likely.
+
 ## Blocked
 
 - Nothing.
@@ -48,6 +66,7 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 
 ## New packages
 
+- `sharp` (dev only): shrinks the landing page pictures in `npm run screens`. Next.js already brought it along.
 - `@playwright/test` (dev only): browser tests, asked for in the plan.
 - `@electric-sql/pglite` (dev only): a small Postgres that runs inside the tests, so migrations never touch a real database. Asked for in the plan.
 

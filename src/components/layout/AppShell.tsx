@@ -3,35 +3,29 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LuPanelLeftOpen, LuSettings } from "react-icons/lu";
+import { LuPanelLeftOpen } from "react-icons/lu";
 import { TbLogout } from "react-icons/tb";
 import QuickAdd from "@/components/home/QuickAdd";
 import s from "@/components/home/money.module.css";
+import KeepOffline from "@/components/layout/KeepOffline";
+import LogoutDialog from "@/components/layout/LogoutDialog";
+import SignalNote from "@/components/layout/SignalNote";
 import TrackrMark from "@/components/TrackrMark";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import { EntryProvider } from "@/context/EntryContext";
 import { useAppHref, useStore } from "@/context/StoreContext";
+import { useMoreItems } from "@/hooks/useMoreItems";
 import { useSidebarCollapsed } from "@/hooks/useSidebarCollapsed";
 import { copy } from "@/lib/copy";
-import { navItems, type NavItem } from "@/lib/navItems";
-import { focusRing } from "@/lib/styles";
-
-const SETTINGS: NavItem = {
-  label: copy.nav.settings,
-  href: "/settings",
-  icon: LuSettings,
-};
-
-/** Insights needs a login, because the AI has a daily limit. */
-const demoItems = navItems.filter((item) => item.href !== "/insights");
+import { mainItems, moreItems, morePage, type NavItem } from "@/lib/navItems";
 
 /** The frame of every page: brand, navigation, and quick add in thumb reach. */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { collapsed, toggle } = useSidebarCollapsed();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { demo } = useStore();
+  const more = useMoreItems();
   const [confirmLogout, setConfirmLogout] = useState(false);
 
   return (
@@ -46,7 +40,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <aside className={s.sidebar}>
           <Brand />
           <Nav
-            items={demo ? demoItems : [...navItems, SETTINGS]}
+            items={[...mainItems, ...more]}
             className={s.sideNav}
           />
           <div className={s.sideFoot}>
@@ -83,37 +77,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="min-w-0">
           <header className={s.top}>
             <Brand />
-            <div className={s.topActions}>
-              <ThemeToggle />
-              {!demo && (
-                <Link
-                  href={SETTINGS.href}
-                  aria-label={SETTINGS.label}
-                  className={`rounded-full p-3 text-soft ${focusRing}`}
-                >
-                  <LuSettings size={20} aria-hidden />
-                </Link>
-              )}
-            </div>
+            <ThemeToggle />
           </header>
           <main id="content" tabIndex={-1} className={`${s.main} outline-none`}>
             {children}
           </main>
         </div>
         <div className={s.bar}>
+          <SignalNote />
           <QuickAdd />
-          <Nav items={demo ? demoItems : navItems} className={s.tabs} />
+          <Nav items={[...mainItems, morePage]} className={s.tabs} />
         </div>
-        {confirmLogout && (
-          <ConfirmDialog
-            title="Log out?"
-            description="You'll go back to the login page."
-            confirmLabel="Log out"
-            icon={<TbLogout size={18} />}
-            onClose={() => setConfirmLogout(false)}
-            onConfirm={logout}
-          />
-        )}
+        {confirmLogout && <LogoutDialog onClose={() => setConfirmLogout(false)} />}
+        {!demo && <KeepOffline />}
       </div>
     </EntryProvider>
   );
@@ -139,7 +115,13 @@ function Nav({ items, className }: { items: NavItem[]; className: string }) {
           href={to(href)}
           aria-label={label}
           title={label}
-          aria-current={pathname === to(href) ? "page" : undefined}
+          aria-current={
+            pathname === to(href)
+              ? "page"
+              : href === morePage.href && moreItems.some((m) => pathname === to(m.href))
+                ? true
+                : undefined
+          }
         >
           <Icon size={18} aria-hidden />
           <span className={s.text}>{label}</span>

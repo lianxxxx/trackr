@@ -3,12 +3,20 @@
 import { useState } from "react";
 import type { z } from "zod";
 import { friendlyError } from "@/lib/errors";
+import { newId } from "@/lib/id";
 import { validate, type FieldErrors } from "@/lib/schemas";
+
+/** Every try of one open form uses the same id, so nothing is saved twice. */
+export interface Attempt {
+  id: string;
+  /** An earlier try failed. It may still have reached the database. */
+  again: boolean;
+}
 
 interface Options<V, S extends z.ZodType> {
   schema: S;
   initial: V;
-  onSubmit: (data: z.output<S>) => Promise<void>;
+  onSubmit: (data: z.output<S>, attempt: Attempt) => Promise<void>;
   /** Reshape the raw values before they are checked. */
   prepare?: (values: V) => unknown;
 }
@@ -27,6 +35,7 @@ export function useForm<V extends object, S extends z.ZodType>({
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState<Attempt>(() => ({ id: newId(), again: false }));
 
   const update = (changes: Partial<V>) => {
     setValues((prev) => ({ ...prev, ...changes }));
@@ -60,8 +69,9 @@ export function useForm<V extends object, S extends z.ZodType>({
     setErrors({});
     setBusy(true);
     try {
-      await onSubmit(result.data);
+      await onSubmit(result.data, attempt);
     } catch (error) {
+      setAttempt((last) => ({ ...last, again: true }));
       setErrors({ form: friendlyError(error) });
     } finally {
       setBusy(false);

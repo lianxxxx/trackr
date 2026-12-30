@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import TransferModal from "@/components/accounts/TransferModal";
 import TransactionModal from "@/components/modals/TransactionModal";
 import { useEntry } from "@/context/EntryContext";
 import { useAccounts } from "@/hooks/useAccounts";
@@ -31,6 +32,7 @@ export default function QuickAdd() {
   const { accounts, loading, failed: noAccounts } = useAccounts();
   const { transactions, add: addFull } = useTransactions();
   const [full, setFull] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [text, setText] = useState("");
   // What the user corrected by hand. Kept until this line is saved or cleared.
   const [fixed, setFixed] = useState<{ type?: TransactionType; accountId?: string }>({});
@@ -179,6 +181,11 @@ export default function QuickAdd() {
               {hint}
             </p>
           )}
+          {parsed.maybeTransfer && accounts.length > 1 && (
+            <button type="button" className={s.more} onClick={() => setMoving(true)}>
+              {copy.lipat.title}
+            </button>
+          )}
         </div>
       )}
       {problem && (
@@ -212,6 +219,13 @@ export default function QuickAdd() {
           {copy.add.save}
         </button>
       </form>
+      {moving && (
+        <TransferModal
+          initial={{ amount: parsed.amount ?? undefined, date: parsed.date }}
+          onClose={() => setMoving(false)}
+          onSaved={() => change("")}
+        />
+      )}
       {full && (
         <TransactionModal
           editing={null}

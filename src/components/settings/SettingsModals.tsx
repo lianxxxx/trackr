@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TbLock, TbTrash, TbUser } from "react-icons/tb";
-import { z } from "@/lib/zod";
+import * as z from "@/lib/zod";
 import { PasswordField, TextField } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
 import { useAuth } from "@/context/AuthContext";
@@ -177,8 +177,9 @@ export function DeleteAccountModal({ onClose }: Props) {
       onSubmit={handleSubmit}
     >
       <p className="text-sm text-soft">
-        Your login, transactions, accounts, goals and insights will all be
-        deleted. Export your transactions first if you want a copy.
+        Your login, transactions, accounts, bills, utang, transfers, goals,
+        payday and insights will all be deleted. Use both exports first if you
+        want a copy.
       </p>
       <PasswordField
         name="password"

@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import {
   AmountField,
   CheckField,
+  ChoiceField,
   DateField,
   SelectField,
 } from "@/components/ui/fields";
@@ -21,11 +22,10 @@ import { newId } from "@/lib/id";
 import { rows, settings as settingsMap } from "@/lib/rows";
 import type { PaySchedule } from "@/lib/schedule";
 import { moneySetupSchema } from "@/lib/schemas";
-import { card, focusRing } from "@/lib/styles";
+import { card } from "@/lib/styles";
 import type { Account, MoneySettings } from "@/lib/types";
 
 const t = copy.setup;
-const KINDS = Object.keys(t.kinds) as PaySchedule["kind"][];
 
 /** Offered to someone with no accounts yet. */
 const STARTERS = [
@@ -118,26 +118,14 @@ function PaydayFields({ values, errors, update }: Form) {
     </SelectField>
   );
   return (
-    <fieldset className="grid gap-3">
-      <legend className="mb-3 text-lg font-semibold">{t.when}</legend>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {KINDS.map((kind) => (
-          <label
-            key={kind}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-well px-4 py-2 font-medium shadow-dent has-checked:bg-brand has-checked:text-white has-checked:shadow-key"
-          >
-            <input
-              type="radio"
-              name="kind"
-              value={kind}
-              checked={values.kind === kind}
-              onChange={() => update({ kind })}
-              className={`size-5 shrink-0 accent-brand checked:accent-white ${focusRing}`}
-            />
-            {t.kinds[kind]}
-          </label>
-        ))}
-      </div>
+    <div className="grid gap-3">
+      <ChoiceField
+        name="kind"
+        label={t.when}
+        options={t.kinds}
+        value={values.kind}
+        onValue={(kind) => update({ kind })}
+      />
       {values.kind === "twice-monthly" && (
         <div className="grid gap-3 sm:grid-cols-2">
           {day("day1", t.day1)}
@@ -170,7 +158,7 @@ function PaydayFields({ values, errors, update }: Form) {
           onValue={(until) => update({ until })}
         />
       )}
-    </fieldset>
+    </div>
   );
 }
 
@@ -264,6 +252,7 @@ export function MoneySetupModal({ onClose, ...props }: Props & { onClose: () => 
   const form = useMoneySetup(props, onClose);
   return (
     <FormModal
+      fil
       title={t.edit}
       description={t.editIntro}
       submitLabel={t.save}

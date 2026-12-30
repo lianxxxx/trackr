@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import "react-loading-skeleton/dist/skeleton.css";
 import DemoBar from "@/components/demo/DemoBar";
 import DemoProvider from "@/components/demo/DemoProvider";
 import AppShell from "@/components/layout/AppShell";

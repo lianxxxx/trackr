@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   description:
     "A simple personal finance and expense tracker built for the Philippines. Log transactions, track accounts, set goals, and see where your money actually goes.",
   applicationName: "Trackr",
+  appleWebApp: { capable: true, title: "Trackr", statusBarStyle: "default" },
   authors: [{ name: "Trackr" }],
   creator: "Trackr",
   keywords: [

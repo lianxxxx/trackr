@@ -23,6 +23,7 @@ interface Expense {
   title: string;
   category: string;
   billId?: string | null;
+  billDue?: string | null;
 }
 
 export interface PeligroInput {
@@ -60,7 +61,7 @@ export type Peligro =
 
 const middle = (sorted: number[]) => sorted[Math.floor(sorted.length / 2)];
 
-const isBill = (e: Expense) => !!e.billId || e.category === "Bills";
+const isBill = (e: Expense) => !!e.billId || !!e.billDue || e.category === "Bills";
 
 /**
  * True when a big item comes back soon: food or the same title again, or

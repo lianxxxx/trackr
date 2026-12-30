@@ -1,11 +1,26 @@
 import type { Bill, PaySchedule } from "@/lib/schedule";
-import type { Account, Goal, MoneySettings, Transaction } from "@/lib/types";
+import type {
+  Account,
+  Goal,
+  Loan,
+  LoanPayment,
+  MoneySettings,
+  Transaction,
+  Transfer,
+} from "@/lib/types";
 
 // Turns database rows into what the app uses, and back. The only place that
 // knows the column names.
 
 export type Row = Record<string, unknown>;
-export type Table = "transactions" | "accounts" | "goals" | "bills";
+export type Table =
+  | "transactions"
+  | "accounts"
+  | "goals"
+  | "bills"
+  | "transfers"
+  | "loans"
+  | "loan_payments";
 
 interface Mapper<T> {
   fromRow: (row: Row) => T;
@@ -30,6 +45,7 @@ const transactions: Mapper<Transaction> = {
     note: String(row.note ?? ""),
     accountId: idOrNull(row.account_id),
     billId: idOrNull(row.bill_id),
+    billDue: row.bill_due ? day(row.bill_due) : null,
     transferId: idOrNull(row.transfer_id),
   }),
   // The links to bills and transfers are set by the database.
@@ -91,7 +107,73 @@ const bills: Mapper<Bill> = {
     }),
 };
 
-export const rows = { transactions, accounts, goals, bills };
+const transfers: Mapper<Transfer> = {
+  fromRow: (row) => ({
+    id: String(row.id),
+    fromAccount: idOrNull(row.from_account),
+    toAccount: idOrNull(row.to_account),
+    amount: Number(row.amount),
+    fee: Number(row.fee),
+    date: day(row.date),
+    note: String(row.note ?? ""),
+  }),
+  toRow: ({ id, fromAccount, toAccount, amount, fee, date, note }) =>
+    defined({
+      id,
+      from_account: fromAccount,
+      to_account: toAccount,
+      amount,
+      fee,
+      date,
+      note,
+    }),
+};
+
+const loans: Mapper<Loan> = {
+  fromRow: (row) => ({
+    id: String(row.id),
+    person: String(row.person),
+    direction: row.direction as Loan["direction"],
+    amount: Number(row.amount),
+    date: day(row.date),
+    dueDate: day(row.due_date),
+    note: String(row.note ?? ""),
+    accountId: idOrNull(row.account_id),
+  }),
+  toRow: ({ id, person, direction, amount, date, dueDate, note, accountId }) =>
+    defined({
+      id,
+      person,
+      direction,
+      amount,
+      date,
+      due_date: dueDate === "" ? null : dueDate,
+      note,
+      account_id: accountId,
+    }),
+};
+
+const loan_payments: Mapper<LoanPayment> = {
+  fromRow: (row) => ({
+    id: String(row.id),
+    loanId: String(row.loan_id),
+    amount: Number(row.amount),
+    date: day(row.date),
+    accountId: idOrNull(row.account_id),
+  }),
+  toRow: ({ id, loanId, amount, date, accountId }) =>
+    defined({ id, loan_id: loanId, amount, date, account_id: accountId }),
+};
+
+export const rows = {
+  transactions,
+  accounts,
+  goals,
+  bills,
+  transfers,
+  loans,
+  loan_payments,
+};
 
 function scheduleFrom(row: Row): PaySchedule {
   switch (row.pay_kind) {

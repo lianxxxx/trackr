@@ -4,17 +4,27 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useEntry } from "@/context/EntryContext";
 import { useStore } from "@/context/StoreContext";
+import type { Attempt } from "@/hooks/useForm";
 import { useToast } from "@/context/ToastContext";
-import { newId } from "@/lib/id";
 import { rows, type Row, type Table } from "@/lib/rows";
 
 interface Config {
   table: Table;
   noun: { one: string; many: string };
+  /** The words after a change, when they are not in English. */
+  said?: { added: string; updated: string; deleted: string };
   sort?: (rows: Row[]) => Row[];
 }
 
 const EMPTY: never[] = [];
+
+/** The button that opened a form can be gone after saving. Keyboard users then
+ * go on from the page instead of from the very top. */
+export function keepFocus() {
+  if (document.activeElement === document.body) {
+    document.getElementById("content")?.focus({ preventScroll: true });
+  }
+}
 
 /**
  * Loads and changes one table for the signed-in user. Results are cached, so
@@ -22,7 +32,7 @@ const EMPTY: never[] = [];
  * the open form or dialog shows the message and keeps what was typed.
  */
 export function useCollection<T extends { id: string }>(config: Config) {
-  const { table, noun, sort } = config;
+  const { table, noun, said, sort } = config;
   const { user } = useAuth();
   const { store } = useStore();
   const { showToast } = useToast();
@@ -37,6 +47,9 @@ export function useCollection<T extends { id: string }>(config: Config) {
   const query = useQuery({
     queryKey: [table, user.id],
     queryFn: async () => {
+      // The database does not know about unsent entries, so its numbers would be
+      // wrong. Keep the ones on the screen until those are sent.
+      if (table === "transactions" || table === "accounts") await settled();
       const list = await store.list(table);
       return (sort ? sort(list) : list).map(fromRow);
     },
@@ -46,18 +59,22 @@ export function useCollection<T extends { id: string }>(config: Config) {
   // The toast comes last, or an open form would cover it.
   const done = async (message: string) => {
     await queryClient.invalidateQueries();
+    keepFocus();
     showToast("success", message);
   };
 
-  const add = async (input: Omit<T, "id">) => {
-    await store.insert(table, [toRow({ ...input, id: newId() } as T)]);
-    await done(`${noun.one} added.`);
+  const add = async (input: Omit<T, "id">, { id, again }: Attempt) => {
+    // The try before this one may have been saved, with only its answer lost.
+    // Take that one out first, so what is on the form now is saved once.
+    if (again) await store.remove(table, [id]);
+    await store.insert(table, [toRow({ ...input, id } as T)]);
+    await done(said?.added ?? `${noun.one} added.`);
   };
 
   const edit = async (id: string, input: Partial<Omit<T, "id">>) => {
     await settled();
     await store.update(table, id, toRow(input as Partial<T>));
-    await done(`${noun.one} updated.`);
+    await done(said?.updated ?? `${noun.one} updated.`);
   };
 
   const remove = async (ids: string[]) => {
@@ -65,7 +82,7 @@ export function useCollection<T extends { id: string }>(config: Config) {
     await settled();
     await store.remove(table, ids);
     await done(
-      ids.length === 1
+      said ? said.deleted : ids.length === 1
         ? `${noun.one} deleted.`
         : `${ids.length} ${noun.many} deleted.`,
     );

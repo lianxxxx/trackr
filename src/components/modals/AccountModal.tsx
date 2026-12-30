@@ -3,7 +3,7 @@
 import { AmountField, CheckField, SelectField, TextField } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
 import type { AccountInput } from "@/hooks/useAccounts";
-import { useForm } from "@/hooks/useForm";
+import { useForm, type Attempt } from "@/hooks/useForm";
 import { ACCOUNT_TYPES } from "@/lib/categories";
 import { accountSchema, LIMITS } from "@/lib/schemas";
 import type { Account } from "@/lib/types";
@@ -11,7 +11,7 @@ import type { Account } from "@/lib/types";
 interface Props {
   editing: Account | null;
   onClose: () => void;
-  onSave: (data: AccountInput) => Promise<void>;
+  onSave: (data: AccountInput, attempt: Attempt) => Promise<void>;
 }
 
 export default function AccountModal({ editing, onClose, onSave }: Props) {
@@ -23,8 +23,8 @@ export default function AccountModal({ editing, onClose, onSave }: Props) {
       balance: editing ? String(editing.balance) : "",
       forSpending: editing?.forSpending ?? true,
     },
-    onSubmit: async (data) => {
-      await onSave(data);
+    onSubmit: async (data, attempt) => {
+      await onSave(data, attempt);
       onClose();
     },
   });

@@ -1,6 +1,6 @@
 # Trackr
 
-A personal finance tracker for the Philippines. Log income and expenses, keep every account and goal in one place, and get a short AI read on your month.
+A money tracker for the Philippines. It answers one question: magkano pa ang pwede today? It takes what you have, sets aside your bills and savings, and splits the rest across the days until sahod.
 
 🔗 **Live demo:** [trackr.leyanne.com](https://trackr.leyanne.com)
 
@@ -8,14 +8,21 @@ A personal finance tracker for the Philippines. Log income and expenses, keep ev
 
 ## Features
 
-- **Dashboard:** overview of balance, income, expenses, and spending breakdown
-- **Transactions:** log, edit, search, and filter income and expenses, with your own categories if you want them
-- **Accounts:** bank, e-wallet, cash, and credit. Link a transaction to an account and its balance updates
-- **Goals:** set financial goals and track your progress
-- **AI Insights:** a short report from free AI models, with this month's history. Only totals per category are sent
+- **Pwede pa:** one number, what you can still spend today
+- **Petsa de peligro:** a warning when the money will run out before sahod
+- **Quick add:** type `140 milktea gcash` and it is filed. No AI involved
+- **Kaya ba?:** checks a price against the days until sahod
+- **Bills:** weekly, monthly or yearly, with "Bayad na" and a calendar file for reminders
+- **Utang:** both ways, with part payments and a polite reminder to copy or share
+- **Lipat pera:** move money between your accounts. Only the fee counts as spending
+- **Resibo ng buwan:** the month as a store receipt picture, with amounts hidden unless you turn them on
+- **Accounts, goals and insights:** where the money is, what you save for, and where it went
+- **AI Insights:** a short report from free AI models. Only totals per category are sent
 - **Your data:** export to CSV, change your password, or delete your account and everything in it
-- **Dark mode:** system-aware theme toggle
-- **Responsive:** works on mobile and desktop
+- **Without signal:** installs to the home screen, opens offline, and sends your entries later, once each
+- **Light and dark, phone and laptop**
+
+Try it without an account: [trackr.leyanne.com/demo](https://trackr.leyanne.com/demo). The data there is made up and stays in your browser.
 
 ---
 
@@ -24,11 +31,10 @@ A personal finance tracker for the Philippines. Log income and expenses, keep ev
 - **Framework:** Next.js 16 (App Router)
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4
-- **Charts:** Recharts
 - **Icons:** React Icons
 - **Data:** Supabase (Postgres + Auth), TanStack Query, Zod
 - **AI:** OpenRouter free models, with fallback
-- **Tests:** Vitest
+- **Tests:** Vitest, PGlite (a small Postgres inside the tests), Playwright
 
 ---
 
@@ -39,10 +45,11 @@ src/
 ├── app/                   # Routes only. Pages stay thin
 │   ├── (auth)/            # Login, register, forgot and reset password
 │   ├── (dashboard)/       # The app itself (needs a login)
+│   ├── demo/              # The same app with made-up data, no login
 │   ├── api/insights/      # Asks the AI and saves the answer
 │   └── privacy/
 ├── components/
-│   ├── accounts/, dashboard/, goals/, insights/, settings/, transactions/
+│   ├── home/, transactions/, bills/, utang/, accounts/, goals/, insights/, settings/
 │   ├── auth/              # Login and password forms
 │   ├── landing/           # Landing page sections
 │   ├── layout/            # Sidebar, mobile nav, app shell
@@ -51,7 +58,10 @@ src/
 ├── context/               # Login session and toasts
 ├── hooks/                 # Data hooks and form helpers
 └── lib/                   # Money, dates, stats, validation, and their tests
+e2e/                       # Browser tests, on a made-up Supabase
+scripts/screens.mjs        # Takes the landing page pictures from the demo
 supabase/migrations/       # Database tables, security rules, balance updates
+supabase/undo/             # Takes a migration back
 ```
 
 ---
@@ -60,8 +70,8 @@ supabase/migrations/       # Database tables, security rules, balance updates
 
 ```bash
 # Clone the repo
-git clone https://github.com/lianxxxx/finance-tracker.git
-cd finance-tracker
+git clone https://github.com/lianxxxx/trackr.git
+cd trackr
 
 # Install dependencies
 npm install
@@ -87,7 +97,10 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:browser
 ```
+
+If the look of the app changes, run `npm run screens` to retake the landing page pictures.
 
 Run new database files before you deploy the code that needs them.
 

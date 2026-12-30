@@ -1,4 +1,4 @@
-import { z } from "@/lib/zod";
+import * as z from "@/lib/zod";
 import { monthKey, monthLabel, shiftMonth } from "@/lib/dates";
 import { inMonth, spendingByCategory, totals } from "@/lib/stats";
 import type { Transaction } from "@/lib/types";
@@ -46,7 +46,7 @@ export function buildInsightPrompt(entries: Entry[], today: string): string {
   const describe = (key: string) => {
     const month = inMonth(entries, key);
     return {
-      month: monthLabel(key, true),
+      month: monthLabel(key),
       ...totals(month),
       spendingByCategory: spendingByCategory(month, 10).map((c) => ({
         // Custom categories are typed by the user, so keep them short and plain.

@@ -2,8 +2,11 @@ import { addDays } from "@/lib/dates";
 import { formatPeso, sumPesos } from "@/lib/money";
 import { peligro, type Peligro } from "@/lib/peligro";
 import { pwedePa, type PwedePa } from "@/lib/pwedePa";
-import type { Bill, DueBill } from "@/lib/schedule";
+import { billsBefore, type Bill, type DueBill } from "@/lib/schedule";
 import type { Account, MoneySettings, Transaction } from "@/lib/types";
+
+/** A bill this close gets a "Bayad na" button on the home screen. */
+export const SOON_DAYS = 3;
 
 /** How worried the screen should look. It always comes with words too. */
 export type Tone = "safe" | "watch" | "danger" | "out";
@@ -34,6 +37,8 @@ export interface Home {
   tone: Tone;
   /** The last day the money must cover, when there is no fixed payday. */
   until: string | null;
+  /** Bills due very soon that the next pay will cover. Not in the math. */
+  nextBills: DueBill[];
   /** Today up to and including payday, or up to the "until" date. */
   days: HomeDay[];
 }
@@ -84,7 +89,10 @@ export function homeFrom(data: HomeData): Home | Setup {
       ),
     };
   });
-  return { pwede, peligro: danger, tone, until, days };
+  const nextBills = billsBefore(data.bills, today, addDays(today, SOON_DAYS + 1)).filter(
+    (b) => b.date >= pwede.end,
+  );
+  return { pwede, peligro: danger, tone, until, nextBills, days };
 }
 
 export interface DayGroup {
@@ -102,11 +110,14 @@ export function groupByDay(
   const names = new Map(accounts.map((a) => [a.id, a.name]));
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   const groups = new Map<string, Transaction[]>();
-  for (const t of entries) {
+  const matches = (t: Transaction) => {
     const account = names.get(t.accountId ?? "") ?? "";
     const text =
       `${t.title} ${t.category} ${account} ${t.note} ${t.amount} ${formatPeso(t.amount)}`.toLowerCase();
-    if (!words.every((w) => text.includes(w))) continue;
+    return words.every((w) => text.includes(w));
+  };
+  for (const t of entries) {
+    if (words.length > 0 && !matches(t)) continue;
     const day = groups.get(t.date);
     if (day) day.push(t);
     else groups.set(t.date, [t]);

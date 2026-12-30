@@ -39,6 +39,7 @@ export function useHome() {
     retry: () => all.forEach((q) => q.failed && q.retry()),
     accounts: accounts.accounts,
     transactions: transactions.transactions,
+    bills: bills.bills,
     settings: money.settings,
   };
 }

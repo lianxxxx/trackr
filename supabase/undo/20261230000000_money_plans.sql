@@ -20,6 +20,7 @@ drop function if exists public.pay_bill(uuid, date, uuid, numeric, date, uuid);
 drop table if exists public.loan_payments, public.loans, public.transfers,
   public.bills, public.money_settings;
 drop function if exists public.unpay_bill();
+drop function if exists public.bill_day();
 drop function if exists public.sync_loan_payment();
 drop function if exists public.check_loan_payment();
 drop function if exists public.sync_loan();

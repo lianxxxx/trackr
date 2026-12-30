@@ -254,6 +254,16 @@ describe("bills", () => {
     expect(await due(id)).toBe("2026-10-31");
   });
 
+  it("a bill set back to a date that is already paid moves on, without a second payment", async () => {
+    const from = await add(pg, ANA, "accounts", account("Set back", 5000));
+    const id = await add(pg, ANA, "bills", bill);
+    await pay(id, "2027-01-31", from);
+    await as(pg, ANA, "update bills set due_date = '2027-01-31' where id = $1", [id]);
+    expect(await pay(id, "2027-01-31", from)).toBe(false);
+    expect(await due(id)).toBe("2027-02-28");
+    expect(await balance(pg, from)).toBe(3150);
+  });
+
   it("does nothing without the due date on the screen", async () => {
     const from = await add(pg, ANA, "accounts", account("Null", 5000));
     const id = await add(pg, ANA, "bills", bill);

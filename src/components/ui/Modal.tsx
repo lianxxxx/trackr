@@ -71,9 +71,9 @@ export default function Modal({
     >
       <div className="flex max-h-[inherit] h-full flex-col">
         <header className="flex items-start justify-between gap-3 px-6 pt-6 pb-4 shrink-0">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <IconTile tone={tone}>{icon}</IconTile>
-            <div>
+            <div className="min-w-0 wrap-anywhere">
               <h1 id={titleId} className="font-serif text-xl leading-tight">
                 {title}
               </h1>

@@ -34,15 +34,18 @@ export function isValidISODate(iso: string): boolean {
   );
 }
 
+// Made once, because making one is slow.
+const fullDate = new Intl.DateTimeFormat("en-PH", {
+  timeZone: "UTC",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
 /** "2026-12-25" becomes "Dec 25, 2026". */
 export function formatDate(iso: string): string {
   if (!iso || !isValidISODate(iso.slice(0, 10))) return "No date";
-  return new Date(toUTC(iso)).toLocaleDateString("en-PH", {
-    timeZone: "UTC",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  return fullDate.format(toUTC(iso));
 }
 
 /** Whole days from today to the date. 0 is today, negative is in the past. */
@@ -84,11 +87,11 @@ export function shiftMonth(key: string, by: number): string {
 }
 
 /** "2026-12" becomes "Dec", or "Dec 2026" with the year. */
-export function monthLabel(key: string, withYear = false): string {
+export function monthLabel(key: string): string {
   return new Date(toUTC(`${key}-01`)).toLocaleDateString("en-PH", {
     timeZone: "UTC",
     month: "short",
-    ...(withYear ? { year: "numeric" } : {}),
+    year: "numeric",
   });
 }
 
@@ -102,3 +105,7 @@ export function formatDateTime(value: string | number): string {
     hour12: true,
   });
 }
+
+/** "Jan 4", or with the year when it is not this year. */
+export const dateNear = (date: string, today: string) =>
+  date.slice(0, 4) === today.slice(0, 4) ? formatShortDate(date) : formatDate(date);

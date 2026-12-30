@@ -107,7 +107,7 @@ export default function ActionMenu({
           type="button"
           role="menuitem"
           onClick={choose(onDelete)}
-          className={`${item} text-bad hover:bg-red-50 focus:bg-red-50 dark:hover:bg-red-500/10 dark:focus:bg-red-500/10`}
+          className={`${item} text-bad hover:bg-well focus:bg-well`}
         >
           <TbTrash size={15} aria-hidden />
           Delete

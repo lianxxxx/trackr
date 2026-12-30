@@ -1,4 +1,5 @@
-import { z } from "@/lib/zod";
+import * as z from "@/lib/zod";
+import { copy } from "@/lib/copy";
 import { isValidISODate, todayISO } from "@/lib/dates";
 import { MAX_AMOUNT } from "@/lib/money";
 import type { PaySchedule } from "@/lib/schedule";
@@ -17,14 +18,19 @@ const text = (label: string, max: number) =>
 
 const toNumber = (raw: string) => (raw.trim() === "" ? NaN : Number(raw));
 
-const positiveAmount = (message: string) =>
+const positiveAmount = (message: string, tooBig = "That amount is too large.") =>
   z
     .string()
     .transform(toNumber)
     .refine((n) => n > 0, message)
-    .refine((n) => !(n > MAX_AMOUNT), "That amount is too large.");
+    .refine((n) => !(n > MAX_AMOUNT), tooBig);
 
 const date = (message: string) => z.string().refine(isValidISODate, message);
+
+const note = z
+  .string()
+  .trim()
+  .max(LIMITS.note, `Keep it under ${LIMITS.note} characters.`);
 
 export const transactionSchema = z.object({
   title: text("Title", LIMITS.title),
@@ -32,12 +38,68 @@ export const transactionSchema = z.object({
   type: z.enum(["income", "expense"]),
   category: text("Category", LIMITS.category),
   date: date("Pick a date."),
-  note: z
-    .string()
-    .trim()
-    .max(LIMITS.note, `Keep it under ${LIMITS.note} characters.`),
+  note: note,
   accountId: z.string().nullish(),
 });
+
+// Bills, utang and transfers are in Taglish, like their screens.
+const t = copy.form;
+const filText = (max: number) =>
+  z.string().trim().min(1, t.required).max(max, t.tooLong(max));
+const filNote = z.string().trim().max(LIMITS.note, t.tooLong(LIMITS.note));
+const filAmount = positiveAmount(t.amount, t.tooBig);
+
+export const billSchema = z.object({
+  title: filText(LIMITS.title),
+  amount: filAmount,
+  repeat: z.enum(["weekly", "monthly", "yearly"]),
+  dueDate: date(t.date),
+  accountId: z.string().nullable(),
+});
+
+export const payBillSchema = z.object({
+  amount: filAmount,
+  date: date(t.date),
+  accountId: z.string().nullable(),
+});
+
+export const transferSchema = z
+  .object({
+    fromAccount: z.string().min(1, t.account),
+    toAccount: z.string().min(1, t.account),
+    amount: filAmount,
+    fee: z
+      .string()
+      .transform((raw) => (raw.trim() === "" ? 0 : Number(raw)))
+      .refine((n) => n >= 0 && n <= MAX_AMOUNT, t.fee),
+    date: date(t.date),
+    note: filNote,
+  })
+  .refine((v) => v.fromAccount !== v.toAccount, {
+    path: ["toAccount"],
+    message: t.sameAccount,
+  });
+
+export const loanSchema = z.object({
+  person: filText(LIMITS.name),
+  direction: z.enum(["owed_to_me", "i_owe"]),
+  amount: filAmount,
+  date: date(t.date),
+  dueDate: z.literal("").or(date(t.date)),
+  note: filNote,
+  accountId: z.string().nullable(),
+});
+
+/** A payment can't be more than what is left. */
+export const loanPaymentSchema = (left: number) =>
+  z.object({
+    amount: filAmount.refine(
+      (n) => !(n > left),
+      t.onlyLeft(left),
+    ),
+    date: date(t.date),
+    accountId: z.string().nullable(),
+  });
 
 export const accountSchema = z.object({
   name: text("Account name", LIMITS.name),

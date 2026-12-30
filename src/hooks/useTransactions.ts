@@ -1,5 +1,6 @@
 "use client";
 
+import { useEntry } from "@/context/EntryContext";
 import { useCollection } from "@/hooks/useCollection";
 import type { Transaction } from "@/lib/types";
 
@@ -17,5 +18,7 @@ export function useTransactions() {
           String(b.created_at).localeCompare(String(a.created_at)),
       ),
   });
-  return { transactions: items, ...rest };
+  // New entries go through the queue, so they can also be made without signal.
+  const { add } = useEntry();
+  return { transactions: items, ...rest, add: async (entry: TransactionInput) => add(entry) };
 }

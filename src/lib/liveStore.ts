@@ -8,6 +8,9 @@ const ORDER: Record<Table, string> = {
   accounts: "created_at",
   goals: "created_at",
   bills: "due_date",
+  transfers: "date",
+  loans: "date",
+  loan_payments: "date",
 };
 
 const check = ({ error }: { error: unknown }) => {
@@ -51,6 +54,18 @@ export const liveStore = (userId: string): Store => ({
           .eq("user_id", userId),
       );
     }
+  },
+  payBill: async ({ id, billId, due, amount, date, accountId }) => {
+    const { data, error } = await supabase.rpc("pay_bill", {
+      p_id: id,
+      p_bill: billId,
+      p_due: due,
+      p_amount: amount,
+      p_date: date,
+      p_account: accountId,
+    });
+    if (error) throw error;
+    return data === true;
   },
   loadSettings: async () => {
     const { data, error } = await supabase

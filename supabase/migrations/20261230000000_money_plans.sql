@@ -425,10 +425,25 @@ begin
   if not found then
     raise exception 'Bill not found' using errcode = '42501';
   end if;
+  -- Sent again after a lost answer: keep the one payment, with what was typed last.
+  update public.transactions
+  set amount = p_amount, date = p_date, account_id = p_account
+  where id = p_id and bill_id = b.id;
+  if found then
+    return true;
+  end if;
   if b.due_date is distinct from p_due then
     return false;
   end if;
   next_due := public.bill_due_after(b.repeat, b.due_date, b.due_day, p_date);
+  -- The date was set back by hand to one that is already paid. Move on without
+  -- a second payment.
+  if exists (
+    select 1 from public.transactions where bill_id = b.id and bill_due = b.due_date
+  ) then
+    update public.bills set due_date = next_due where id = b.id;
+    return false;
+  end if;
   insert into public.transactions
     (id, user_id, title, amount, type, category, date, note, account_id, bill_id, bill_due,
      bill_next)
@@ -443,6 +458,26 @@ revoke all on function public.pay_bill(uuid, date, uuid, numeric, date, uuid)
   from public, anon;
 grant execute on function public.pay_bill(uuid, date, uuid, numeric, date, uuid)
   to authenticated;
+
+-- A weekly bill moves its date but has no day of the month. When it turns monthly
+-- or yearly, take the day from the date it has now, not from an old screen.
+create or replace function public.bill_day()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.due_date = old.due_date then
+    new.due_day := extract(day from new.due_date)::int;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists bill_day on public.bills;
+create trigger bill_day
+  before update of repeat on public.bills
+  for each row when (old.repeat = 'weekly' and new.repeat <> 'weekly')
+  execute function public.bill_day();
 
 -- Deleting the payment makes the bill unpaid again, unless the bill was changed
 -- or paid again since.
