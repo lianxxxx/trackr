@@ -12,16 +12,18 @@ import KeepOffline from "@/components/layout/KeepOffline";
 import LogoutDialog from "@/components/layout/LogoutDialog";
 import SignalNote from "@/components/layout/SignalNote";
 import TrackrMark from "@/components/TrackrMark";
+import LanguageSwitch from "@/components/ui/LanguageSwitch";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 import { EntryProvider } from "@/context/EntryContext";
 import { useAppHref, useStore } from "@/context/StoreContext";
 import { useSidebarCollapsed } from "@/hooks/useSidebarCollapsed";
-import { copy } from "@/lib/copy";
+import { useCopy, useLanguage } from "@/hooks/useCopy";
 import { mainItems, moreItems, morePage, settingsPage, type NavItem } from "@/lib/navItems";
 
 /** The frame of every page: brand, navigation, and quick add in thumb reach. */
 export default function AppShell({ children }: { children: React.ReactNode }) {
+  const copy = useCopy();
   const { collapsed, toggle } = useSidebarCollapsed();
   const { user, displayName } = useAuth();
   const pathname = usePathname();
@@ -30,7 +32,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <EntryProvider key={user.id}>
-      <div className={s.look} data-collapsed={collapsed || undefined}>
+      <div lang={useLanguage()} className={s.look} data-collapsed={collapsed || undefined}>
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-60 focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:text-white"
@@ -60,12 +62,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {!demo && (
               <Link
                 href={settingsPage.href}
-                aria-label={settingsPage.label}
-                title={settingsPage.label}
+                aria-label={copy.nav[settingsPage.name]}
+                title={copy.nav[settingsPage.name]}
                 aria-current={pathname === settingsPage.href ? "page" : undefined}
               >
                 <settingsPage.icon size={18} aria-hidden />
-                <span className={s.text}>{settingsPage.label}</span>
+                <span className={s.text}>{copy.nav[settingsPage.name]}</span>
               </Link>
             )}
             {!demo && (
@@ -73,11 +75,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 data-out
                 onClick={() => setConfirmLogout(true)}
-                aria-label="Log out"
+                aria-label={copy.logout.button}
               >
                 <TbLogout size={18} aria-hidden />
-                <span className={s.text}>Log out</span>
+                <span className={s.text}>{copy.logout.button}</span>
               </button>
+            )}
+            {!collapsed && (
+              <div className="flex items-center justify-between px-3 text-sm font-medium text-soft">
+                {copy.ui.language}
+                <LanguageSwitch />
+              </div>
             )}
             <div className={`${s.who} flex items-center gap-3 px-3 pt-2`}>
               <FaUserCircle size={28} aria-hidden className="shrink-0 text-slate-400" />
@@ -96,14 +104,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <header className={s.top}>
             <div className="flex min-w-0 items-center gap-2.5">
               <TrackrMark className="h-5 w-auto shrink-0 text-blue-400" />
-              <p className="min-w-0 font-serif text-lg wrap-anywhere">Hi, {displayName}!</p>
+              <p className="min-w-0 font-serif text-lg wrap-anywhere">{copy.home.hi(displayName)}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <ThemeToggle />
               {!demo && (
                 <Link
                   href={settingsPage.href}
-                  aria-label={settingsPage.label}
+                  aria-label={copy.nav[settingsPage.name]}
                   aria-current={pathname === settingsPage.href ? "page" : undefined}
                   className={`rounded-full p-2.5 ${pathname === settingsPage.href ? "text-link" : "text-soft"}`}
                 >
@@ -138,16 +146,17 @@ function Brand() {
 }
 
 function Nav({ items, className }: { items: NavItem[]; className: string }) {
+  const copy = useCopy();
   const pathname = usePathname();
   const to = useAppHref();
   return (
     <nav aria-label="Trackr" className={className}>
-      {items.map(({ label, href, icon: Icon }) => (
+      {items.map(({ name, href, icon: Icon }) => (
         <Link
           key={href}
           href={to(href)}
-          aria-label={label}
-          title={label}
+          aria-label={copy.nav[name]}
+          title={copy.nav[name]}
           aria-current={
             pathname === to(href)
               ? "page"
@@ -157,7 +166,7 @@ function Nav({ items, className }: { items: NavItem[]; className: string }) {
           }
         >
           <Icon size={18} aria-hidden />
-          <span className={s.text}>{label}</span>
+          <span className={s.text}>{copy.nav[name]}</span>
         </Link>
       ))}
     </nav>
