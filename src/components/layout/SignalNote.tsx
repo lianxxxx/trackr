@@ -5,7 +5,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import s from "@/components/home/money.module.css";
 import { useEntry } from "@/context/EntryContext";
 import { useStore } from "@/context/StoreContext";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 
 function watch(tell: () => void) {
   window.addEventListener("online", tell);
@@ -18,6 +18,7 @@ function watch(tell: () => void) {
 
 /** Says when there is no signal, and what has not been sent because of it. */
 export default function SignalNote() {
+  const copy = useCopy();
   const { demo } = useStore();
   const { waiting, kept, sendNow } = useEntry();
   const cache = useQueryClient().getQueryCache();
