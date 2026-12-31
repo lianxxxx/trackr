@@ -1,4 +1,4 @@
-import { copy } from "@/lib/copy";
+import { words } from "@/lib/copy";
 import type { Receipt } from "@/lib/resibo";
 
 // Draws the receipt as a picture. A plain canvas, so there is no extra package
@@ -18,6 +18,7 @@ const MARK =
   "M8 16H9Q10 16 10 17V22A8 8 0 0 1 2 30H1Q0 30 0 29V24A8 8 0 0 1 8 16ZM20 8H21Q22 8 22 9V22A8 8 0 0 1 14 30H13Q12 30 12 29V16A8 8 0 0 1 20 8ZM32 0H33Q34 0 34 1V22A8 8 0 0 1 26 30H25Q24 30 24 29V8A8 8 0 0 1 32 0Z";
 
 export async function drawReceipt(canvas: HTMLCanvasElement, receipt: Receipt) {
+  const t = words().resibo;
   const css = getComputedStyle(document.body);
   const sans = css.getPropertyValue("--font-dm-sans").trim() || "sans-serif";
   const serif = css.getPropertyValue("--font-dm-serif").trim() || "serif";
@@ -65,7 +66,7 @@ export async function drawReceipt(canvas: HTMLCanvasElement, receipt: Receipt) {
       ctx.restore();
     }
     y += 78;
-    text(copy.resibo.title, middle, `40px ${serif}`, INK, "center");
+    text(t.title, middle, `40px ${serif}`, INK, "center");
     y += 32;
     text(receipt.period, middle, `500 18px ${sans}`, SOFT, "center");
     dashes();
@@ -82,7 +83,7 @@ export async function drawReceipt(canvas: HTMLCanvasElement, receipt: Receipt) {
     }
     dashes();
     y += 38;
-    text(copy.resibo.total, left, `32px ${serif}`);
+    text(t.total, left, `32px ${serif}`);
     text(receipt.total, right, `700 30px ${sans}`, BLUE, "right");
     y += 8;
     for (const fact of receipt.facts) {
@@ -98,9 +99,9 @@ export async function drawReceipt(canvas: HTMLCanvasElement, receipt: Receipt) {
     y += 26;
     if (draw) barcode(ctx, left, y, right - left);
     y += 58 + 26;
-    text(copy.resibo.fine, middle, `500 14px ${sans}`, SOFT, "center");
+    text(t.fine, middle, `500 14px ${sans}`, SOFT, "center");
     y += 21;
-    text(copy.resibo.made, middle, `500 14px ${sans}`, SOFT, "center");
+    text(t.made, middle, `500 14px ${sans}`, SOFT, "center");
     return y + 30;
   };
 

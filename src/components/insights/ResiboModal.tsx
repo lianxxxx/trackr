@@ -7,15 +7,14 @@ import Button from "@/components/ui/Button";
 import { CheckField } from "@/components/ui/fields";
 import Modal from "@/components/ui/Modal";
 import { useHome } from "@/hooks/useHome";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
+import type { Copy } from "@/lib/copy/en";
 import { downloadBlob } from "@/lib/csv";
 import { resibo, type Receipt } from "@/lib/resibo";
 import type { Transaction } from "@/lib/types";
 
-const t = copy.resibo;
-
 /** What the picture says, for people who can't see it. */
-const inWords = (r: Receipt) =>
+const inWords = (r: Receipt, t: Copy["resibo"]) =>
   [
     `${t.title}, ${r.period}`,
     ...r.items.map((i) => `${i.name}, ${i.detail}: ${i.amount}`),
@@ -36,6 +35,7 @@ export default function ResiboModal({
   today: string;
   onClose: () => void;
 }) {
+  const t = useCopy().resibo;
   const { home } = useHome();
   // Off every time it opens, so nobody shares their amounts by accident.
   const [amounts, setAmounts] = useState(false);
@@ -43,7 +43,7 @@ export default function ResiboModal({
   const canvas = useRef<HTMLCanvasElement>(null);
   const jokes = !home || home.setup !== undefined || home.tone !== "out";
   const receipt = resibo(transactions, month, today, { amounts, jokes });
-  const words = receipt ? inWords(receipt) : "";
+  const words = receipt ? inWords(receipt, t) : "";
 
   useEffect(() => {
     if (canvas.current && receipt) void drawReceipt(canvas.current, receipt);

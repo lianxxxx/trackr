@@ -1,11 +1,9 @@
 import { categoriesFor } from "@/lib/categories";
-import { copy } from "@/lib/copy";
+import { words } from "@/lib/copy";
 import { formatShortDate, monthLabel, weekdayOf } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { inMonth, spendingByCategory, totals } from "@/lib/stats";
 import type { Transaction } from "@/lib/types";
-
-const t = copy.resibo;
 
 export interface ReceiptItem {
   name: string;
@@ -55,6 +53,7 @@ export function resibo(
   today: string,
   { amounts, jokes }: { amounts: boolean; jokes: boolean },
 ): Receipt | null {
+  const t = words().resibo;
   const known = categoriesFor("expense");
   const spent = inMonth(transactions, month)
     .filter((e) => e.type === "expense" && e.date <= today)
