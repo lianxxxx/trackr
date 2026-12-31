@@ -1,4 +1,4 @@
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { TbSearch } from "react-icons/tb";
 import type { Account, Transaction } from "@/lib/types";
 
@@ -40,6 +40,7 @@ export default function TransactionFilters({
   accounts: Account[];
   onChange: (filters: Filters) => void;
 }) {
+  const copy = useCopy();
   const set = (changes: Partial<Filters>) =>
     onChange({ ...filters, ...changes });
   const select = `${control} px-3 min-w-24 flex-1 lg:flex-none lg:max-w-44 cursor-pointer`;
@@ -63,7 +64,7 @@ export default function TransactionFilters({
       </div>
       <div className="flex flex-wrap gap-2">
         <select
-          aria-label="Type"
+          aria-label={copy.list.type}
           value={filters.type}
           onChange={(e) => set({ type: e.target.value })}
           className={select}
@@ -73,7 +74,7 @@ export default function TransactionFilters({
           <option value="income">{copy.add.income}</option>
         </select>
         <select
-          aria-label="Category"
+          aria-label={copy.list.category}
           value={filters.category}
           onChange={(e) => set({ category: e.target.value })}
           className={select}
@@ -87,7 +88,7 @@ export default function TransactionFilters({
         </select>
         {accounts.length > 0 && (
           <select
-            aria-label="Account filter"
+            aria-label={copy.list.accountFilter}
             value={filters.account}
             onChange={(e) => set({ account: e.target.value })}
             className={select}

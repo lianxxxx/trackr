@@ -21,7 +21,7 @@ import { useEntry } from "@/context/EntryContext";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useBulkSelect } from "@/hooks/useBulkSelect";
 import { useTransactions } from "@/hooks/useTransactions";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { findEntries } from "@/lib/home";
 import { card, focusRing } from "@/lib/styles";
 import type { Transaction } from "@/lib/types";
@@ -32,6 +32,7 @@ const PAGE_SIZE = 10;
 const canChange = (t: Transaction) => !t.transferId;
 
 export default function TransactionsView() {
+  const copy = useCopy();
   const { transactions, loading, failed, retry, add, edit, remove } =
     useTransactions();
   const { accounts } = useAccounts();
@@ -55,7 +56,7 @@ export default function TransactionsView() {
   const select = useBulkSelect(visible.filter(canChange).map((t) => t.id));
 
   if (failed) {
-    return <ErrorFallback title="Couldn't load your transactions" onRetry={retry} />;
+    return <ErrorFallback title={copy.entry.failed} onRetry={retry} />;
   }
   if (loading) return <PageSkeleton />;
 
@@ -78,7 +79,7 @@ export default function TransactionsView() {
         <Button onClick={() => setForm({ editing: null })}>
           <TbPlus size={18} aria-hidden />
           <span>
-            Add <span className="hidden sm:inline">transaction</span>
+            {copy.entry.addShort} <span className="hidden sm:inline">{copy.entry.addRest}</span>
           </span>
         </Button>
       </PageHeader>
@@ -120,7 +121,7 @@ export default function TransactionsView() {
                     <SelectCircle
                       checked={select.isSelected(t.id)}
                       onToggle={() => select.toggleOne(t.id)}
-                      label={`Select ${t.title}`}
+                      label={copy.ui.selectOne(t.title)}
                     />
                   )
                 }
@@ -139,7 +140,7 @@ export default function TransactionsView() {
         )}
         {totalPages > 1 && (
           <nav
-            aria-label="Pages"
+            aria-label={copy.entry.pages}
             className="flex flex-wrap items-center justify-between border-t border-rule px-4 py-2.5 text-xs tabular-nums text-soft sm:px-6"
           >
             <p>{copy.list.range(first + 1, first + visible.length, found.length)}</p>
@@ -193,15 +194,11 @@ export default function TransactionsView() {
 
       {deleting && (
         <ConfirmDialog
-          title={
-            deleting.length === 1
-              ? "Delete transaction?"
-              : `Delete ${deleting.length} transactions?`
-          }
+          title={copy.entry.delete(deleting.length)}
           description={
             deleting.length === 1
-              ? `"${transactions.find((t) => t.id === deleting[0])?.title ?? "This"}" will be gone for good.`
-              : "They will be gone for good."
+              ? copy.ui.gone(transactions.find((t) => t.id === deleting[0])?.title ?? copy.ui.this)
+              : copy.ui.goneAll
           }
           onClose={() => setDeleting(null)}
           onConfirm={async () => {

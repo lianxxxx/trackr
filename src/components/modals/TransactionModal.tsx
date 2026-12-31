@@ -15,6 +15,7 @@ import FormModal from "@/components/ui/FormModal";
 import { useForm } from "@/hooks/useForm";
 import type { TransactionInput } from "@/hooks/useTransactions";
 import { categoriesFor } from "@/lib/categories";
+import { useCopy } from "@/hooks/useCopy";
 import { todayISO } from "@/lib/dates";
 import { LIMITS, transactionSchema } from "@/lib/schemas";
 import { focusRing } from "@/lib/styles";
@@ -23,12 +24,10 @@ import type { Account, Transaction, TransactionType } from "@/lib/types";
 const TYPES = [
   {
     value: "expense",
-    label: "Expense",
     icon: <TbTrendingDown size={15} className="text-soft" aria-hidden />,
   },
   {
     value: "income",
-    label: "Income",
     icon: <TbTrendingUp size={15} className="text-link" aria-hidden />,
   },
 ] as const;
@@ -49,6 +48,8 @@ export default function TransactionModal({
   onClose,
   onSave,
 }: Props) {
+  const copy = useCopy();
+  const t = copy.entry;
   const start = editing ?? initial;
   const type: TransactionType = start?.type ?? "expense";
   const { values, errors, busy, update, clearError, handleSubmit } = useForm({
@@ -79,11 +80,11 @@ export default function TransactionModal({
 
   return (
     <FormModal
-      title={editing ? "Edit transaction" : "Add transaction"}
+      title={editing ? t.edit : t.add}
       description={
-        editing ? "Update the details." : "Record a new income or expense."
+        editing ? copy.ui.updateDetails : t.form
       }
-      submitLabel={editing ? "Save changes" : "Add"}
+      submitLabel={editing ? copy.ui.saveChanges : copy.ui.add}
       editing={Boolean(editing)}
       busy={busy}
       error={errors.form}
@@ -92,10 +93,10 @@ export default function TransactionModal({
     >
       <div
         role="group"
-        aria-label="Type"
+        aria-label={t.type}
         className="flex shrink-0 bg-well rounded-xl p-1"
       >
-        {TYPES.map(({ value, label, icon }) => (
+        {TYPES.map(({ value, icon }) => (
           <button
             key={value}
             type="button"
@@ -116,13 +117,13 @@ export default function TransactionModal({
             }`}
           >
             {icon}
-            {label}
+            {copy.add[value]}
           </button>
         ))}
       </div>
       <TextField
         name="title"
-        label="Title"
+        label={t.title}
         data-autofocus
         value={values.title}
         error={errors.title}
@@ -131,7 +132,7 @@ export default function TransactionModal({
       />
       <AmountField
         name="amount"
-        label="Amount (₱)"
+        label={t.amount}
         value={values.amount}
         error={errors.amount}
         onValue={(amount) => update({ amount })}
@@ -149,16 +150,16 @@ export default function TransactionModal({
       {accounts.length > 0 && (
         <SelectField
           name="accountId"
-          label="Account (optional)"
+          label={t.account}
           value={values.accountId}
           hint={
             values.accountId
-              ? "This account's balance will update too."
+              ? t.accountHint
               : undefined
           }
           onValue={(accountId) => update({ accountId })}
         >
-          <option value="">Not linked</option>
+          <option value="">{t.notLinked}</option>
           {accounts.map((account) => (
             <option key={account.id} value={account.id}>
               {account.name}
@@ -168,14 +169,14 @@ export default function TransactionModal({
       )}
       <DateField
         name="date"
-        label="Date"
+        label={t.date}
         value={values.date}
         error={errors.date}
         onValue={(date) => update({ date })}
       />
       <TextAreaField
         name="note"
-        label="Note (optional)"
+        label={t.note}
         rows={2}
         value={values.note}
         error={errors.note}

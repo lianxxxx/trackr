@@ -1,7 +1,7 @@
 import { transactionIcon } from "@/components/ui/categoryIcons";
 import IconTile from "@/components/ui/IconTile";
 import { useEntry } from "@/context/EntryContext";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { formatDate } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import type { Transaction } from "@/lib/types";
@@ -20,6 +20,7 @@ export default function EntryRow({
   before?: React.ReactNode;
   after?: React.ReactNode;
 } & React.ComponentProps<"li">) {
+  const copy = useCopy();
   const { waiting } = useEntry();
   return (
     <li {...props}>
