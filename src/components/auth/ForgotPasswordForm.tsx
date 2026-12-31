@@ -6,12 +6,12 @@ import Button from "@/components/ui/Button";
 import { TextField } from "@/components/ui/fields";
 import FormError from "@/components/ui/FormError";
 import { useForm } from "@/hooks/useForm";
+import { useCopy } from "@/hooks/useCopy";
 import { forgotPasswordSchema } from "@/lib/schemas";
 import { supabase } from "@/lib/supabase";
 
-const footer = { link: "Back to login", href: "/login" };
-
 export default function ForgotPasswordForm() {
+  const t = useCopy().auth;
   const [sent, setSent] = useState(false);
   const { values, errors, busy, update, handleSubmit } = useForm({
     schema: forgotPasswordSchema,
@@ -25,12 +25,14 @@ export default function ForgotPasswordForm() {
     },
   });
 
+  const footer = { link: t.back, href: "/login" };
+
   if (sent) {
     // Same message either way: don't point out which emails have an account.
     return (
       <AuthCard
-        title="Check your email"
-        description="If that email has an account, a reset link is on its way."
+        title={t.check}
+        description={t.onItsWay}
         footer={footer}
       />
     );
@@ -38,8 +40,8 @@ export default function ForgotPasswordForm() {
 
   return (
     <AuthCard
-      title="Forgot password?"
-      description="Enter your email and we'll send a reset link."
+      title={t.forgot}
+      description={t.forgotIntro}
       footer={footer}
     >
       <form
@@ -50,7 +52,7 @@ export default function ForgotPasswordForm() {
       >
         <TextField
           name="email"
-          label="Email"
+          label={t.email}
           type="email"
           autoComplete="email"
           autoCapitalize="none"
@@ -61,7 +63,7 @@ export default function ForgotPasswordForm() {
         />
         <FormError message={errors.form} />
         <Button type="submit" className="w-full py-3" disabled={busy}>
-          {busy ? "Sending..." : "Send reset link"}
+          {busy ? t.sending : t.send}
         </Button>
       </form>
     </AuthCard>

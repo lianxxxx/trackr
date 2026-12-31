@@ -8,11 +8,13 @@ import { PasswordField, TextField } from "@/components/ui/fields";
 import FormError from "@/components/ui/FormError";
 import { useForm } from "@/hooks/useForm";
 import { useGuestOnly } from "@/hooks/useGuestOnly";
+import { useCopy } from "@/hooks/useCopy";
 import { LIMITS, registerSchema } from "@/lib/schemas";
 import { muted } from "@/lib/styles";
 import { supabase } from "@/lib/supabase";
 
 export default function RegisterForm() {
+  const t = useCopy().auth;
   useGuestOnly();
   const [sentTo, setSentTo] = useState("");
   const { values, errors, busy, update, handleSubmit } = useForm({
@@ -36,17 +38,17 @@ export default function RegisterForm() {
   if (sentTo) {
     return (
       <AuthCard
-        title="Check your email"
-        description={`Open the link we sent to ${sentTo} to finish signing up.`}
-        footer={{ link: "Back to login", href: "/login" }}
+        title={t.check}
+        description={t.openLink(sentTo)}
+        footer={{ link: t.back, href: "/login" }}
       />
     );
   }
 
   return (
     <AuthCard
-      title="Create your account"
-      footer={{ text: "Already have one?", link: "Log in", href: "/login" }}
+      title={t.create}
+      footer={{ text: t.haveOne, link: t.logIn, href: "/login" }}
     >
       <form
         method="post"
@@ -56,7 +58,7 @@ export default function RegisterForm() {
       >
         <TextField
           name="name"
-          label="Name"
+          label={t.name}
           autoComplete="name"
           value={values.name}
           error={errors.name}
@@ -65,7 +67,7 @@ export default function RegisterForm() {
         />
         <TextField
           name="email"
-          label="Email"
+          label={t.email}
           type="email"
           autoComplete="email"
           autoCapitalize="none"
@@ -76,16 +78,16 @@ export default function RegisterForm() {
         />
         <PasswordField
           name="password"
-          label="Password"
+          label={t.password}
           autoComplete="new-password"
           value={values.password}
           error={errors.password}
-          hint="At least 8 characters"
+          hint={t.atLeast}
           onValue={(password) => update({ password })}
         />
         <PasswordField
           name="confirmPassword"
-          label="Repeat password"
+          label={t.repeat}
           autoComplete="new-password"
           value={values.confirmPassword}
           error={errors.confirmPassword}
@@ -93,12 +95,12 @@ export default function RegisterForm() {
         />
         <FormError message={errors.form} />
         <Button type="submit" className="w-full py-3" disabled={busy}>
-          {busy ? "Creating account..." : "Create account"}
+          {busy ? t.creating : t.submitCreate}
         </Button>
         <p className={`text-xs text-center ${muted}`}>
-          See what we keep on the{" "}
+          {t.privacyBefore}{" "}
           <Link href="/privacy" className="underline underline-offset-2">
-            privacy page
+            {t.privacyLink}
           </Link>
           .
         </p>

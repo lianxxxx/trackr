@@ -7,11 +7,13 @@ import { PasswordField, TextField } from "@/components/ui/fields";
 import FormError from "@/components/ui/FormError";
 import { useForm } from "@/hooks/useForm";
 import { useGuestOnly } from "@/hooks/useGuestOnly";
+import { useCopy } from "@/hooks/useCopy";
 import { loginSchema } from "@/lib/schemas";
 import { focusRing } from "@/lib/styles";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginForm() {
+  const t = useCopy().auth;
   useGuestOnly();
   const { values, errors, busy, update, handleSubmit } = useForm({
     schema: loginSchema,
@@ -25,8 +27,8 @@ export default function LoginForm() {
 
   return (
     <AuthCard
-      title="Welcome back"
-      footer={{ text: "No account yet?", link: "Sign up", href: "/register" }}
+      title={t.welcome}
+      footer={{ text: t.noAccount, link: t.signUp, href: "/register" }}
     >
       <form
         method="post"
@@ -36,7 +38,7 @@ export default function LoginForm() {
       >
         <TextField
           name="email"
-          label="Email"
+          label={t.email}
           type="email"
           autoComplete="email"
           autoCapitalize="none"
@@ -47,7 +49,7 @@ export default function LoginForm() {
         />
         <PasswordField
           name="password"
-          label="Password"
+          label={t.password}
           autoComplete="current-password"
           value={values.password}
           error={errors.password}
@@ -57,11 +59,11 @@ export default function LoginForm() {
           href="/forgot-password"
           className={`self-end py-1 text-sm text-link hover:underline rounded ${focusRing}`}
         >
-          Forgot password?
+          {t.forgot}
         </Link>
         <FormError message={errors.form} />
         <Button type="submit" className="w-full py-3" disabled={busy}>
-          {busy ? "Logging in..." : "Log in"}
+          {busy ? t.loggingIn : t.logIn}
         </Button>
       </form>
     </AuthCard>

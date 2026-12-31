@@ -9,6 +9,8 @@ import FormError from "@/components/ui/FormError";
 import TrackrLoader from "@/components/ui/TrackrLoader";
 import { useToast } from "@/context/ToastContext";
 import { useForm } from "@/hooks/useForm";
+import { useCopy } from "@/hooks/useCopy";
+import { words } from "@/lib/copy";
 import { resetPasswordSchema } from "@/lib/schemas";
 import { openedFromResetLink, supabase } from "@/lib/supabase";
 
@@ -17,6 +19,8 @@ import { openedFromResetLink, supabase } from "@/lib/supabase";
  * in already is not enough: that would skip the current password check.
  */
 export default function ResetPasswordForm() {
+  const copy = useCopy();
+  const t = copy.auth;
   const router = useRouter();
   const { showToast } = useToast();
   const [status, setStatus] = useState<"checking" | "ready" | "expired">(
@@ -37,7 +41,7 @@ export default function ResetPasswordForm() {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
       await supabase.auth.signOut({ scope: "others" });
-      showToast("success", "Password changed.");
+      showToast("success", words().auth.changed);
       router.replace("/dashboard");
     },
   });
@@ -46,15 +50,15 @@ export default function ResetPasswordForm() {
   if (status === "expired") {
     return (
       <AuthCard
-        title="This link expired"
-        description="Reset links work once and only for a short time."
-        footer={{ link: "Send a new link", href: "/forgot-password" }}
+        title={t.expired}
+        description={t.expiredIntro}
+        footer={{ link: t.newLink, href: "/forgot-password" }}
       />
     );
   }
 
   return (
-    <AuthCard title="Set a new password">
+    <AuthCard title={t.setNew}>
       <form
         method="post"
         noValidate
@@ -63,16 +67,16 @@ export default function ResetPasswordForm() {
       >
         <PasswordField
           name="password"
-          label="New password"
+          label={t.newPassword}
           autoComplete="new-password"
           value={values.password}
           error={errors.password}
-          hint="At least 8 characters"
+          hint={t.atLeast}
           onValue={(password) => update({ password })}
         />
         <PasswordField
           name="confirmPassword"
-          label="Repeat new password"
+          label={t.repeatNew}
           autoComplete="new-password"
           value={values.confirmPassword}
           error={errors.confirmPassword}
@@ -80,7 +84,7 @@ export default function ResetPasswordForm() {
         />
         <FormError message={errors.form} />
         <Button type="submit" className="w-full py-3" disabled={busy}>
-          {busy ? "Saving..." : "Save password"}
+          {busy ? copy.form.saving : t.savePassword}
         </Button>
       </form>
     </AuthCard>

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import TrackrMark from "@/components/TrackrMark";
+import LanguageSwitch from "@/components/ui/LanguageSwitch";
+import { useCopy, useLanguage } from "@/hooks/useCopy";
 import { card, focusRing, muted } from "@/lib/styles";
 
 export default function AuthCard({
@@ -13,13 +15,14 @@ export default function AuthCard({
   children?: React.ReactNode;
   footer?: { text?: string; link: string; href: string };
 }) {
+  const copy = useCopy();
   return (
-    <main className="min-h-dvh flex items-center justify-center px-5 py-10 text-ink">
+    <main lang={useLanguage()} className="min-h-dvh flex items-center justify-center px-5 py-10 text-ink">
       <div className={`w-full max-w-sm px-6 sm:px-8 py-10 ${card}`}>
         <div className="mb-8 text-center">
           <Link
             href="/"
-            aria-label="Trackr home"
+            aria-label={copy.auth.home}
             className={`inline-block rounded-lg ${focusRing}`}
           >
             <TrackrMark className="h-10 w-auto text-blue-400" />
@@ -41,6 +44,9 @@ export default function AuthCard({
             </Link>
           </p>
         )}
+        <div className="mt-6 flex justify-center">
+          <LanguageSwitch />
+        </div>
       </div>
     </main>
   );
