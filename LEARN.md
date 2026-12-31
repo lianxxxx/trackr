@@ -39,7 +39,7 @@ Mga natutunan sa bawat step ng Trackr v2. Sabihin ang "quiz me" para sa mga tano
 **3 importanteng file**
 
 - `src/components/demo/DemoProvider.tsx`: hawak ang gawa-gawang data. Nasa memory lang ng tab, kaya balik sa umpisa pag ni-refresh.
-- `src/lib/copy.ts`: lahat ng salita sa screen. Dito ka mag-edit kung may gusto kang palitan.
+- `src/lib/copy/`: lahat ng salita sa screen. Dito ka mag-edit kung may gusto kang palitan.
 - `src/components/looks/QuickAdd.tsx`: ang isang linya na ginagamit ng tatlong looks.
 
 **Pinakamahirap na desisyon:** Ano ang uunahing sabihin sa ilalim ng number? Kung ₱0 na ang para sa ngayon, nakakalito kung ang malaking text ay "aabot ka hanggang sahod". Kaya ang mas urgent ang nauuna: sobra na ngayon, o kulang para sa bills.
@@ -217,7 +217,7 @@ Mga natutunan sa bawat step ng Trackr v2. Sabihin ang "quiz me" para sa mga tano
 
 - `src/lib/resibo.ts`: kung ano ang nakasulat sa resibo. Walang drawing dito, kaya madaling i-test.
 - `src/components/insights/drawReceipt.ts`: ang nagdo-drawing sa canvas.
-- `src/lib/copy.ts`: ang mga nakakatawang linya, sa `resibo`. Puwede mong palitan.
+- `src/lib/copy/`: ang mga nakakatawang linya, sa `resibo`. Puwede mong palitan.
 
 **Pinakamahirap na desisyon:** Ano ang hindi dapat lumabas sa picture? Kapag na-share na, hindi na mababawi. Kaya percent muna ang lumalabas, at kahit ang category na ikaw ang nag-type ay nagiging "Other", dahil baka pangalan iyon ng tao.
 
@@ -266,3 +266,32 @@ Mga natutunan sa bawat step ng Trackr v2. Sabihin ang "quiz me" para sa mga tano
 1. Madalas mali ang hula. Akala natin ang bigat ng code, pero ang pinakamabagal pala ay ang pag-format ng piso.
 2. Gumagawa ito ng bagong formatter tuwing tatawagin. 5,000 beses iyon sa bawat letra na tina-type mo.
 3. Karamihan ay wala pang 1,000 entries. Kung hihingi agad ng lima, apat ang sayang.
+
+## Dalawang wika: English at Filipino
+
+**Ano ang nangyari:** Bawat salita ng app ay nasa dalawang listahan na magkapareho ang laman. Kapag pinindot ang EN o FIL, iba na ang listahang binabasa ng buong app.
+
+**3 importanteng file**
+
+- `src/lib/copy/en.ts` at `fil.ts`: ang mga salita. Dito ka mag-e-edit.
+- `src/lib/copy/index.ts`: alin ang napili, at kung saan ito naka-save.
+- `src/hooks/useCopy.ts`: ang ginagamit ng components para mag-update agad ang screen.
+
+**Pinakamahirap na desisyon:** Package ba o sariling gawa? Dalawang wika lang at walang magkaibang URL, kaya sapat na ang dalawang object. TypeScript na ang nagbabantay kung may kulang.
+
+**Ano ang puwedeng masira**
+
+- Kapag kinuha ang salita sa taas ng file, hindi na ito magbabago kahit magpalit ng wika.
+- Kapag may bagong text na isinulat diretso sa component, English lang iyon palagi.
+
+**3 tanong**
+
+1. Bakit may `useCopy()` at may `words()` pa?
+2. Bakit hindi isinasalin ang mga category gaya ng Food?
+3. Ano ang mangyayari kapag may idinagdag ka sa `en.ts` pero nakalimutan sa `fil.ts`?
+
+**Mga sagot**
+
+1. Ang `useCopy()` ay para sa components, para mag-render ulit. Ang `words()` ay para sa labas ng React, gaya ng toast at form errors.
+2. Naka-save ang mga iyon sa database. Kung isasalin, hindi na magtutugma ang mga luma at bago.
+3. Magka-error ang typecheck, kaya hindi ito makakalusot.
