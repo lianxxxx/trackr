@@ -19,14 +19,15 @@ import SelectionBar from "@/components/ui/SelectionBar";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useBulkSelect } from "@/hooks/useBulkSelect";
 import { ACCOUNT_TYPES } from "@/lib/categories";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { formatPeso, sumPesos } from "@/lib/money";
 import { card, focusRing, muted } from "@/lib/styles";
 import type { Account, AccountType } from "@/lib/types";
 
-const TYPES = Object.keys(ACCOUNT_TYPES) as AccountType[];
 
 export default function AccountsView() {
+  const copy = useCopy();
+  const t = copy.accounts;
   const { accounts, loading, failed, retry, add, edit, remove } = useAccounts();
   const [filter, setFilter] = useState<AccountType | null>(null);
   const [form, setForm] = useState<{ editing: Account | null } | null>(null);
@@ -37,16 +38,16 @@ export default function AccountsView() {
   const select = useBulkSelect(visible.map((a) => a.id));
 
   if (failed) {
-    return <ErrorFallback title="Couldn't load your accounts" onRetry={retry} />;
+    return <ErrorFallback title={t.failed} onRetry={retry} />;
   }
   if (loading) return <PageSkeleton />;
 
   return (
     <div>
-      <PageHeader title="Accounts" description="Every wallet in one place.">
+      <PageHeader title={t.title} description={t.intro}>
         {visible.length > 0 && !select.selecting && (
           <Button variant="secondary" onClick={select.start}>
-            Select
+            {copy.ui.select}
           </Button>
         )}
         {accounts.length > 1 && !select.selecting && (
@@ -57,28 +58,28 @@ export default function AccountsView() {
         <Button onClick={() => setForm({ editing: null })}>
           <TbPlus size={18} aria-hidden />
           <span>
-            Add <span className="hidden sm:inline">account</span>
+            {t.addShort} <span className="hidden sm:inline">{t.addRest}</span>
           </span>
         </Button>
       </PageHeader>
 
       <div className="mb-6 rounded-2xl bg-brand p-6 text-white">
-        <h2 className="text-sm mb-1">Total balance</h2>
+        <h2 className="text-sm mb-1">{copy.home.balance}</h2>
         <p className="text-[min(2.5rem,11vw)] leading-tight font-semibold tracking-tight tabular-nums wrap-anywhere">
           {formatPeso(sumPesos(accounts.map((a) => a.balance)))}
         </p>
         <p className="text-sm mt-2">
-          {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
+          {t.count(accounts.length)}
         </p>
       </div>
 
       {accounts.length > 0 && (
         <div
           role="group"
-          aria-label="Filter by type"
+          aria-label={t.filter}
           className="flex flex-wrap items-center gap-x-2 gap-y-3 mb-5"
         >
-          {[null, ...TYPES].map((type) => (
+          {[null, ...ACCOUNT_TYPES].map((type) => (
             <button
               key={type ?? "all"}
               type="button"
@@ -93,7 +94,7 @@ export default function AccountsView() {
                   : "border-rule bg-face text-soft hover:bg-well"
               }`}
             >
-              {type ? ACCOUNT_TYPES[type].short : "All"}
+              {type ? t.shortTypes[type] : t.all}
             </button>
           ))}
         </div>
@@ -102,12 +103,8 @@ export default function AccountsView() {
       {visible.length === 0 ? (
         <div className={card}>
           <EmptyState
-            title={
-              filter
-                ? `No ${ACCOUNT_TYPES[filter].short} accounts yet`
-                : "No accounts yet"
-            }
-            description="Add one to keep its balance here."
+            title={t.none(filter ? t.shortTypes[filter] : undefined)}
+            description={t.noneHint}
           />
         </div>
       ) : (
@@ -124,14 +121,14 @@ export default function AccountsView() {
                 <SelectCircle
                   checked={select.isSelected(account.id)}
                   onToggle={() => select.toggleOne(account.id)}
-                  label={`Select ${account.name}`}
+                  label={copy.ui.selectOne(account.name)}
                 />
               )}
               <IconTile size="lg">{accountIcons[account.type]}</IconTile>
               <div className="min-w-0 flex-[1_1_8rem]">
                 <p className="font-semibold wrap-anywhere">{account.name}</p>
                 <p className={`text-sm ${muted}`}>
-                  {ACCOUNT_TYPES[account.type]?.label}
+                  {t.types[account.type]}
                 </p>
               </div>
               <p
@@ -187,16 +184,12 @@ export default function AccountsView() {
 
       {deleting && (
         <ConfirmDialog
-          title={
-            deleting.length === 1
-              ? "Delete account?"
-              : `Delete ${deleting.length} accounts?`
-          }
+          title={t.delete(deleting.length)}
           description={`${
             deleting.length === 1
-              ? `"${accounts.find((a) => a.id === deleting[0])?.name ?? "This account"}" will be gone for good.`
-              : "They will be gone for good."
-          } Linked transactions stay in your list.`}
+              ? copy.ui.gone(accounts.find((a) => a.id === deleting[0])?.name ?? copy.ui.this)
+              : copy.ui.goneAll
+          } ${t.keeps}`}
           onClose={() => setDeleting(null)}
           onConfirm={async () => {
             await remove(deleting);

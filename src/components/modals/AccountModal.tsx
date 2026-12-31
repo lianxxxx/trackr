@@ -4,7 +4,7 @@ import { AmountField, CheckField, SelectField, TextField } from "@/components/ui
 import FormModal from "@/components/ui/FormModal";
 import type { AccountInput } from "@/hooks/useAccounts";
 import { useForm, type Attempt } from "@/hooks/useForm";
-import { ACCOUNT_TYPES } from "@/lib/categories";
+import { useCopy } from "@/hooks/useCopy";
 import { accountSchema, LIMITS } from "@/lib/schemas";
 import type { Account } from "@/lib/types";
 
@@ -15,6 +15,8 @@ interface Props {
 }
 
 export default function AccountModal({ editing, onClose, onSave }: Props) {
+  const copy = useCopy();
+  const t = copy.accounts;
   const { values, errors, busy, update, handleSubmit } = useForm({
     schema: accountSchema,
     initial: {
@@ -31,13 +33,13 @@ export default function AccountModal({ editing, onClose, onSave }: Props) {
 
   return (
     <FormModal
-      title={editing ? "Edit account" : "Add account"}
+      title={editing ? t.edit : t.add}
       description={
         editing
-          ? "Update the details."
-          : "Add a bank, e-wallet, cash or credit card."
+          ? copy.ui.updateDetails
+          : t.form
       }
-      submitLabel={editing ? "Save changes" : "Add"}
+      submitLabel={editing ? copy.ui.saveChanges : copy.ui.add}
       editing={Boolean(editing)}
       busy={busy}
       error={errors.form}
@@ -46,22 +48,22 @@ export default function AccountModal({ editing, onClose, onSave }: Props) {
     >
       <TextField
         name="name"
-        label="Account name"
+        label={t.name}
         data-autofocus
         value={values.name}
         error={errors.name}
-        hint="For example, BPI Savings"
+        hint={t.nameHint}
         maxLength={LIMITS.name}
         onValue={(name) => update({ name })}
       />
       <SelectField
         name="type"
-        label="Type"
+        label={t.type}
         value={values.type}
         error={errors.type}
         onValue={(type) => update({ type })}
       >
-        {Object.entries(ACCOUNT_TYPES).map(([value, { label }]) => (
+        {Object.entries(t.types).map(([value, label]) => (
           <option key={value} value={value}>
             {label}
           </option>
@@ -69,21 +71,21 @@ export default function AccountModal({ editing, onClose, onSave }: Props) {
       </SelectField>
       <AmountField
         name="balance"
-        label="Current balance (₱)"
+        label={t.balance}
         allowNegative
         value={values.balance}
         error={errors.balance}
         hint={
           values.type === "credit"
-            ? "Owe money on this card? Start with a minus, like -5,000."
+            ? t.creditHint
             : undefined
         }
         onValue={(balance) => update({ balance })}
       />
       {values.type !== "credit" && (
         <CheckField
-          label="I spend from this account"
-          hint="It counts in Pwede pa. Turn it off for savings."
+          label={t.spend}
+          hint={t.spendHint}
           checked={values.forSpending}
           onValue={(forSpending) => update({ forSpending })}
         />

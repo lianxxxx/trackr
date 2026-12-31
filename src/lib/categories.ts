@@ -18,12 +18,8 @@ export const GOAL_CATEGORIES = [
   "other",
 ];
 
-export const ACCOUNT_TYPES = {
-  bank: { label: "Bank Account", short: "Bank" },
-  ewallet: { label: "E-Wallet", short: "E-Wallet" },
-  cash: { label: "Cash", short: "Cash" },
-  credit: { label: "Credit Card", short: "Credit" },
-} as const;
+/** Their words are in copy.accounts. */
+export const ACCOUNT_TYPES = ["bank", "ewallet", "cash", "credit"] as const;
 
 export const categoriesFor = (type: "income" | "expense") =>
   type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
