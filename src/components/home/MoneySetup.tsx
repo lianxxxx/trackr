@@ -15,7 +15,7 @@ import FormError from "@/components/ui/FormError";
 import FormModal from "@/components/ui/FormModal";
 import { useStore } from "@/context/StoreContext";
 import { useForm } from "@/hooks/useForm";
-import { copy, WEEKDAYS } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { todayISO } from "@/lib/dates";
 import type { Setup } from "@/lib/home";
 import { newId } from "@/lib/id";
@@ -25,13 +25,11 @@ import { moneySetupSchema } from "@/lib/schemas";
 import { card } from "@/lib/styles";
 import type { Account, MoneySettings } from "@/lib/types";
 
-const t = copy.setup;
-
-/** Offered to someone with no accounts yet. */
+/** Offered to someone with no accounts yet. Saved as names, so the same in both languages. */
 const STARTERS = [
-  { name: t.names.Cash, type: "cash" },
-  { name: t.names.GCash, type: "ewallet" },
-  { name: t.names.Bank, type: "bank" },
+  { name: "Cash", type: "cash" },
+  { name: "GCash", type: "ewallet" },
+  { name: "Bank", type: "bank" },
 ] as const;
 
 interface Props {
@@ -102,6 +100,8 @@ function useMoneySetup({ settings, accounts }: Props, onSaved?: () => void) {
 type Form = ReturnType<typeof useMoneySetup>;
 
 function PaydayFields({ values, errors, update }: Form) {
+  const copy = useCopy();
+  const t = copy.setup;
   const day = (name: "day1" | "day2", label: string) => (
     <SelectField
       name={name}
@@ -141,7 +141,7 @@ function PaydayFields({ values, errors, update }: Form) {
           error={errors.weekday}
           onValue={(weekday) => update({ weekday })}
         >
-          {WEEKDAYS.map((name, i) => (
+          {copy.weekdays.map((name, i) => (
             <option key={name} value={i}>
               {name}
             </option>
@@ -163,6 +163,7 @@ function PaydayFields({ values, errors, update }: Form) {
 }
 
 function AccountFields({ values, errors, update, clearError, own }: Form) {
+  const t = useCopy().setup;
   const hintId = useId();
   const change = (next: Parameters<typeof update>[0], field = "accounts") => {
     clearError(field);
@@ -222,6 +223,7 @@ function AccountFields({ values, errors, update, clearError, own }: Form) {
 
 /** The two questions a new user answers before the number shows. */
 export function MoneySetupCard({ reason, ...props }: Props & { reason: Setup["setup"] }) {
+  const t = useCopy().setup;
   const form = useMoneySetup(props);
   return (
     <div data-setup className="mx-auto max-w-2xl">
@@ -249,10 +251,10 @@ export function MoneySetupCard({ reason, ...props }: Props & { reason: Setup["se
 
 /** The same questions later on, plus the savings to leave alone. */
 export function MoneySetupModal({ onClose, ...props }: Props & { onClose: () => void }) {
+  const t = useCopy().setup;
   const form = useMoneySetup(props, onClose);
   return (
     <FormModal
-      fil
       title={t.edit}
       description={t.editIntro}
       submitLabel={t.save}

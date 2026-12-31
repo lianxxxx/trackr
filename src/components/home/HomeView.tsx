@@ -13,7 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { useAuth } from "@/context/AuthContext";
 import { useAppHref } from "@/context/StoreContext";
 import { useHome } from "@/hooks/useHome";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { daysUntil, formatShortDate } from "@/lib/dates";
 import { SOON_DAYS, type HomeDay } from "@/lib/home";
 import { formatPeso } from "@/lib/money";
@@ -37,13 +37,14 @@ const SpendingBreakdown = dynamic(
 );
 
 export default function HomeView() {
+  const copy = useCopy();
   const { home, today, failed, retry, accounts, transactions, bills, settings } = useHome();
   const { displayName } = useAuth();
   const to = useAppHref();
   const [editing, setEditing] = useState(false);
   const [paying, setPaying] = useState<Bill | null>(null);
 
-  if (failed) return <ErrorFallback title="Couldn't load your money" onRetry={retry} />;
+  if (failed) return <ErrorFallback title={copy.home.failed} onRetry={retry} />;
   if (!home) return <HomeSkeleton />;
   if (home.setup) {
     return <MoneySetupCard reason={home.setup} settings={settings} accounts={accounts} />;
@@ -67,8 +68,8 @@ export default function HomeView() {
   return (
     <div className={s.home} data-tone={home.tone}>
       <PageHeader
-        title={`Welcome back, ${displayName}!`}
-        description="Here's where your money went."
+        title={copy.home.welcome(displayName)}
+        description={copy.home.intro}
       />
       <StatsCards transactions={transactions} accounts={accounts} today={today} />
       <div className={s.pair}>
@@ -144,9 +145,10 @@ export default function HomeView() {
 }
 
 function HomeSkeleton() {
+  const copy = useCopy();
   return (
     <div role="status" className={`${s.home} animate-pulse`}>
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{copy.ui.loading}</span>
       <div className="h-10 w-64 max-w-full rounded-xl bg-well" />
       <div className="h-44 rounded-2xl bg-well" />
       <div className="h-80 rounded-2xl bg-well" />
@@ -155,6 +157,7 @@ function HomeSkeleton() {
 }
 
 function MathSteps({ pwede, until }: { pwede: PwedePa; until: string | null }) {
+  const copy = useCopy();
   const total = copy.math.total(pwede);
   return (
     <dl className={s.math}>
@@ -188,6 +191,7 @@ function Days({
   today: string;
   onPay: (billId: string) => void;
 }) {
+  const copy = useCopy();
   const outAt = days.findIndex((d) => d.runsOut);
   const emptyFrom = out ? 0 : outAt;
   const end = days.length - 1;
