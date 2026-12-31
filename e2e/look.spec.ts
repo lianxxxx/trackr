@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { quickAdd, setUp } from "./setup";
+import { inFilipino, quickAdd, setUp } from "./setup";
 import { expect, test } from "./test";
 
 const APP = ["", "/transactions", "/bills", "/utang", "/account", "/goals", "/insights", "/more"].map(
@@ -17,13 +17,16 @@ const SIZES = [
   [390, 844, "32px"] as const,
 ];
 
+/** Filipino words are longer. The landing and privacy pages have English only. */
+const FILIPINO = [...APP, ...PRIVATE, "/login", "/register", "/forgot-password"];
 
-async function open(page: Page, path: string) {
+async function open(page: Page, path: string, language = "en") {
   if (PRIVATE.includes(path)) {
     await setUp(page);
     await quickAdd(page).fill("30 kape");
     await quickAdd(page).press("Enter");
   }
+  if (language === "fil") await inFilipino(page);
   await page.goto(path);
   if (path.startsWith("/demo") || PRIVATE.includes(path)) {
     await quickAdd(page).fill("1,234,567.89 napakahabangpangalanngbinilikonanaman gcash");
@@ -32,10 +35,17 @@ async function open(page: Page, path: string) {
   }
 }
 
-for (const path of [...APP, ...PRIVATE, ...PUBLIC]) {
-  test(`${path} fits every width`, async ({ page }, info) => {
+const everyWidth = [
+  ...[...APP, ...PRIVATE, ...PUBLIC].map((path) => [path, "en"] as const),
+  ...FILIPINO.map((path) => [path, "fil"] as const),
+];
+
+for (const [path, language] of everyWidth) {
+  test(`${path} fits every width (${language})`, async ({ page }, info) => {
     test.skip(!info.project.name.endsWith("light"), "Sizes are the same in the dark.");
-    await open(page, path);
+    test.skip(language === "fil" && info.project.name !== "phone-light", "This sets every width itself.");
+    await open(page, path, language);
+    if (language === "fil") await expect(page.locator("[lang=fil]").first()).toBeAttached();
     for (const [width, height, text] of SIZES) {
       await page.setViewportSize({ width, height });
       await page.evaluate((px) => {
@@ -68,7 +78,9 @@ for (const path of [...APP, ...PRIVATE, ...PUBLIC]) {
       expect(problems, `${width}x${height}, text ${text}`).toEqual([]);
     }
   });
+}
 
+for (const path of [...APP, ...PRIVATE, ...PUBLIC]) {
   test(`${path} has text that is easy to read`, async ({ page }) => {
     await open(page, path);
     await page.waitForTimeout(400);
