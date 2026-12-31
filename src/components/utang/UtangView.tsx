@@ -15,13 +15,11 @@ import SingilModal from "@/components/utang/SingilModal";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useLoans } from "@/hooks/useLoans";
 import { useToday } from "@/hooks/useToday";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { formatShortDate } from "@/lib/dates";
 import { totalLeft, type OpenLoan } from "@/lib/loans";
 import { formatPeso } from "@/lib/money";
 import { focusRing } from "@/lib/styles";
-
-const t = copy.utang;
 
 type Open =
   | { what: "form"; editing: OpenLoan | null }
@@ -29,6 +27,8 @@ type Open =
   | { what: "delete-payment"; id: string };
 
 export default function UtangView() {
+  const copy = useCopy();
+  const t = copy.utang;
   const { loans, loading, failed, retry, ...change } = useLoans();
   const { accounts, loading: waiting, failed: noAccounts, retry: again } = useAccounts();
   const today = useToday();
@@ -38,7 +38,7 @@ export default function UtangView() {
   if (failed || noAccounts) {
     return (
       <ErrorFallback
-        title="Couldn't load your debts"
+        title={t.failed}
         onRetry={() => {
           retry();
           again();
@@ -194,16 +194,16 @@ export default function UtangView() {
       {open?.what === "singil" && <SingilModal loan={open.loan} onClose={close} />}
       {open?.what === "delete" && (
         <ConfirmDialog
-          title="Delete debt?"
-          description={`This removes the debt with ${open.loan.person} and its payments, and puts the account balances back.`}
+          title={t.delete}
+          description={t.deleteHint(open.loan.person)}
           onClose={close}
           onConfirm={() => change.remove([open.loan.id])}
         />
       )}
       {open?.what === "delete-payment" && (
         <ConfirmDialog
-          title="Delete payment?"
-          description="It will count as unpaid again, and the account balance goes back."
+          title={t.deletePayment}
+          description={t.deletePaymentHint}
           onClose={close}
           onConfirm={() => change.removePayment(open.id)}
         />

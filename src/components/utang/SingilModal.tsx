@@ -5,14 +5,13 @@ import { TbMessageCircle } from "react-icons/tb";
 import Button from "@/components/ui/Button";
 import { ChoiceField, TextAreaField } from "@/components/ui/fields";
 import Modal from "@/components/ui/Modal";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import type { OpenLoan } from "@/lib/loans";
 import { singilMessage, type SingilTone } from "@/lib/singil";
 
-const t = copy.utang;
-
 /** Writes the message. The user is the one who sends it. */
 export default function SingilModal({ loan, onClose }: { loan: OpenLoan; onClose: () => void }) {
+  const t = useCopy().utang;
   const [tone, setTone] = useState<SingilTone>("mahinhin");
   const [message, setMessage] = useState(() => singilMessage(loan, "mahinhin"));
   const [said, setSaid] = useState("");
@@ -28,7 +27,7 @@ export default function SingilModal({ loan, onClose }: { loan: OpenLoan; onClose
       <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-2 pb-1">
         <ChoiceField
           name="tone"
-          label="Mood"
+          label={t.mood}
           options={t.tones}
           value={tone}
           onValue={(next) => {

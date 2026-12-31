@@ -9,12 +9,10 @@ import {
 } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
 import { useForm, type Attempt } from "@/hooks/useForm";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { todayISO } from "@/lib/dates";
 import { LIMITS, loanSchema } from "@/lib/schemas";
 import type { Account, Loan } from "@/lib/types";
-
-const t = copy.utang;
 
 /** The money part can't change once it moved a balance: only name, date and note. */
 export default function LoanModal({
@@ -28,6 +26,8 @@ export default function LoanModal({
   onClose: () => void;
   onSave: (loan: Omit<Loan, "id">, attempt: Attempt) => Promise<void>;
 }) {
+  const copy = useCopy();
+  const t = copy.utang;
   const { values, errors, busy, update, handleSubmit } = useForm({
     schema: loanSchema,
     initial: {
@@ -48,7 +48,6 @@ export default function LoanModal({
 
   return (
     <FormModal
-      fil
       title={editing ? t.edit : t.add}
       description={t.intro}
       submitLabel={copy.bills.save}
