@@ -8,7 +8,9 @@ import FormModal from "@/components/ui/FormModal";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useForm } from "@/hooks/useForm";
-import { changePasswordSchema, LIMITS, nameSchema } from "@/lib/schemas";
+import { useCopy } from "@/hooks/useCopy";
+import { words } from "@/lib/copy";
+import { changePasswordSchema, LIMITS, nameSchema, say } from "@/lib/schemas";
 import { supabase } from "@/lib/supabase";
 
 interface Props {
@@ -26,6 +28,8 @@ async function isCurrentPassword(email = "", password: string) {
 }
 
 export function NameModal({ onClose }: Props) {
+  const copy = useCopy();
+  const t = copy.settings;
   const { user } = useAuth();
   const { showToast } = useToast();
   const { values, errors, busy, update, handleSubmit } = useForm({
@@ -34,16 +38,16 @@ export function NameModal({ onClose }: Props) {
     onSubmit: async ({ name }) => {
       const { error } = await supabase.auth.updateUser({ data: { name } });
       if (error) throw error;
-      showToast("success", "Name updated.");
+      showToast("success", words().settings.nameSaved);
       onClose();
     },
   });
 
   return (
     <FormModal
-      title="Edit name"
-      description="This is how Trackr greets you."
-      submitLabel="Save changes"
+      title={t.editName}
+      description={t.editNameIntro}
+      submitLabel={copy.ui.saveChanges}
       icon={<TbUser size={18} />}
       busy={busy}
       error={errors.form}
@@ -52,7 +56,7 @@ export function NameModal({ onClose }: Props) {
     >
       <TextField
         name="name"
-        label="Name"
+        label={copy.auth.name}
         data-autofocus
         autoComplete="name"
         value={values.name}
@@ -65,6 +69,8 @@ export function NameModal({ onClose }: Props) {
 }
 
 export function PasswordModal({ onClose }: Props) {
+  const copy = useCopy();
+  const t = copy.settings;
   const { user } = useAuth();
   const { showToast } = useToast();
   const [wrongPassword, setWrongPassword] = useState(false);
@@ -85,16 +91,16 @@ export function PasswordModal({ onClose }: Props) {
       if (error) throw error;
       // Log out every other device.
       await supabase.auth.signOut({ scope: "others" });
-      showToast("success", "Password changed.");
+      showToast("success", words().auth.changed);
       onClose();
     },
   });
 
   return (
     <FormModal
-      title="Change password"
-      description="Your other devices will be logged out."
-      submitLabel="Save changes"
+      title={t.changePassword}
+      description={t.passwordIntro}
+      submitLabel={copy.ui.saveChanges}
       icon={<TbLock size={18} />}
       busy={busy}
       error={errors.form}
@@ -110,12 +116,12 @@ export function PasswordModal({ onClose }: Props) {
       />
       <PasswordField
         name="currentPassword"
-        label="Current password"
+        label={t.currentPassword}
         data-autofocus
         autoComplete="current-password"
         value={values.currentPassword}
         error={
-          wrongPassword ? "That's not your password." : errors.currentPassword
+          wrongPassword ? t.wrongPassword : errors.currentPassword
         }
         onValue={(currentPassword) => {
           setWrongPassword(false);
@@ -124,16 +130,16 @@ export function PasswordModal({ onClose }: Props) {
       />
       <PasswordField
         name="password"
-        label="New password"
+        label={copy.auth.newPassword}
         autoComplete="new-password"
         value={values.password}
         error={errors.password}
-        hint="At least 8 characters"
+        hint={copy.auth.atLeast}
         onValue={(password) => update({ password })}
       />
       <PasswordField
         name="confirmPassword"
-        label="Repeat new password"
+        label={copy.auth.repeatNew}
         autoComplete="new-password"
         value={values.confirmPassword}
         error={errors.confirmPassword}
@@ -144,10 +150,11 @@ export function PasswordModal({ onClose }: Props) {
 }
 
 const deleteSchema = z.object({
-  password: z.string().min(1, "Enter your password."),
+  password: z.string().min(1, say((t) => t.yourPassword)),
 });
 
 export function DeleteAccountModal({ onClose }: Props) {
+  const t = useCopy().settings;
   const { user, logout } = useAuth();
   const [wrongPassword, setWrongPassword] = useState(false);
   const { values, errors, busy, update, handleSubmit } = useForm({
@@ -166,9 +173,9 @@ export function DeleteAccountModal({ onClose }: Props) {
 
   return (
     <FormModal
-      title="Delete your account"
-      description="This can't be undone."
-      submitLabel="Delete everything"
+      title={t.deleteTitle}
+      description={t.deleteIntro}
+      submitLabel={t.deleteAll}
       icon={<TbTrash size={18} />}
       danger
       busy={busy}
@@ -177,17 +184,15 @@ export function DeleteAccountModal({ onClose }: Props) {
       onSubmit={handleSubmit}
     >
       <p className="text-sm text-soft">
-        Your login, transactions, accounts, bills, debts, transfers, goals,
-        payday and insights will all be deleted. Use both exports first if you
-        want a copy.
+        {t.deleteWhat}
       </p>
       <PasswordField
         name="password"
-        label="Your password"
+        label={t.yourPassword}
         data-autofocus
         autoComplete="current-password"
         value={values.password}
-        error={wrongPassword ? "That's not your password." : errors.password}
+        error={wrongPassword ? t.wrongPassword : errors.password}
         onValue={(password) => {
           setWrongPassword(false);
           update({ password });

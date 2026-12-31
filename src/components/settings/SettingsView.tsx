@@ -8,6 +8,7 @@ import {
   TbCurrencyPeso,
   TbDeviceMobile,
   TbDownload,
+  TbLanguage,
   TbLock,
   TbLogout,
   TbMoon,
@@ -23,6 +24,7 @@ import {
 } from "@/components/settings/SettingsModals";
 import LogoutDialog from "@/components/layout/LogoutDialog";
 import IconTile from "@/components/ui/IconTile";
+import LanguageSwitch from "@/components/ui/LanguageSwitch";
 import PageHeader from "@/components/ui/PageHeader";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
@@ -32,7 +34,7 @@ import { useLoans } from "@/hooks/useLoans";
 import { useMoneySettings } from "@/hooks/useMoneySettings";
 import { useTransactions } from "@/hooks/useTransactions";
 import { useTransfers } from "@/hooks/useTransfers";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { downloadCsv, planRows } from "@/lib/csv";
 import { todayISO } from "@/lib/dates";
 import { card, muted } from "@/lib/styles";
@@ -76,6 +78,8 @@ const chevron = (
 );
 
 export default function SettingsView() {
+  const copy = useCopy();
+  const t = copy.settings;
   const { user, displayName } = useAuth();
   const { transactions, loading } = useTransactions();
   const { accounts, ...accountsQuery } = useAccounts();
@@ -88,14 +92,14 @@ export default function SettingsView() {
   const exportTransactions = () =>
     downloadCsv(`trackr-transactions-${todayISO()}.csv`, [
       ["Date", "Title", "Type", "Category", "Amount", "Account", "Note"],
-      ...transactions.map((t) => [
-        t.date,
-        t.title,
-        t.type,
-        t.category,
-        t.amount,
-        accounts.find((a) => a.id === t.accountId)?.name ?? "",
-        t.note,
+      ...transactions.map((x) => [
+        x.date,
+        x.title,
+        x.type,
+        x.category,
+        x.amount,
+        accounts.find((a) => a.id === x.accountId)?.name ?? "",
+        x.note,
       ]),
     ]);
 
@@ -115,9 +119,9 @@ export default function SettingsView() {
 
   return (
     <div>
-      <PageHeader title="Settings" description="Your profile and your data." />
+      <PageHeader title={t.title} description={t.intro} />
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Group title="Profile">
+        <Group title={t.profile}>
           <button
             type="button"
             onClick={() => setOpen("name")}
@@ -137,12 +141,12 @@ export default function SettingsView() {
             <IconTile>
               <TbLock size={18} />
             </IconTile>
-            <RowText title="Change password" />
+            <RowText title={t.changePassword} />
             {chevron}
           </button>
         </Group>
 
-        <Group title="Your money">
+        <Group title={t.money}>
           <button
             type="button"
             disabled={
@@ -156,38 +160,45 @@ export default function SettingsView() {
             </IconTile>
             <RowText
               title={copy.setup.edit}
-              detail="Your payday, savings set aside, and spending accounts"
+              detail={t.moneyHint}
             />
             {chevron}
           </button>
         </Group>
 
-        <Group title="Preferences">
+        <Group title={t.preferences}>
           <div className={rowLayout}>
             <IconTile>
               <TbMoon size={18} />
             </IconTile>
-            <RowText title="Dark mode" />
+            <RowText title={copy.ui.dark} />
             <ThemeToggle />
+          </div>
+          <div className={rowLayout}>
+            <IconTile>
+              <TbLanguage size={18} />
+            </IconTile>
+            <RowText title={copy.ui.language} detail="English / Filipino" />
+            <LanguageSwitch />
           </div>
           <div className={rowLayout}>
             <IconTile>
               <TbDeviceMobile size={18} />
             </IconTile>
             <RowText
-              title="Put Trackr on your home screen"
-              detail="iPhone: Share in Safari, then Add to Home Screen. Android: the Chrome menu, then Add to Home screen."
+              title={t.homeScreen}
+              detail={t.homeScreenHint}
             />
           </div>
           <div className={rowLayout}>
             <IconTile>
               <TbCurrencyPeso size={18} />
             </IconTile>
-            <RowText title="Currency" detail="Philippine peso (₱)" />
+            <RowText title={t.currency} detail={t.peso} />
           </div>
         </Group>
 
-        <Group title="Your data">
+        <Group title={t.data}>
           <button
             type="button"
             disabled={
@@ -203,8 +214,8 @@ export default function SettingsView() {
               <TbDownload size={18} />
             </IconTile>
             <RowText
-              title="Export transactions"
-              detail="A CSV file for Excel or Google Sheets"
+              title={t.export}
+              detail={t.exportHint}
             />
           </button>
           <button
@@ -217,8 +228,8 @@ export default function SettingsView() {
               <TbDownload size={18} />
             </IconTile>
             <RowText
-              title="Export bills, debts and transfers"
-              detail="A CSV file with all three"
+              title={t.exportPlans}
+              detail={t.exportPlansHint}
             />
           </button>
           <Link href="/privacy" className={`${rowAction} ${rowHover}`}>
@@ -226,14 +237,14 @@ export default function SettingsView() {
               <TbShieldCheck size={18} />
             </IconTile>
             <RowText
-              title="Privacy"
-              detail="What Trackr keeps and what it doesn't"
+              title={t.privacy}
+              detail={t.privacyHint}
             />
             {chevron}
           </Link>
         </Group>
 
-        <Group title="Account">
+        <Group title={t.account}>
           <button
             type="button"
             onClick={() => setOpen("logout")}
@@ -242,7 +253,7 @@ export default function SettingsView() {
             <IconTile tone="red">
               <TbLogout size={18} />
             </IconTile>
-            <RowText title="Log out" />
+            <RowText title={copy.logout.button} />
           </button>
           <button
             type="button"
@@ -253,8 +264,8 @@ export default function SettingsView() {
               <TbTrash size={18} />
             </IconTile>
             <RowText
-              title="Delete account"
-              detail="Removes your login and all your data"
+              title={t.delete}
+              detail={t.deleteHint}
             />
           </button>
         </Group>
