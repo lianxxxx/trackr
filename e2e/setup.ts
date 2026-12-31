@@ -4,7 +4,11 @@ import { expect } from "./test";
 // Steps that more than one file needs, on the real app with a made-up Supabase.
 
 export const number = (page: Page) => page.locator("main strong").first();
-export const quickAdd = (page: Page) => page.getByLabel("Quick add");
+export const quickAdd = (page: Page) => page.locator("input[name=quick-add]");
+
+/** Every page opened from now on starts in Filipino. */
+export const inFilipino = (page: Page) =>
+  page.addInitScript(() => localStorage.setItem("language", "fil"));
 
 /** On a phone these pages are behind "More". */
 export async function openMore(page: Page, name: string) {
