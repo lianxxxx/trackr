@@ -5,7 +5,7 @@ import { TbPencil } from "react-icons/tb";
 import Button from "@/components/ui/Button";
 import FormError from "@/components/ui/FormError";
 import Modal from "@/components/ui/Modal";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 
 interface Props {
   title: string;
@@ -18,8 +18,6 @@ interface Props {
   error?: string;
   onClose: () => void;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
-  /** Taglish buttons, for the forms that are in Taglish. */
-  fil?: boolean;
   children: React.ReactNode;
 }
 
@@ -34,9 +32,9 @@ export default function FormModal({
   error,
   onClose,
   onSubmit,
-  fil = false,
   children,
 }: Props) {
+  const copy = useCopy();
   return (
     <Modal
       title={title}
@@ -63,7 +61,7 @@ export default function FormModal({
             disabled={busy}
             onClick={onClose}
           >
-            {fil ? copy.form.cancel : "Discard"}
+            {copy.form.cancel}
           </Button>
           <Button
             type="submit"
@@ -71,7 +69,7 @@ export default function FormModal({
             className="flex-1"
             disabled={busy}
           >
-            {busy ? (fil ? copy.form.saving : "Saving...") : submitLabel}
+            {busy ? copy.form.saving : submitLabel}
           </Button>
         </div>
       </form>
