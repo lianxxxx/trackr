@@ -12,7 +12,8 @@ export interface InsightEntry {
   data: InsightData;
 }
 
-/** This month's saved insights, plus the action that makes a new one. */
+/** This month's saved insights, plus the action that makes a new one. When that
+ * fails, the error's message is a name in copy.ai.errors. */
 export function useInsights() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -48,13 +49,11 @@ export function useInsights() {
         method: "POST",
         headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` },
       }).catch(() => {
-        throw new Error("Can't reach Trackr. Check your internet and try again.");
+        throw new Error("noSignal");
       });
       const body = await response.json().catch(() => null);
       if (!response.ok || !body?.insight) {
-        throw new Error(
-          body?.error ?? "Couldn't make your insights. Please try again.",
-        );
+        throw new Error(body?.code ?? "failed");
       }
       return body.insight;
     },

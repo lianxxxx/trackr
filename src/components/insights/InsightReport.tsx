@@ -1,3 +1,4 @@
+import { useCopy } from "@/hooks/useCopy";
 import type { InsightData } from "@/lib/insights";
 import { card } from "@/lib/styles";
 
@@ -20,7 +21,7 @@ function Section({
 
 function TipList({ tips }: { tips: string[] }) {
   return (
-    <ol className="list-decimal space-y-2 pl-5 marker:font-semibold marker:text-link">
+    <ol lang="en" className="list-decimal space-y-2 pl-5 marker:font-semibold marker:text-link">
       {tips.map((tip, i) => (
         <li key={i} className={bodyText}>
           {tip}
@@ -32,29 +33,27 @@ function TipList({ tips }: { tips: string[] }) {
 
 /** One full AI report. Used for the newest one and for each past one. */
 export default function InsightReport({ data }: { data: InsightData }) {
+  const t = useCopy().ai;
   return (
     <div className="space-y-4">
       <section className={`${card} p-5`}>
-        <p className="font-serif text-2xl">
+        <p lang="en" className="font-serif text-2xl">
           {data.scoreLabel}: {data.score}
           <span className="text-soft">/100</span>
         </p>
-        <p className={`mt-2 ${bodyText}`}>{data.summary}</p>
+        <p lang="en" className={`mt-2 ${bodyText}`}>{data.summary}</p>
       </section>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Section title="Spending pattern">
-          <p className={bodyText}>{data.spendingPattern}</p>
+        <Section title={t.pattern}>
+          <p lang="en" className={bodyText}>{data.spendingPattern}</p>
         </Section>
-        <Section
-         
-          title="Compared to last month"
-        >
-          <p className={bodyText}>{data.monthOverMonth}</p>
+        <Section title={t.compared}>
+          <p lang="en" className={bodyText}>{data.monthOverMonth}</p>
         </Section>
-        <Section title="Budget ideas">
+        <Section title={t.budget}>
           <TipList tips={data.budgetRecommendations} />
         </Section>
-        <Section title="Savings tips">
+        <Section title={t.savings}>
           <TipList tips={data.savingsTips} />
         </Section>
       </div>

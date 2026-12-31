@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { en } from "@/lib/copy/en";
 import { APP_TIME_ZONE, monthKey, shiftMonth, todayISO } from "@/lib/dates";
 import { fetchAll } from "@/lib/fetchAll";
 import { buildInsightPrompt } from "@/lib/insights";
@@ -6,10 +7,13 @@ import { askForInsight } from "@/lib/openrouter";
 import { createUserClient } from "@/lib/supabase";
 import type { TransactionType } from "@/lib/types";
 
+const ERRORS = en.ai.errors;
+
 export const maxDuration = 60;
 
-const fail = (status: number, error: string) =>
-  NextResponse.json({ error }, { status });
+/** The app shows its own words for each code, in the language picked there. */
+const fail = (status: number, code: keyof typeof ERRORS) =>
+  NextResponse.json({ code, error: ERRORS[code] }, { status });
 
 // Two limits. The short one stops bursts, but lives in memory, so each server
 // instance has its own. The daily one counts saved answers. Both are low because everyone shares one
@@ -40,17 +44,17 @@ export async function POST(request: NextRequest) {
     const token = request.headers
       .get("authorization")
       ?.replace(/^Bearer\s+/i, "");
-    if (!token) return fail(401, "Please log in again.");
+    if (!token) return fail(401, "login");
 
     const supabase = createUserClient(token);
     const { data: auth } = await supabase.auth.getUser(token);
     const user = auth.user;
-    if (!user) return fail(401, "Please log in again.");
+    if (!user) return fail(401, "login");
 
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
       console.error("Insights: OPENROUTER_API_KEY is not set");
-      return fail(503, "AI insights aren't available right now.");
+      return fail(503, "off");
     }
 
     const { count, error: countError } = await supabase
@@ -60,7 +64,7 @@ export async function POST(request: NextRequest) {
       .gte("created_at", new Date(Date.now() - DAY_MS).toISOString());
     if (countError) throw countError;
     if ((count ?? 0) >= DAILY_LIMIT) {
-      return fail(429, "You've hit today's limit. Try again tomorrow.");
+      return fail(429, "daily");
     }
 
     const today = todayISO(new Date(), APP_TIME_ZONE);
@@ -75,11 +79,11 @@ export async function POST(request: NextRequest) {
         .range(from, to),
     );
     if (rows.length === 0) {
-      return fail(400, "Add a transaction from this month or last month first.");
+      return fail(400, "empty");
     }
 
     if (isBursting(user.id)) {
-      return fail(429, "Too many requests. Try again in a few minutes.");
+      return fail(429, "burst");
     }
 
     const prompt = buildInsightPrompt(
@@ -93,7 +97,7 @@ export async function POST(request: NextRequest) {
     );
     const data = await askForInsight(prompt, apiKey);
     if (!data) {
-      return fail(502, "The AI is busy right now. Try again in a minute.");
+      return fail(502, "busy");
     }
 
     const { data: saved, error: saveError } = await supabase
@@ -112,6 +116,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Insights: request failed", error);
-    return fail(500, "Something went wrong. Please try again.");
+    return fail(500, "broken");
   }
 }
