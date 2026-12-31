@@ -11,11 +11,9 @@ import FormModal from "@/components/ui/FormModal";
 import { useAccounts } from "@/hooks/useAccounts";
 import { useForm } from "@/hooks/useForm";
 import { useTransfers } from "@/hooks/useTransfers";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { todayISO } from "@/lib/dates";
 import { LIMITS, transferSchema } from "@/lib/schemas";
-
-const t = copy.lipat;
 
 export default function TransferModal({
   initial,
@@ -26,6 +24,8 @@ export default function TransferModal({
   onClose: () => void;
   onSaved?: () => void;
 }) {
+  const copy = useCopy();
+  const t = copy.lipat;
   const { accounts } = useAccounts();
   const { add } = useTransfers();
   const { values, errors, busy, update, clearError, handleSubmit } = useForm({
@@ -46,7 +46,6 @@ export default function TransferModal({
   });
   return (
     <FormModal
-      fil
       title={t.title}
       description={t.intro}
       submitLabel={t.submit}

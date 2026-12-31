@@ -6,21 +6,22 @@ import s from "@/components/home/money.module.css";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import ErrorFallback from "@/components/ui/ErrorFallback";
 import { useTransfers } from "@/hooks/useTransfers";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { formatDate } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { focusRing } from "@/lib/styles";
 import type { Account, Transfer } from "@/lib/types";
 
-const t = copy.lipat;
 const PAGE_SIZE = 10;
 
 /** Past transfers, newest first. A wrong one is deleted and added again. */
 export default function TransferList({ accounts }: { accounts: Account[] }) {
+  const copy = useCopy();
+  const t = copy.lipat;
   const { transfers, failed, retry, remove } = useTransfers();
   const [wanted, setWanted] = useState(PAGE_SIZE);
   const [deleting, setDeleting] = useState<Transfer | null>(null);
-  if (failed) return <ErrorFallback title="Couldn't load your transfers" onRetry={retry} />;
+  if (failed) return <ErrorFallback title={t.failed} onRetry={retry} />;
   if (transfers.length === 0) return null;
 
   const name = (id: string | null) =>
@@ -44,7 +45,7 @@ export default function TransferList({ accounts }: { accounts: Account[] }) {
             <p className={s.rowAmount}>{formatPeso(x.amount)}</p>
             <button
               type="button"
-              aria-label={`Delete: ${line(x)}, ${formatPeso(x.amount)}`}
+              aria-label={t.deleteOne(line(x), formatPeso(x.amount))}
               onClick={() => setDeleting(x)}
               className={`cursor-pointer rounded-full p-2.5 text-soft hover:text-bad ${focusRing}`}
             >
@@ -64,8 +65,8 @@ export default function TransferList({ accounts }: { accounts: Account[] }) {
       )}
       {deleting && (
         <ConfirmDialog
-          title="Delete transfer?"
-          description="The money goes back to where it was, and the fee is taken off your list."
+          title={t.delete}
+          description={t.deleteHint}
           onClose={() => setDeleting(null)}
           onConfirm={() => remove([deleting.id])}
         />
