@@ -5,6 +5,7 @@ import { TbTrash } from "react-icons/tb";
 import Button from "@/components/ui/Button";
 import FormError from "@/components/ui/FormError";
 import Modal from "@/components/ui/Modal";
+import { useCopy } from "@/hooks/useCopy";
 import { friendlyError } from "@/lib/errors";
 import { muted } from "@/lib/styles";
 
@@ -21,11 +22,12 @@ interface Props {
 export default function ConfirmDialog({
   title,
   description,
-  confirmLabel = "Delete",
+  confirmLabel,
   icon = <TbTrash size={18} />,
   onClose,
   onConfirm,
 }: Props) {
+  const copy = useCopy();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -61,7 +63,7 @@ export default function ConfirmDialog({
             disabled={busy}
             onClick={onClose}
           >
-            Cancel
+            {copy.form.cancel}
           </Button>
           <Button
             variant="danger"
@@ -69,7 +71,7 @@ export default function ConfirmDialog({
             disabled={busy}
             onClick={confirm}
           >
-            {busy ? "One moment..." : confirmLabel}
+            {busy ? copy.ui.wait : (confirmLabel ?? copy.ui.delete)}
           </Button>
         </div>
       </div>

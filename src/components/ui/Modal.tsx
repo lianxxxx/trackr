@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef } from "react";
 import { TbX } from "react-icons/tb";
 import IconTile from "@/components/ui/IconTile";
 import { focusRing, muted } from "@/lib/styles";
+import { useCopy } from "@/hooks/useCopy";
 
 interface Props {
   title: string;
@@ -35,6 +36,7 @@ export default function Modal({
   onClose,
   children,
 }: Props) {
+  const copy = useCopy();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -86,7 +88,7 @@ export default function Modal({
           </div>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={copy.ui.close}
             disabled={busy}
             onClick={onClose}
             className={`p-2 -mr-2 -mt-1 rounded-lg hover:bg-well transition-colors cursor-pointer ${muted} ${focusRing}`}

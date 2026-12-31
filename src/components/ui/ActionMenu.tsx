@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { TbDots, TbPencil, TbTrash } from "react-icons/tb";
+import { useCopy } from "@/hooks/useCopy";
 import { focusRing } from "@/lib/styles";
 
 const WIDTH = 144;
@@ -17,6 +18,7 @@ export default function ActionMenu({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const copy = useCopy();
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -70,7 +72,7 @@ export default function ActionMenu({
       <button
         ref={triggerRef}
         type="button"
-        aria-label={`Actions for ${label}`}
+        aria-label={copy.ui.actions(label)}
         aria-haspopup="menu"
         aria-expanded={open}
         popoverTarget={id}
@@ -83,7 +85,7 @@ export default function ActionMenu({
         id={id}
         popover="auto"
         role="menu"
-        aria-label={`Actions for ${label}`}
+        aria-label={copy.ui.actions(label)}
         onKeyDown={moveFocus}
         onBeforeToggle={(e) => e.newState === "open" && place()}
         onToggle={(e) => {
@@ -101,7 +103,7 @@ export default function ActionMenu({
           className={`${item} text-ink hover:bg-well focus:bg-well`}
         >
           <TbPencil size={15} aria-hidden />
-          Edit
+          {copy.ui.edit}
         </button>
         <button
           type="button"
@@ -110,7 +112,7 @@ export default function ActionMenu({
           className={`${item} text-bad hover:bg-well focus:bg-well`}
         >
           <TbTrash size={15} aria-hidden />
-          Delete
+          {copy.ui.delete}
         </button>
       </div>
     </div>
