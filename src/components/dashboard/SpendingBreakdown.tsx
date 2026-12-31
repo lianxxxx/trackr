@@ -4,6 +4,7 @@ import { TbChartDonut } from "react-icons/tb";
 import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { tooltipStyle } from "@/components/dashboard/chartTooltip";
 import EmptyState from "@/components/ui/EmptyState";
+import { useCopy } from "@/hooks/useCopy";
 import { monthKey, todayISO } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { inMonth, spendingByCategory, totals } from "@/lib/stats";
@@ -24,6 +25,7 @@ export default function SpendingBreakdown({
 }: {
   transactions: Transaction[];
 }) {
+  const t = useCopy().home;
   const today = todayISO();
   const thisMonth = inMonth(transactions, monthKey(today)).filter((t) => t.date <= today);
   const total = totals(thisMonth).expenses;
@@ -34,13 +36,13 @@ export default function SpendingBreakdown({
 
   return (
     <section className={`${card} p-6 min-w-0`}>
-      <h2 className="font-serif text-xl">Spending breakdown</h2>
-      <p className={`text-xs mb-6 ${muted}`}>This month</p>
+      <h2 className="font-serif text-xl">{t.breakdown}</h2>
+      <p className={`text-xs mb-6 ${muted}`}>{t.breakdownRange}</p>
       {data.length === 0 ? (
         <EmptyState
           icon={<TbChartDonut size={40} />}
-          title="No spending this month"
-          description="Expenses you add will show up here."
+          title={t.breakdownEmpty}
+          description={t.breakdownEmptyHint}
         />
       ) : (
         <div className="flex flex-col sm:flex-row items-center gap-6">

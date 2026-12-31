@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { tooltipStyle } from "@/components/dashboard/chartTooltip";
 import EmptyState from "@/components/ui/EmptyState";
+import { useCopy } from "@/hooks/useCopy";
 import { monthLabel, todayISO } from "@/lib/dates";
 import { formatPeso, formatPesoShort } from "@/lib/money";
 import { monthlySeries } from "@/lib/stats";
@@ -30,19 +31,20 @@ export default function IncomeExpenseChart({
 }: {
   transactions: Transaction[];
 }) {
+  const t = useCopy().home;
   const today = todayISO();
   const data = monthlySeries(transactions.filter((t) => t.date <= today));
   const isEmpty = data.every((m) => m.income === 0 && m.expenses === 0);
 
   return (
     <section className={`${card} p-6 min-w-0`}>
-      <h2 className="font-serif text-xl">Income vs expenses</h2>
-      <p className={`text-xs mb-6 ${muted}`}>Last 6 months</p>
+      <h2 className="font-serif text-xl">{t.chart}</h2>
+      <p className={`text-xs mb-6 ${muted}`}>{t.chartRange}</p>
       {isEmpty ? (
         <EmptyState
           icon={<RiBarChartBoxAiLine size={40} />}
-          title="No data yet"
-          description="Add transactions to see your chart."
+          title={t.chartEmpty}
+          description={t.chartEmptyHint}
         />
       ) : (
         <ResponsiveContainer width="100%" height={250}>
@@ -74,14 +76,14 @@ export default function IncomeExpenseChart({
             <Bar
               dataKey="income"
               isAnimationActive={false}
-              name="Income"
+              name={t.chartIncome}
               fill="var(--chart-income)"
               radius={[6, 6, 0, 0]}
             />
             <Bar
               dataKey="expenses"
               isAnimationActive={false}
-              name="Expenses"
+              name={t.chartExpenses}
               fill="var(--chart-expense)"
               radius={[6, 6, 0, 0]}
             />

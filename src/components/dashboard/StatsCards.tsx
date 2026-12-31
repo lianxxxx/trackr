@@ -1,5 +1,6 @@
 import { TbTrendingDown, TbTrendingUp, TbWallet } from "react-icons/tb";
 import IconTile from "@/components/ui/IconTile";
+import { useCopy } from "@/hooks/useCopy";
 import { monthKey, shiftMonth } from "@/lib/dates";
 import { formatPeso, sumPesos } from "@/lib/money";
 import { inMonth, percentChange, totals } from "@/lib/stats";
@@ -17,6 +18,7 @@ function MonthCard({
   current: number;
   previous: number;
 }) {
+  const t = useCopy().home;
   const change = percentChange(current, previous);
   const Icon = (change ?? 0) < 0 ? TbTrendingDown : TbTrendingUp;
   return (
@@ -30,10 +32,10 @@ function MonthCard({
       <p className={amountText}>{formatPeso(current)}</p>
       <p className={`text-xs mt-1 ${muted}`}>
         {change === null
-          ? "Nothing to compare from last month"
+          ? t.noCompare
           : change === 0
-            ? "Same as last month"
-            : `${Math.abs(change)}% ${change > 0 ? "more" : "less"} than last month`}
+            ? t.same
+            : t.change(change)}
       </p>
     </div>
   );
@@ -48,6 +50,7 @@ export default function StatsCards({
   accounts: Account[];
   today: string;
 }) {
+  const t = useCopy().home;
   const thisMonth = monthKey(today);
   const current = totals(inMonth(transactions, thisMonth).filter((t) => t.date <= today));
   const previous = totals(inMonth(transactions, shiftMonth(thisMonth, -1)));
@@ -63,7 +66,7 @@ export default function StatsCards({
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       <div className="bg-brand rounded-2xl p-6 text-white">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm">Total balance</h2>
+          <h2 className="text-sm">{t.balance}</h2>
           <span
             aria-hidden
             className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center"
@@ -74,17 +77,17 @@ export default function StatsCards({
         <p className={amountText}>{formatPeso(balance)}</p>
         <p className="text-xs mt-1">
           {hasAccounts
-            ? `Across ${accounts.length} ${accounts.length === 1 ? "account" : "accounts"}`
-            : "All income minus all expenses"}
+            ? t.across(accounts.length)
+            : t.noAccounts}
         </p>
       </div>
       <MonthCard
-        label="Income this month"
+        label={t.income}
         current={current.income}
         previous={previous.income}
       />
       <MonthCard
-        label="Expenses this month"
+        label={t.expenses}
         current={current.expenses}
         previous={previous.expenses}
       />
