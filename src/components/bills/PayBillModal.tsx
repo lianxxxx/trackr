@@ -10,13 +10,11 @@ import { keepFocus } from "@/hooks/useCollection";
 import { useForm } from "@/hooks/useForm";
 import { useTransactions } from "@/hooks/useTransactions";
 import { usualAccount } from "@/lib/balances";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { todayISO } from "@/lib/dates";
 import type { Bill } from "@/lib/schedule";
 import { payBillSchema } from "@/lib/schemas";
 import type { Account } from "@/lib/types";
-
-const t = copy.bills;
 
 /** "Mark paid": records the expense and moves the bill to its next date. */
 export default function PayBillModal({
@@ -28,6 +26,7 @@ export default function PayBillModal({
   accounts: Account[];
   onClose: () => void;
 }) {
+  const t = useCopy().bills;
   const { store } = useStore();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
@@ -54,7 +53,6 @@ export default function PayBillModal({
 
   return (
     <FormModal
-      fil
       title={t.payTitle(bill.title)}
       description={t.payIntro}
       submitLabel={t.paid}

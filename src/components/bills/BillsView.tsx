@@ -16,15 +16,15 @@ import { useBills, type BillInput } from "@/hooks/useBills";
 import { useMoneySettings } from "@/hooks/useMoneySettings";
 import { useToday } from "@/hooks/useToday";
 import { billsCalendar } from "@/lib/calendar";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { downloadFile } from "@/lib/csv";
 import { formatShortDate } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { periodEnd, type Bill } from "@/lib/schedule";
 
-const t = copy.bills;
-
 export default function BillsView() {
+  const copy = useCopy();
+  const t = copy.bills;
   const { bills, loading, failed, retry, add, edit, remove } = useBills();
   const { accounts, loading: waiting, failed: noAccounts, retry: again } = useAccounts();
   const { settings, loading: reading } = useMoneySettings();
@@ -36,7 +36,7 @@ export default function BillsView() {
   if (failed || noAccounts) {
     return (
       <ErrorFallback
-        title="Couldn't load your bills"
+        title={t.failed}
         onRetry={() => {
           retry();
           again();
@@ -131,8 +131,8 @@ export default function BillsView() {
       )}
       {deleting && (
         <ConfirmDialog
-          title="Delete bill?"
-          description={`"${deleting.title}" will be gone for good. Its past payments stay in your list.`}
+          title={t.delete}
+          description={`${copy.ui.gone(deleting.title)} ${t.deleteHint}`}
           onClose={() => setDeleting(null)}
           onConfirm={() => remove([deleting.id])}
         />

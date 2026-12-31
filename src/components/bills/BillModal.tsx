@@ -9,13 +9,11 @@ import {
 } from "@/components/ui/fields";
 import FormModal from "@/components/ui/FormModal";
 import { useForm, type Attempt } from "@/hooks/useForm";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { todayISO } from "@/lib/dates";
 import type { Bill } from "@/lib/schedule";
 import { billSchema, LIMITS } from "@/lib/schemas";
 import type { Account } from "@/lib/types";
-
-const t = copy.bills;
 
 /** The date is left out when it was not touched. */
 export type BillChanges = Omit<Bill, "id" | "dueDate" | "dueDay"> &
@@ -32,6 +30,7 @@ export default function BillModal({
   onClose: () => void;
   onSave: (bill: BillChanges, attempt: Attempt) => Promise<void>;
 }) {
+  const t = useCopy().bills;
   const { values, errors, busy, update, handleSubmit } = useForm({
     schema: billSchema,
     initial: {
@@ -64,7 +63,6 @@ export default function BillModal({
 
   return (
     <FormModal
-      fil
       title={editing ? t.edit : t.add}
       description={t.intro}
       submitLabel={t.save}
