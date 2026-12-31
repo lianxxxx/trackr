@@ -12,6 +12,7 @@ import FormModal from "@/components/ui/FormModal";
 import { useForm, type Attempt } from "@/hooks/useForm";
 import type { GoalInput } from "@/hooks/useGoals";
 import { GOAL_CATEGORIES } from "@/lib/categories";
+import { useCopy } from "@/hooks/useCopy";
 import { goalSchema, LIMITS } from "@/lib/schemas";
 import type { Goal } from "@/lib/types";
 
@@ -24,6 +25,8 @@ interface Props {
 }
 
 export default function GoalModal({ editing, initial, onClose, onSave }: Props) {
+  const copy = useCopy();
+  const t = copy.goals;
   const start = editing ?? initial;
   const { values, errors, busy, update, clearError, handleSubmit } = useForm({
     schema: goalSchema,
@@ -49,11 +52,11 @@ export default function GoalModal({ editing, initial, onClose, onSave }: Props) 
 
   return (
     <FormModal
-      title={editing ? "Edit goal" : "Add goal"}
+      title={editing ? t.edit : t.add}
       description={
-        editing ? "Update the details." : "Set something to save for."
+        editing ? copy.ui.updateDetails : t.form
       }
-      submitLabel={editing ? "Save changes" : "Add"}
+      submitLabel={editing ? copy.ui.saveChanges : copy.ui.add}
       editing={Boolean(editing)}
       busy={busy}
       error={errors.form}
@@ -62,11 +65,11 @@ export default function GoalModal({ editing, initial, onClose, onSave }: Props) 
     >
       <TextField
         name="title"
-        label="Goal title"
+        label={t.name}
         data-autofocus
         value={values.title}
         error={errors.title}
-        hint="For example, Japan trip"
+        hint={t.nameHint}
         maxLength={LIMITS.title}
         onValue={(title) => update({ title })}
       />
@@ -82,7 +85,7 @@ export default function GoalModal({ editing, initial, onClose, onSave }: Props) 
       />
       <AmountField
         name="targetAmount"
-        label="Target amount (₱)"
+        label={t.target}
         value={values.targetAmount}
         error={errors.targetAmount}
         onValue={(targetAmount) => {
@@ -92,14 +95,14 @@ export default function GoalModal({ editing, initial, onClose, onSave }: Props) 
       />
       <AmountField
         name="currentAmount"
-        label="Saved so far (₱)"
+        label={t.soFar}
         value={values.currentAmount}
         error={errors.currentAmount}
         onValue={(currentAmount) => update({ currentAmount })}
       />
       <DateField
         name="deadline"
-        label="Target date"
+        label={t.date}
         value={values.deadline}
         error={errors.deadline}
         onValue={(deadline) => update({ deadline })}

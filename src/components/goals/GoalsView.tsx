@@ -15,30 +15,33 @@ import { useBulkSelect } from "@/hooks/useBulkSelect";
 import { useGoals } from "@/hooks/useGoals";
 import { card } from "@/lib/styles";
 import type { Goal } from "@/lib/types";
+import { useCopy } from "@/hooks/useCopy";
 
 export default function GoalsView() {
+  const copy = useCopy();
+  const t = copy.goals;
   const { goals, loading, failed, retry, add, edit, remove } = useGoals();
   const [form, setForm] = useState<{ editing: Goal | null } | null>(null);
   const [deleting, setDeleting] = useState<string[] | null>(null);
   const select = useBulkSelect(goals.map((g) => g.id));
 
   if (failed) {
-    return <ErrorFallback title="Couldn't load your goals" onRetry={retry} />;
+    return <ErrorFallback title={t.failed} onRetry={retry} />;
   }
   if (loading) return <PageSkeleton />;
 
   return (
     <div>
-      <PageHeader title="Goals" description="Save for something real.">
+      <PageHeader title={t.title} description={t.intro}>
         {goals.length > 0 && !select.selecting && (
           <Button variant="secondary" onClick={select.start}>
-            Select
+            {copy.ui.select}
           </Button>
         )}
         <Button onClick={() => setForm({ editing: null })}>
           <TbPlus size={18} aria-hidden />
           <span>
-            Add <span className="hidden sm:inline">goal</span>
+            {t.addShort} <span className="hidden sm:inline">{t.addRest}</span>
           </span>
         </Button>
       </PageHeader>
@@ -46,8 +49,8 @@ export default function GoalsView() {
       {goals.length === 0 ? (
         <div className={card}>
           <EmptyState
-            title="No goals yet"
-            description="Set a target and a date, then watch the bar fill up."
+            title={t.none}
+            description={t.noneHint}
           />
         </div>
       ) : (
@@ -86,15 +89,11 @@ export default function GoalsView() {
 
       {deleting && (
         <ConfirmDialog
-          title={
-            deleting.length === 1
-              ? "Delete goal?"
-              : `Delete ${deleting.length} goals?`
-          }
+          title={t.delete(deleting.length)}
           description={
             deleting.length === 1
-              ? `"${goals.find((g) => g.id === deleting[0])?.title ?? "This goal"}" will be gone for good.`
-              : "They will be gone for good."
+              ? copy.ui.gone(goals.find((g) => g.id === deleting[0])?.title ?? copy.ui.this)
+              : copy.ui.goneAll
           }
           onClose={() => setDeleting(null)}
           onConfirm={async () => {
