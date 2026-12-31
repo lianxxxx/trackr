@@ -7,7 +7,7 @@ Trackr is a web application built by Leyanne Mayo (https://leyannemayo.vercel.ap
 ## Features
 
 - Safe to spend today: how much is left to spend today
-- Petsa de peligro: a warning when money will run out before payday
+- Early warning: a warning when money will run out before payday
 - Quick add: type "140 milktea gcash" and it is filed, with no AI
 - Can I afford it: checks if you can afford something
 - Bills: weekly, monthly or yearly, with a calendar file for reminders
