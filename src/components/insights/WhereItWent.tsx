@@ -5,14 +5,13 @@ import { TbChevronLeft, TbChevronRight, TbReceipt } from "react-icons/tb";
 import ResiboModal from "@/components/insights/ResiboModal";
 import s from "@/components/home/money.module.css";
 import Button from "@/components/ui/Button";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { monthKey, monthLabel, shiftMonth } from "@/lib/dates";
 import { formatPeso, sumPesos } from "@/lib/money";
 import { monthlySeries, monthSpending } from "@/lib/stats";
 import { focusRing } from "@/lib/styles";
 import type { Transaction } from "@/lib/types";
 
-const t = copy.insights;
 const MONTHS_SHOWN = 6;
 
 /** Where the money of one month went, next to the month before it. */
@@ -23,6 +22,8 @@ export default function WhereItWent({
   transactions: Transaction[];
   today: string;
 }) {
+  const copy = useCopy();
+  const t = copy.insights;
   const current = monthKey(today);
   const [month, setMonth] = useState(current);
   const [printing, setPrinting] = useState(false);

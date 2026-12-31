@@ -1,9 +1,10 @@
 "use client";
 
 import InsightsPage from "@/components/insights/InsightsPage";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 
 export default function Page() {
+  const copy = useCopy();
   return (
     <InsightsPage>
       {() => (

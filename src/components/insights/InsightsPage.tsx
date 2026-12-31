@@ -7,7 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import PageSkeleton from "@/components/ui/PageSkeleton";
 import { useToday } from "@/hooks/useToday";
 import { useTransactions } from "@/hooks/useTransactions";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 
 /** `children` goes under the numbers: the AI part, or a note in the demo. */
 export default function InsightsPage({
@@ -15,10 +15,11 @@ export default function InsightsPage({
 }: {
   children: (hasTransactions: boolean) => React.ReactNode;
 }) {
+  const copy = useCopy();
   const { transactions, loading, failed, retry } = useTransactions();
   const today = useToday();
   if (failed) {
-    return <ErrorFallback title="Couldn't load your insights" onRetry={retry} />;
+    return <ErrorFallback title={copy.ai.failed} onRetry={retry} />;
   }
   if (loading) return <PageSkeleton />;
   const any = transactions.length > 0;
