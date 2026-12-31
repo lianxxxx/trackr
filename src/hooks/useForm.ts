@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { z } from "zod";
+import { useLanguage } from "@/hooks/useCopy";
 import { friendlyError } from "@/lib/errors";
 import { newId } from "@/lib/id";
 import { validate, type FieldErrors } from "@/lib/schemas";
@@ -34,6 +35,13 @@ export function useForm<V extends object, S extends z.ZodType>({
 }: Options<V, S>) {
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
+  // The messages are in the language they were made in, so they go with it.
+  const language = useLanguage();
+  const [checkedIn, setCheckedIn] = useState(language);
+  if (checkedIn !== language) {
+    setCheckedIn(language);
+    setErrors({});
+  }
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState<Attempt>(() => ({ id: newId(), again: false }));
 

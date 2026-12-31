@@ -1,5 +1,6 @@
 import * as z from "@/lib/zod";
-import { copy } from "@/lib/copy";
+import { words } from "@/lib/copy";
+import type { Copy } from "@/lib/copy/en";
 import { isValidISODate, todayISO } from "@/lib/dates";
 import { MAX_AMOUNT } from "@/lib/money";
 import type { PaySchedule } from "@/lib/schedule";
@@ -9,83 +10,90 @@ import type { PaySchedule } from "@/lib/schedule";
 
 export const LIMITS = { title: 80, name: 60, category: 30, note: 300 };
 
-const text = (label: string, max: number) =>
+type Form = Copy["form"];
+
+/** A message in the language of the moment, not the one when the page opened. */
+export const say = (pick: (t: Form) => string) => ({ error: () => pick(words().form) });
+type Message = ReturnType<typeof say>;
+
+const text = (field: keyof Form["needs"], max: number) =>
   z
     .string()
     .trim()
-    .min(1, `${label} is required.`)
-    .max(max, `Keep it under ${max} characters.`);
+    .min(1, say((t) => t.needs[field]))
+    .max(max, say((t) => t.tooLong(max)));
 
 const toNumber = (raw: string) => (raw.trim() === "" ? NaN : Number(raw));
 
-const positiveAmount = (message: string, tooBig = "That amount is too large.") =>
+const tooBig = say((t) => t.tooBig);
+
+const positiveAmount = (message: Message) =>
   z
     .string()
     .transform(toNumber)
     .refine((n) => n > 0, message)
     .refine((n) => !(n > MAX_AMOUNT), tooBig);
 
-const date = (message: string) => z.string().refine(isValidISODate, message);
+const date = (message: Message = say((t) => t.date)) => z.string().refine(isValidISODate, message);
 
 const note = z
   .string()
   .trim()
-  .max(LIMITS.note, `Keep it under ${LIMITS.note} characters.`);
+  .max(LIMITS.note, say((t) => t.tooLong(LIMITS.note)));
+
+const anyAmount = positiveAmount(say((t) => t.amount));
 
 export const transactionSchema = z.object({
-  title: text("Title", LIMITS.title),
-  amount: positiveAmount("Enter an amount greater than 0."),
+  title: text("title", LIMITS.title),
+  amount: anyAmount,
   type: z.enum(["income", "expense"]),
-  category: text("Category", LIMITS.category),
-  date: date("Pick a date."),
-  note: note,
+  category: text("category", LIMITS.category),
+  date: date(),
+  note,
   accountId: z.string().nullish(),
 });
 
-const t = copy.form;
 const shortText = (max: number) =>
-  z.string().trim().min(1, t.required).max(max, t.tooLong(max));
-const shortNote = z.string().trim().max(LIMITS.note, t.tooLong(LIMITS.note));
-const anyAmount = positiveAmount(t.amount, t.tooBig);
+  z.string().trim().min(1, say((t) => t.required)).max(max, say((t) => t.tooLong(max)));
 
 export const billSchema = z.object({
   title: shortText(LIMITS.title),
   amount: anyAmount,
   repeat: z.enum(["weekly", "monthly", "yearly"]),
-  dueDate: date(t.date),
+  dueDate: date(),
   accountId: z.string().nullable(),
 });
 
 export const payBillSchema = z.object({
   amount: anyAmount,
-  date: date(t.date),
+  date: date(),
   accountId: z.string().nullable(),
 });
 
 export const transferSchema = z
   .object({
-    fromAccount: z.string().min(1, t.account),
-    toAccount: z.string().min(1, t.account),
+    fromAccount: z.string().min(1, say((t) => t.account)),
+    toAccount: z.string().min(1, say((t) => t.account)),
     amount: anyAmount,
     fee: z
       .string()
       .transform((raw) => (raw.trim() === "" ? 0 : Number(raw)))
-      .refine((n) => n >= 0 && n <= MAX_AMOUNT, t.fee),
-    date: date(t.date),
-    note: shortNote,
+      .refine((n) => n >= 0 && n <= MAX_AMOUNT, say((t) => t.fee)),
+    date: date(),
+    note,
   })
   .refine((v) => v.fromAccount !== v.toAccount, {
     path: ["toAccount"],
-    message: t.sameAccount,
+    ...say((t) => t.sameAccount),
   });
 
 export const loanSchema = z.object({
   person: shortText(LIMITS.name),
   direction: z.enum(["owed_to_me", "i_owe"]),
   amount: anyAmount,
-  date: date(t.date),
-  dueDate: z.literal("").or(date(t.date)),
-  note: shortNote,
+  date: date(),
+  dueDate: z.literal("").or(date()),
+  note,
   accountId: z.string().nullable(),
 });
 
@@ -94,45 +102,45 @@ export const loanPaymentSchema = (left: number) =>
   z.object({
     amount: anyAmount.refine(
       (n) => !(n > left),
-      t.onlyLeft(left),
+      say((t) => t.onlyLeft(left)),
     ),
-    date: date(t.date),
+    date: date(),
     accountId: z.string().nullable(),
   });
 
 export const accountSchema = z.object({
-  name: text("Account name", LIMITS.name),
+  name: text("accountName", LIMITS.name),
   type: z.enum(["bank", "ewallet", "cash", "credit"]),
   forSpending: z.boolean().default(true),
   balance: z
     .string()
     .transform(toNumber)
-    .refine((n) => !Number.isNaN(n), "Enter the current balance.")
-    .refine((n) => !(Math.abs(n) > MAX_AMOUNT), "That amount is too large."),
+    .refine((n) => !Number.isNaN(n), say((t) => t.balance))
+    .refine((n) => !(Math.abs(n) > MAX_AMOUNT), tooBig),
 });
 
 export const goalSchema = z
   .object({
-    title: text("Goal title", LIMITS.title),
-    category: text("Category", LIMITS.category),
-    targetAmount: positiveAmount("Enter a target greater than 0."),
+    title: text("goalTitle", LIMITS.title),
+    category: text("category", LIMITS.category),
+    targetAmount: positiveAmount(say((t) => t.target)),
     currentAmount: z
       .string()
       .transform((raw) => (raw.trim() === "" ? 0 : Number(raw)))
-      .refine((n) => n >= 0, "Enter 0 or more."),
-    deadline: date("Pick a target date."),
+      .refine((n) => n >= 0, say((t) => t.fee)),
+    deadline: date(say((t) => t.targetDate)),
   })
   .refine((g) => g.currentAmount <= g.targetAmount, {
     path: ["currentAmount"],
-    message: "This can't be more than the target.",
+    ...say((t) => t.overTarget),
   });
 
-const wholeNumber = (min: number, max: number, message: string) =>
+const wholeNumber = (min: number, max: number, message: Message) =>
   z
     .string()
     .transform(toNumber)
     .refine((n) => Number.isInteger(n) && n >= min && n <= max, message);
-const payDay = wholeNumber(1, 31, t.day);
+const payDay = wholeNumber(1, 31, say((t) => t.day));
 
 /** When the next pay comes. The form keeps every field, only one kind counts. */
 export const scheduleSchema = z.discriminatedUnion("kind", [
@@ -140,7 +148,7 @@ export const scheduleSchema = z.discriminatedUnion("kind", [
     .object({ kind: z.literal("twice-monthly"), day1: payDay, day2: payDay })
     .refine((s) => s.day1 !== s.day2, {
       path: ["day2"],
-      message: t.otherDay,
+      ...say((t) => t.otherDay),
     })
     .transform((s): PaySchedule => ({ kind: s.kind, days: [s.day1, s.day2] })),
   z
@@ -149,15 +157,15 @@ export const scheduleSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("weekly"),
-      weekday: wholeNumber(0, 6, t.day),
+      weekday: wholeNumber(0, 6, say((t) => t.day)),
     })
     .transform((s): PaySchedule => ({ kind: s.kind, weekday: s.weekday })),
   z
     .object({
       kind: z.literal("until"),
-      until: date(t.date).refine(
+      until: date().refine(
         (d) => d >= todayISO(),
-        t.fromToday,
+        say((t) => t.fromToday),
       ),
     })
     .transform((s): PaySchedule => ({ kind: s.kind, date: s.until })),
@@ -166,14 +174,14 @@ export const scheduleSchema = z.discriminatedUnion("kind", [
 const optionalAmount = z
   .string()
   .transform((raw) => (raw.trim() === "" ? null : Number(raw)))
-  .refine((n) => n === null || !Number.isNaN(n), t.unreadable)
-  .refine((n) => n === null || Math.abs(n) <= MAX_AMOUNT, t.tooBig);
+  .refine((n) => n === null || !Number.isNaN(n), say((t) => t.unreadable))
+  .refine((n) => n === null || Math.abs(n) <= MAX_AMOUNT, tooBig);
 
 /** The first time setup, also used to change the payday later. */
 export const moneySetupSchema = z
   .object({
     schedule: scheduleSchema,
-    setAside: optionalAmount.refine((n) => n === null || n >= 0, t.fee),
+    setAside: optionalAmount.refine((n) => n === null || n >= 0, say((t) => t.fee)),
     /** Accounts to make, for someone who has none yet. */
     balances: z.record(z.string(), optionalAmount),
     /** Accounts to spend from, for someone who has some. */
@@ -181,34 +189,34 @@ export const moneySetupSchema = z
   })
   .refine(
     (f) => f.picked.length > 0 || Object.values(f.balances).some((n) => n !== null),
-    { path: ["accounts"], message: t.atLeastOne },
+    { path: ["accounts"], ...say((t) => t.atLeastOne) },
   );
 
 const email = z
   .string()
   .trim()
-  .min(1, "Email is required.")
-  .pipe(z.email("Enter a valid email, like name@example.com."));
+  .min(1, say((t) => t.needs.email))
+  .pipe(z.email(say((t) => t.email)));
 
 // 72 bytes is the most Supabase Auth (bcrypt) will read.
 const newPassword = z
   .string()
-  .min(8, "Use at least 8 characters.")
-  .max(72, "Use 72 characters or fewer.");
+  .min(8, say((t) => t.shortPassword))
+  .max(72, say((t) => t.longPassword));
 
 const matching = {
   path: ["confirmPassword"],
-  message: "Passwords don't match.",
+  ...say((t) => t.noMatch),
 };
 
 export const loginSchema = z.object({
   email,
-  password: z.string().min(1, "Password is required."),
+  password: z.string().min(1, say((t) => t.needs.password)),
 });
 
 export const registerSchema = z
   .object({
-    name: text("Name", LIMITS.name),
+    name: text("name", LIMITS.name),
     email,
     password: newPassword,
     confirmPassword: z.string(),
@@ -223,13 +231,13 @@ export const resetPasswordSchema = z
 
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, "Enter your current password."),
+    currentPassword: z.string().min(1, say((t) => t.currentPassword)),
     password: newPassword,
     confirmPassword: z.string(),
   })
   .refine((f) => f.password === f.confirmPassword, matching);
 
-export const nameSchema = z.object({ name: text("Name", LIMITS.name) });
+export const nameSchema = z.object({ name: text("name", LIMITS.name) });
 
 export type FieldErrors = Record<string, string>;
 
