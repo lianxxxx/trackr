@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { usualAccount } from "@/lib/balances";
-import { copy } from "@/lib/copy";
+import { LANGUAGES } from "@/lib/copy";
 import { kayaBa } from "@/lib/kayaBa";
 import { homeFrom, type HomeData } from "@/lib/home";
 import { moneySetupSchema, validate } from "@/lib/schemas";
@@ -58,7 +58,7 @@ describe("bills on the home screen", () => {
 });
 
 describe("someone without a fixed payday", () => {
-  it("never hears about a payday, only the date they picked", () => {
+  it.each(Object.entries(LANGUAGES))("never hears about a payday, only the date they picked (%s)", (_, copy) => {
     const until = "2027-01-08";
     for (const balance of [0, 1100, 40000]) {
       const home = homeFrom({

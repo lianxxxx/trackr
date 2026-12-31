@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { copy } from "@/lib/copy";
+import { en as copy } from "@/lib/copy/en";
 import { addDays } from "@/lib/dates";
 import { moveBalance } from "@/lib/balances";
 import { demoData, MOODS, type Mood } from "@/lib/demo";
