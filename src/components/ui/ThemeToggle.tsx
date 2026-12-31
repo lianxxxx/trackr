@@ -3,9 +3,11 @@
 import { useTheme } from "next-themes";
 import { HiOutlineMoon, HiOutlineSun } from "react-icons/hi2";
 import { useMounted } from "@/hooks/useMounted";
+import { useCopy } from "@/hooks/useCopy";
 import { focusRing } from "@/lib/styles";
 
 export default function ThemeToggle() {
+  const copy = useCopy();
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = useMounted() && resolvedTheme === "dark";
 
@@ -14,7 +16,7 @@ export default function ThemeToggle() {
       type="button"
       role="switch"
       aria-checked={isDark}
-      aria-label="Dark mode"
+      aria-label={copy.ui.dark}
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={`relative flex items-center rounded-full border border-rule p-1 cursor-pointer ${focusRing}`}
     >

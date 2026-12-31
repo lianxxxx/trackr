@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { TbEye, TbEyeOff, TbX } from "react-icons/tb";
+import { useCopy } from "@/hooks/useCopy";
 import { cleanAmount, displayAmount } from "@/lib/money";
 import { focusRing } from "@/lib/styles";
 
@@ -97,6 +98,7 @@ export function TextField({
 const inlineAction = `absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-soft hover:text-ink transition-colors cursor-pointer ${focusRing}`;
 
 export function PasswordField(props: Omit<TextFieldProps, "action" | "type">) {
+  const copy = useCopy();
   const [visible, setVisible] = useState(false);
   return (
     <TextField
@@ -105,7 +107,7 @@ export function PasswordField(props: Omit<TextFieldProps, "action" | "type">) {
       action={
         <button
           type="button"
-          aria-label={visible ? "Hide password" : "Show password"}
+          aria-label={visible ? copy.ui.hidePassword : copy.ui.showPassword}
           onClick={() => setVisible(!visible)}
           className={inlineAction}
         >
@@ -234,11 +236,12 @@ export function CategoryField({
   maxLength: number;
   onChange: (value: string, custom: string) => void;
 }) {
+  const copy = useCopy();
   if (isOther(value)) {
     return (
       <TextField
         name="category"
-        label="Your category"
+        label={copy.ui.ownCategory}
         value={custom}
         error={error}
         maxLength={maxLength}
@@ -246,7 +249,7 @@ export function CategoryField({
         action={
           <button
             type="button"
-            aria-label="Back to the category list"
+            aria-label={copy.ui.backToList}
             onClick={() => onChange(options[0], "")}
             className={inlineAction}
           >
@@ -259,7 +262,7 @@ export function CategoryField({
   return (
     <SelectField
       name="category"
-      label="Category"
+      label={copy.ui.category}
       value={value}
       error={error}
       onValue={(next) => onChange(next, "")}
