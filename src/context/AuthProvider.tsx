@@ -12,6 +12,7 @@ import TrackrLoader from "@/components/ui/TrackrLoader";
 import { AuthContext, type AuthValue } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useMounted } from "@/hooks/useMounted";
+import { words } from "@/lib/copy";
 import { clearKept, clearOutbox } from "@/lib/device";
 import { endLogin, LOGIN_KEY, storedUser, supabase } from "@/lib/supabase";
 
@@ -57,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     endLogin();
     await Promise.all([clearKept(), id && clearOutbox(id)]).catch(() => {});
     setUser(null);
-    showToast("success", "You've been logged out.");
+    showToast("success", words().logout.done);
   }, [showToast, user?.id]);
 
   const value = useMemo<AuthValue | null>(

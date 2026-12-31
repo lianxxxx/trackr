@@ -5,8 +5,10 @@ import { TbLogout } from "react-icons/tb";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useAuth } from "@/context/AuthContext";
 import { useStore } from "@/context/StoreContext";
+import { useCopy } from "@/hooks/useCopy";
 
 export default function LogoutDialog({ onClose }: { onClose: () => void }) {
+  const t = useCopy().logout;
   const { logout } = useAuth();
   const { outbox } = useStore();
   // Asked from the device, because another tab can have unsent entries too.
@@ -17,13 +19,13 @@ export default function LogoutDialog({ onClose }: { onClose: () => void }) {
   if (n === null) return null;
   return (
     <ConfirmDialog
-      title="Log out?"
+      title={t.title}
       description={
         n === 0
-          ? "You'll go back to the login page. Your money data is cleared from this device."
-          : `${n === 1 ? "1 entry has" : `${n} entries have`} not been sent yet. Logging out now deletes ${n === 1 ? "it" : "them"} for good.`
+          ? t.intro
+          : t.unsent(n)
       }
-      confirmLabel="Log out"
+      confirmLabel={t.button}
       icon={<TbLogout size={18} />}
       onClose={onClose}
       onConfirm={logout}
