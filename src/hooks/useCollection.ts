@@ -6,13 +6,11 @@ import { useEntry } from "@/context/EntryContext";
 import { useStore } from "@/context/StoreContext";
 import type { Attempt } from "@/hooks/useForm";
 import { useToast } from "@/context/ToastContext";
+import { words } from "@/lib/copy";
 import { rows, type Row, type Table } from "@/lib/rows";
 
 interface Config {
   table: Table;
-  noun: { one: string; many: string };
-  /** The words after a change, when they are not in English. */
-  said?: { added: string; updated: string; deleted: string };
   sort?: (rows: Row[]) => Row[];
 }
 
@@ -32,7 +30,7 @@ export function keepFocus() {
  * the open form or dialog shows the message and keeps what was typed.
  */
 export function useCollection<T extends { id: string }>(config: Config) {
-  const { table, noun, said, sort } = config;
+  const { table, sort } = config;
   const { user } = useAuth();
   const { store } = useStore();
   const { showToast } = useToast();
@@ -68,24 +66,20 @@ export function useCollection<T extends { id: string }>(config: Config) {
     // Take that one out first, so what is on the form now is saved once.
     if (again) await store.remove(table, [id]);
     await store.insert(table, [toRow({ ...input, id } as T)]);
-    await done(said?.added ?? `${noun.one} added.`);
+    await done(words().said[table].added);
   };
 
   const edit = async (id: string, input: Partial<Omit<T, "id">>) => {
     await settled();
     await store.update(table, id, toRow(input as Partial<T>));
-    await done(said?.updated ?? `${noun.one} updated.`);
+    await done(words().said[table].updated);
   };
 
   const remove = async (ids: string[]) => {
     if (ids.length === 0) return;
     await settled();
     await store.remove(table, ids);
-    await done(
-      said ? said.deleted : ids.length === 1
-        ? `${noun.one} deleted.`
-        : `${ids.length} ${noun.many} deleted.`,
-    );
+    await done(words().said[table].deleted(ids.length));
   };
 
   return {

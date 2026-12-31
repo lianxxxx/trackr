@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { useCollection } from "@/hooks/useCollection";
-import { copy } from "@/lib/copy";
 import { withPayments } from "@/lib/loans";
 import type { Loan, LoanPayment } from "@/lib/types";
 
@@ -10,13 +9,9 @@ import type { Loan, LoanPayment } from "@/lib/types";
 export function useLoans() {
   const loans = useCollection<Loan>({
     table: "loans",
-    noun: { one: "Debt", many: "debts" },
-    said: copy.utang.said,
   });
   const payments = useCollection<LoanPayment>({
     table: "loan_payments",
-    noun: { one: "Payment", many: "payments" },
-    said: copy.utang.paymentSaid,
   });
   const all = useMemo(
     () => withPayments(loans.items, payments.items),

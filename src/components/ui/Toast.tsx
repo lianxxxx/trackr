@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { TbAlertCircle, TbCircleCheck, TbX } from "react-icons/tb";
+import { useCopy, useLanguage } from "@/hooks/useCopy";
 import type { Toast } from "@/lib/types";
 
 // Errors stay longer so there is time to read them.
@@ -15,6 +16,8 @@ function ToastItem({
   toast: Toast;
   onDismiss: (id: string) => void;
 }) {
+  const copy = useCopy();
+  const language = useLanguage();
   const [visible, setVisible] = useState(false);
   const isSuccess = toast.type === "success";
 
@@ -34,6 +37,7 @@ function ToastItem({
 
   return (
     <div
+      lang={language}
       className={`pointer-events-auto flex items-center gap-3 bg-face border border-rule rounded-2xl px-4 py-3 w-72 max-w-full shadow-lg transition-all duration-300 ${
         visible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4"
       }`}
@@ -53,7 +57,7 @@ function ToastItem({
       </p>
       <button
         type="button"
-        aria-label="Dismiss"
+        aria-label={copy.ui.dismiss}
         onClick={() => onDismiss(toast.id)}
         className="p-1 rounded-lg hover:bg-well text-soft transition-colors cursor-pointer shrink-0"
       >

@@ -9,7 +9,6 @@ export type TransactionInput = Omit<Transaction, "id">;
 export function useTransactions() {
   const { items, ...rest } = useCollection<Transaction>({
     table: "transactions",
-    noun: { one: "Transaction", many: "transactions" },
     // Newest day first, and within a day the last one added first.
     sort: (rows) =>
       rows.sort(
