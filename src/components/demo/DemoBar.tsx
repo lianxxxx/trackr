@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useDemo } from "@/components/demo/DemoProvider";
-import { copy } from "@/lib/copy";
+import { useCopy, useLanguage } from "@/hooks/useCopy";
 import { MOODS, type Mood } from "@/lib/demo";
 
 const control =
@@ -10,10 +10,12 @@ const control =
 
 /** Says the data is made up, and lets you try each situation. */
 export default function DemoBar() {
+  const copy = useCopy();
   const { mood, setMood } = useDemo();
   return (
     <div
       data-demo-bar
+      lang={useLanguage()}
       className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 bg-neutral-900 px-3 py-2 text-[13px] text-white"
     >
       <p>{copy.demo.note}</p>
