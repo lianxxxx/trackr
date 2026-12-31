@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Button, { buttonClass } from "@/components/ui/Button";
 import MessagePage from "@/components/ui/MessagePage";
+import { useCopy } from "@/hooks/useCopy";
 
 export default function Error({
   retry,
@@ -10,14 +11,15 @@ export default function Error({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  const copy = useCopy();
   return (
     <MessagePage
-      title="Something went wrong"
-      body="This page didn't load. Try again, or head back home."
+      title={copy.ui.wrong}
+      body={copy.ui.wrongHint}
     >
-      <Button onClick={() => retry()}>Try again</Button>
+      <Button onClick={() => retry()}>{copy.ui.again}</Button>
       <Link href="/" className={buttonClass("secondary")}>
-        Back to home
+        {copy.ui.backHome}
       </Link>
     </MessagePage>
   );

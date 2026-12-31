@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import ErrorFallback from "@/components/ui/ErrorFallback";
+import { useCopy } from "@/hooks/useCopy";
 
 export default function DashboardError({
   error,
@@ -10,11 +11,12 @@ export default function DashboardError({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  const copy = useCopy();
   useEffect(() => console.error(error), [error]);
   return (
     <ErrorFallback
-      title="This page didn't load"
-      description="Something broke on our side. Try again in a moment."
+      title={copy.ui.pageBroke}
+      description={copy.ui.pageBrokeHint}
       onRetry={retry}
     />
   );
