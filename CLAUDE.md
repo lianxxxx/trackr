@@ -53,7 +53,7 @@ The server builds the prompt from the user's own totals per category, with a dai
 
 - Shared pieces are in `src/components/ui/` (Button, fields, FormModal, ConfirmDialog, PageHeader, EmptyState). Dialogs are native `<dialog>`.
 - Shared classes (card, focus ring, muted text) are in `src/lib/styles.ts`
-- The look (flat white cards, colors, type) is in `DESIGN.md`. All words are in `src/lib/copy.ts`
+- The look (flat white cards, colors, type) is in `DESIGN.md`. All words of the app are in `src/lib/copy/`: `en.ts` and `fil.ts` (Taglish), always the same keys. Components use `useCopy()`, everything else calls `words()` at the moment it is needed, never at the top of a file
 - Charts on home use Recharts, loaded after the numbers, colored by `--chart-*` in `globals.css`
 - Dark/light theming via `next-themes`
 - `AppShell` holds `DesktopSidebar` (collapsible) and `MobileNav`

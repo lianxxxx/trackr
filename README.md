@@ -13,6 +13,7 @@ A money tracker for the Philippines. It answers one question: how much can I sti
 - **Quick add:** type `140 milktea gcash` and it is filed. No AI involved
 - **Can I afford it?** checks a price against the days until payday
 - **Bills:** weekly, monthly or yearly, with "Mark paid" and a calendar file for reminders
+- **English or Filipino:** switch any time, with Filipino words the way people really say them
 - **Debts:** both ways, with part payments and a polite reminder to copy or share
 - **Transfers:** move money between your accounts. Only the fee counts as spending
 - **Monthly receipt:** the month as a store receipt picture, with amounts hidden unless you turn them on
@@ -120,4 +121,4 @@ Get a free OpenRouter key at [openrouter.ai](https://openrouter.ai), and grab yo
 
 ## Roadmap
 
-- [ ] Filipino language toggle for AI Insights
+- [ ] AI Insights in Filipino (the rest of the app has it)

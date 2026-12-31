@@ -29,6 +29,7 @@ The plan is `trackr-v2.md`, in Lian's Downloads folder. Never commit it.
 
   The causes: a new number formatter was made for every amount, entries were loaded 1,000 at a time one after the other, and the form checker brought its errors in 50 languages. Part of the change in the first row that loads data is that the made-up database now zips its answers, like the real one does.
 - **The old look is back.** After seeing v2, Lian asked for the design of the live Trackr again, with all the new features kept. The landing page and its pictures come straight from `main`, plus a link to the demo. All words are English again, the old menu names and the paged transactions list are back, and "Safe to spend today" sits under the three old cards. This replaces the look from steps 2 and 6.
+- **English and Filipino.** A switch in Settings, the sidebar, More and the login pages changes every word of the app, with form errors and messages. English is the default and the choice stays on the device. Tests check that both lists have the same words and that every page fits all sizes in Filipino. Only English: landing page, privacy page, AI report, browser tab titles, category names.
 
 ## Now
 

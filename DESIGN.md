@@ -43,7 +43,7 @@ The Trackr people already know: flat white cards with a thin line, one blue, lot
 
 ## Words
 
-Most words are in `src/lib/copy.ts`. Short, plain English. Quick add still understands Taglish, like `50 jeep kahapon`. No jokes on errors, on delete, or when money is out.
+English is in `src/lib/copy/en.ts`, Filipino in `src/lib/copy/fil.ts`. Short, plain English. Filipino is Taglish the way people say it: "Pwede pa ngayon", "Kaya ba?", with words like bills, income and account left alone. The landing page, the privacy page and the AI report have English only. Quick add still understands Taglish, like `50 jeep kahapon`. No jokes on errors, on delete, or when money is out.
 
 ## In popups
 
