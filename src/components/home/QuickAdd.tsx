@@ -8,7 +8,8 @@ import { useAccounts } from "@/hooks/useAccounts";
 import { useToday } from "@/hooks/useToday";
 import { useTransactions } from "@/hooks/useTransactions";
 import { isSpending, usualAccount } from "@/lib/balances";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
+import { words } from "@/lib/copy";
 import { addDays } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { parseQuickAdd } from "@/lib/quickAdd";
@@ -20,13 +21,14 @@ const UNDO_MS = 8000;
 /** Says it when the big number will not move. */
 export const accountHint = (account: Account | undefined): string | null =>
   !account
-    ? copy.add.noAccount
+    ? words().add.noAccount
     : isSpending(account)
       ? null
-      : copy.add.notCounted(account.name);
+      : words().add.notCounted(account.name);
 
 /** One line in, one entry out. */
 export default function QuickAdd() {
+  const copy = useCopy();
   const { add, lastAdded, undo, forgetLast, failed, retry, forgetFailed } = useEntry();
   const today = useToday();
   const { accounts, loading, failed: noAccounts } = useAccounts();
@@ -36,7 +38,7 @@ export default function QuickAdd() {
   const [text, setText] = useState("");
   // What the user corrected by hand. Kept until this line is saved or cleared.
   const [fixed, setFixed] = useState<{ type?: TransactionType; accountId?: string }>({});
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] = useState<"" | "noAmount" | "wait" | "noAccounts">("");
   const [said, setSaid] = useState("");
   const [onUndo, setOnUndo] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -74,12 +76,12 @@ export default function QuickAdd() {
     // Also the second tap of a double tap.
     if (text.trim() === "") return;
     if (parsed.amount === null) {
-      setProblem(copy.add.noAmount);
+      setProblem("noAmount");
       return;
     }
     // Without the accounts it would be saved with none, and move no balance.
     if (loading || noAccounts) {
-      setProblem(loading ? copy.add.wait : copy.add.noAccounts);
+      setProblem(loading ? "wait" : "noAccounts");
       return;
     }
     add({ title, amount: parsed.amount, type, category, date: parsed.date, note: "", accountId });
@@ -190,7 +192,7 @@ export default function QuickAdd() {
       )}
       {problem && (
         <p id={`${id}-problem`} role="alert" className={s.problem}>
-          {problem}
+          {copy.add[problem]}
         </p>
       )}
       <form onSubmit={submit} className={s.form}>

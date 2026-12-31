@@ -7,14 +7,12 @@ import { useEntry } from "@/context/EntryContext";
 import { useGoals } from "@/hooks/useGoals";
 import { accountHint } from "@/components/home/QuickAdd";
 import { usualAccount } from "@/lib/balances";
-import { copy } from "@/lib/copy";
+import { useCopy } from "@/hooks/useCopy";
 import { kayaBa } from "@/lib/kayaBa";
 import type { PwedePa } from "@/lib/pwedePa";
 import { parseQuickAdd } from "@/lib/quickAdd";
 import type { Account, Transaction } from "@/lib/types";
 import s from "./money.module.css";
-
-const t = copy.kaya;
 
 /** Type a price, see what it does to the days until payday. */
 export default function KayaBa({
@@ -30,6 +28,7 @@ export default function KayaBa({
   today: string;
   until: string | null;
 }) {
+  const t = useCopy().kaya;
   const id = useId();
   const [text, setText] = useState("");
   const [making, setMaking] = useState(false);
